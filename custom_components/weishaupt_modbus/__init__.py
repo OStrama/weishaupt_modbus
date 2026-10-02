@@ -61,6 +61,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: MyConfigEntry) -> bool:
     # 1. Create the shared lock to serialize hardware communication
     mcu_lock = asyncio.Lock()
 
+    _LOGGER.warning(
+        "Loading config_entry: %s",
+        entry.entry_id,
+    )
+
     if (
         entry.data.get(CONF.CB_WEBIF, False)
         and entry.data.get(CONF.PASSWORD, "") != ""
