@@ -1,8 +1,9 @@
 """All WebIf entieties come together here."""
 
+from custom_components.weishaupt_modbus.const import CONF
+
 from homeassistant import config_entries
 
-from ...const import CONF
 from .heating_circuits import (
     WEBIF_HEATING_CIRCUIT,
     WEBIF_HEATING_CIRCUIT2,

@@ -16,4 +16,5 @@ class WebifSensorDescription:
     params: SensorParams
 
     def value(self, api: WebifConnection) -> str | None:
+        """Get the value of the sensor from the API."""
         return api.get_value(self.report_name, self.key)

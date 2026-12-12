@@ -4,9 +4,12 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from enum import IntEnum
 
-from ...kennfeld.kennfeld import PowerMap
-from ..coordinator import WeishauptCoordinator
-from ..weishaupt_modbus_client.model.device import Weishaupt
+from custom_components.weishaupt_modbus.kennfeld.kennfeld import PowerMap
+from custom_components.weishaupt_modbus.modbus.coordinator import WeishauptCoordinator
+from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.device import (
+    Weishaupt,
+)
+
 from .params import NumberParams, SensorParams
 
 

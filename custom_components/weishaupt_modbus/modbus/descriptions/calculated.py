@@ -1,7 +1,8 @@
 """Weishaupt heating circuit entity descriptions."""
 
-from ...kennfeld.kennfeld import PowerMap
-from ..coordinator import WeishauptCoordinator
+from custom_components.weishaupt_modbus.kennfeld.kennfeld import PowerMap
+from custom_components.weishaupt_modbus.modbus.coordinator import WeishauptCoordinator
+
 from .description import EntityDescription, SensorDescription
 from .params import COP, POWER, TEMPERATURE
 

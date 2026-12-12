@@ -5,13 +5,12 @@ from datetime import timedelta
 import logging
 from typing import Any, override
 
+from custom_components.weishaupt_modbus.const import CONF
 from weishaupt_webif_api import WebifConnection, WeishauptWebifError
 
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
-
-from ...weishaupt_modbus.const import CONF
 
 _LOGGER = logging.getLogger(__name__)
 

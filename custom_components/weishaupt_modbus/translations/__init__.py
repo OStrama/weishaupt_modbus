@@ -1,1 +1,0 @@
-"""Initialization of Weishaupt translations."""

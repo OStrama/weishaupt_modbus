@@ -1,3 +1,5 @@
+"""Parameters for a sensor description."""
+
 from dataclasses import dataclass
 
 from homeassistant.components.sensor import SensorDeviceClass

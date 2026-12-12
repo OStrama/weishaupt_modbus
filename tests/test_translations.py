@@ -2,12 +2,19 @@
 
 import json
 from pathlib import Path
+from typing import Any
 
-TRANSLATION_DIR = Path()
+TRANSLATION_DIR = (
+    Path(__file__).parents[1]
+    / "custom_components"
+    / "weishaupt_modbus"
+    / "translations"
+)
+MASTER = TRANSLATION_DIR / "de.json"
 MASTER = TRANSLATION_DIR / "de.json"
 
 
-def get_keys(data: dict, prefix: str = "") -> set[str]:
+def get_keys(data: dict[str, Any], prefix: str = "") -> set[str]:
     """Return all nested keys as dot-separated paths."""
     keys: set[str] = set()
 
@@ -27,13 +34,12 @@ def load_keys(path: Path) -> set[str]:
         return get_keys(json.load(file))
 
 
-def check_translation_keys() -> None:
-    """Check that all translation files have the same keys as de.json."""
+def test_translation_keys_match_german() -> None:
+    """Check that English and Dutch have exactly the German translation keys."""
     master_keys = load_keys(MASTER)
 
     for filename in ("en.json", "nl.json"):
-        path = TRANSLATION_DIR / filename
-        keys = load_keys(path)
+        keys = load_keys(TRANSLATION_DIR / filename)
 
         missing = master_keys - keys
         extra = keys - master_keys
@@ -41,18 +47,6 @@ def check_translation_keys() -> None:
         assert not missing, f"{filename} is missing translation keys:\n" + "\n".join(
             f"  {key}" for key in sorted(missing)
         )
-
         assert not extra, f"{filename} has extra translation keys:\n" + "\n".join(
             f"  {key}" for key in sorted(extra)
         )
-
-
-def main() -> int:
-    """Run the translation check."""
-    check_translation_keys()
-    print("All translation files have the same keys as de.json.")  # noqa: T201
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

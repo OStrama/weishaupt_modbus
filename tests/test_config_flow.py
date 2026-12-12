@@ -1,10 +1,12 @@
+"""Tests for the Weishaupt Modbus integration config flow."""
+
 from unittest.mock import AsyncMock, patch
 
 from custom_components.weishaupt_modbus.config_flow import (
     ConfigFlow,
     ConnectionFailed,
     build_kennfeld_list,
-    test_modbus,
+    check_modbus_connection,
 )
 from custom_components.weishaupt_modbus.const import CONF, CONST
 import probatio
@@ -82,7 +84,7 @@ async def test_form_cannot_connect(
     assert result["step_id"] == "user"
 
     with patch(
-        "custom_components.weishaupt_modbus.config_flow.test_modbus",
+        "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
         new=AsyncMock(side_effect=ConnectionFailed),
     ):
         result = await hass.config_entries.flow.async_configure(
@@ -116,7 +118,7 @@ async def test_form_success(
 
     with (
         patch(
-            "custom_components.weishaupt_modbus.config_flow.test_modbus",
+            "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
             new=AsyncMock(),
         ),
         patch(
@@ -146,7 +148,7 @@ async def test_form_duplicate_mac(
     """Test that a duplicate MAC address is rejected."""
     with (
         patch(
-            "custom_components.weishaupt_modbus.config_flow.test_modbus",
+            "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
             new=AsyncMock(),
         ),
         patch(
@@ -178,7 +180,7 @@ async def test_form_duplicate_mac(
     )
 
     with patch(
-        "custom_components.weishaupt_modbus.config_flow.test_modbus",
+        "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
         new=AsyncMock(),
     ):
         result = await hass.config_entries.flow.async_configure(
@@ -201,7 +203,7 @@ async def test_reconfigure(
     """Test reconfiguring an existing entry."""
     with (
         patch(
-            "custom_components.weishaupt_modbus.config_flow.test_modbus",
+            "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
             new=AsyncMock(),
         ),
         patch(
@@ -241,7 +243,7 @@ async def test_reconfigure(
     assert result["step_id"] == "reconfigure"
 
     with patch(
-        "custom_components.weishaupt_modbus.config_flow.test_modbus",
+        "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
         new=AsyncMock(),
     ):
         result = await hass.config_entries.flow.async_configure(
@@ -267,7 +269,7 @@ async def test_reconfigure_cannot_connect(
     """Test reconfigure when the connection fails."""
     with (
         patch(
-            "custom_components.weishaupt_modbus.config_flow.test_modbus",
+            "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
             new=AsyncMock(),
         ),
         patch(
@@ -295,7 +297,7 @@ async def test_reconfigure_cannot_connect(
     entry = hass.config_entries.async_entries(CONST.DOMAIN)[0]
 
     with patch(
-        "custom_components.weishaupt_modbus.config_flow.test_modbus",
+        "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
         new=AsyncMock(side_effect=ConnectionFailed),
     ):
         result = await hass.config_entries.flow.async_init(
@@ -335,7 +337,7 @@ async def test_reconfigure_mac_immutable(
     """Test that the MAC address cannot be changed during reconfigure."""
     with (
         patch(
-            "custom_components.weishaupt_modbus.config_flow.test_modbus",
+            "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
             new=AsyncMock(),
         ),
         patch(
@@ -397,7 +399,7 @@ async def test_form_webif(
     )
 
     with patch(
-        "custom_components.weishaupt_modbus.config_flow.test_modbus",
+        "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
         new=AsyncMock(),
     ):
         result = await hass.config_entries.flow.async_configure(
@@ -440,7 +442,7 @@ async def test_reconfigure_webif(
     """Test reconfiguring with WebIF enabled."""
     with (
         patch(
-            "custom_components.weishaupt_modbus.config_flow.test_modbus",
+            "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
             new=AsyncMock(),
         ),
         patch(
@@ -473,7 +475,7 @@ async def test_reconfigure_webif(
     )
 
     with patch(
-        "custom_components.weishaupt_modbus.config_flow.test_modbus",
+        "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
         new=AsyncMock(),
     ):
         result = await hass.config_entries.flow.async_configure(
@@ -542,7 +544,7 @@ async def test_reconfigure_invalid_host(
     # Create an existing entry first.
     with (
         patch(
-            "custom_components.weishaupt_modbus.config_flow.test_modbus",
+            "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
             new=AsyncMock(),
         ),
         patch(
@@ -593,7 +595,7 @@ async def test_test_modbus_success() -> None:
         "custom_components.weishaupt_modbus.config_flow.ModbusConnection",
         return_value=connection,
     ):
-        assert await test_modbus("10.10.1.225", 502) is True
+        assert await check_modbus_connection("10.10.1.225", 502) is True
 
     connection.connect.assert_awaited_once()
     connection.close.assert_awaited_once()
@@ -609,7 +611,7 @@ async def test_test_modbus_connection_failed() -> None:
         return_value=connection,
     ):
         with pytest.raises(ConnectionFailed):
-            await test_modbus("10.10.1.225", 502)
+            await check_modbus_connection("10.10.1.225", 502)
 
     connection.close.assert_awaited_once()
 
@@ -648,7 +650,7 @@ async def test_form_unexpected_error(
     )
 
     with patch(
-        "custom_components.weishaupt_modbus.config_flow.test_modbus",
+        "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
         new=AsyncMock(side_effect=RuntimeError("boom")),
     ):
         result = await hass.config_entries.flow.async_configure(
@@ -671,7 +673,7 @@ async def test_reconfigure_unexpected_error(
     """Test unexpected errors during reconfiguration."""
     with (
         patch(
-            "custom_components.weishaupt_modbus.config_flow.test_modbus",
+            "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
             new=AsyncMock(),
         ),
         patch(
@@ -703,7 +705,7 @@ async def test_reconfigure_unexpected_error(
     )
 
     with patch(
-        "custom_components.weishaupt_modbus.config_flow.test_modbus",
+        "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
         new=AsyncMock(side_effect=RuntimeError("boom")),
     ):
         result = await hass.config_entries.flow.async_configure(
@@ -725,7 +727,7 @@ async def test_reconfigure_invalid_mac_validation(
     """Test invalid MAC handling during reconfiguration."""
     with (
         patch(
-            "custom_components.weishaupt_modbus.config_flow.test_modbus",
+            "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
             new=AsyncMock(),
         ),
         patch(

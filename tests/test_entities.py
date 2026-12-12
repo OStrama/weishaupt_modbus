@@ -3,12 +3,11 @@
 from enum import Enum
 from unittest.mock import AsyncMock, MagicMock
 
-import pytest
-
+from custom_components.weishaupt_modbus.const import CONF, CONST
 from custom_components.weishaupt_modbus.modbus.descriptions.calculated import (
     calculate_thermal_power,
+    round_cop,
 )
-from custom_components.weishaupt_modbus.const import CONF, CONST
 from custom_components.weishaupt_modbus.modbus.descriptions.description import (
     NumberDescription,
     SelectDescription,
@@ -26,6 +25,8 @@ from custom_components.weishaupt_modbus.modbus.entities import (
     WeishauptSelect,
     WeishauptSensor,
 )
+import pytest
+from custom_components.weishaupt_modbus.modbus.descriptions.params import ENUM
 
 
 def create_entity(updated: set[str], coordinator_available: bool = True):
@@ -51,21 +52,21 @@ def create_entity(updated: set[str], coordinator_available: bool = True):
     )
 
 
-def test_entity_available_when_report_was_updated():
+def test_entity_available_when_report_was_updated() -> None:
     """Test that an entity is available when its report was updated."""
     entity = create_entity({"second_heat_source"})
 
     assert entity.available is True
 
 
-def test_entity_unavailable_when_report_was_not_updated():
+def test_entity_unavailable_when_report_was_not_updated() -> None:
     """Test that an entity is unavailable when its report was not updated."""
     entity = create_entity({"system"})
 
     assert entity.available is False
 
 
-def test_entity_unavailable_when_coordinator_update_failed():
+def test_entity_unavailable_when_coordinator_update_failed() -> None:
     """Test that an entity is unavailable when the coordinator update failed."""
     entity = create_entity(
         {"second_heat_source"},
@@ -75,7 +76,7 @@ def test_entity_unavailable_when_coordinator_update_failed():
     assert entity.available is False
 
 
-def test_entity_device_info():
+def test_entity_device_info() -> None:
     """Test device information."""
     entity = create_entity({"second_heat_source"})
 
@@ -118,8 +119,6 @@ def create_sensor_entity(
 
     # The entity uses params.is_enum to decide whether to format the value.
     if is_enum:
-        from custom_components.weishaupt_modbus.modbus.descriptions.params import ENUM
-
         description = SensorDescription(
             key="test_value",
             report_name="heat_pump",
@@ -131,7 +130,7 @@ def create_sensor_entity(
     return WeishauptSensor(coordinator, description, config_entry)
 
 
-def test_sensor_native_value():
+def test_sensor_native_value() -> None:
     """Test a normal sensor value."""
     entity = create_sensor_entity(12.5)
 
@@ -139,7 +138,7 @@ def test_sensor_native_value():
     entity.description.value_fn.assert_called_once_with(entity.coordinator.device)
 
 
-def test_sensor_native_value_none():
+def test_sensor_native_value_none() -> None:
     """Test a sensor without a value."""
     entity = create_sensor_entity(None)
 
@@ -147,7 +146,7 @@ def test_sensor_native_value_none():
     entity.description.value_fn.assert_called_once_with(entity.coordinator.device)
 
 
-def test_sensor_native_value_enum():
+def test_sensor_native_value_enum() -> None:
     """Test an enum sensor value."""
     entity = create_sensor_entity(3, is_enum=True)
 
@@ -155,7 +154,7 @@ def test_sensor_native_value_enum():
     entity.description.value_fn.assert_called_once_with(entity.coordinator.device)
 
 
-def test_sensor_native_value_calculated():
+def test_sensor_native_value_calculated() -> None:
     """Test a calculated sensor value."""
     calculated_value_fn = MagicMock(return_value=42.5)
 
@@ -171,7 +170,7 @@ def test_sensor_native_value_calculated():
     )
 
 
-def create_calculated_sensor():
+def create_calculated_sensor() -> WeishauptSensor:
     """Create a sensor using the real thermal power calculation."""
     coordinator = MagicMock()
     coordinator.device = MagicMock()
@@ -200,7 +199,7 @@ def create_calculated_sensor():
     return entity
 
 
-def test_sensor_calculated_value_missing_power_request():
+def test_sensor_calculated_value_missing_power_request() -> None:
     """Test calculated value when power request is unavailable."""
     entity = create_calculated_sensor()
 
@@ -212,7 +211,7 @@ def test_sensor_calculated_value_missing_power_request():
     entity.coordinator.config_entry.runtime_data.powermap.map.assert_not_called()
 
 
-def test_sensor_calculated_value_missing_intake_temperature():
+def test_sensor_calculated_value_missing_intake_temperature() -> None:
     """Test calculated value when intake temperature is unavailable."""
     entity = create_calculated_sensor()
 
@@ -224,7 +223,7 @@ def test_sensor_calculated_value_missing_intake_temperature():
     entity.coordinator.config_entry.runtime_data.powermap.map.assert_not_called()
 
 
-def test_sensor_calculated_value_missing_flow_temperature():
+def test_sensor_calculated_value_missing_flow_temperature() -> None:
     """Test calculated value when flow temperature is unavailable."""
     entity = create_calculated_sensor()
 
@@ -236,7 +235,7 @@ def test_sensor_calculated_value_missing_flow_temperature():
     entity.coordinator.config_entry.runtime_data.powermap.map.assert_not_called()
 
 
-def test_sensor_calculated_value_no_power_map_result():
+def test_sensor_calculated_value_no_power_map_result() -> None:
     """Test calculated value when the power map has no result."""
     entity = create_calculated_sensor()
 
@@ -253,7 +252,7 @@ def test_sensor_calculated_value_no_power_map_result():
     )
 
 
-def test_sensor_calculated_value():
+def test_sensor_calculated_value() -> None:
     """Test calculated thermal power."""
     entity = create_calculated_sensor()
 
@@ -270,7 +269,7 @@ def test_sensor_calculated_value():
     )
 
 
-def create_number_entity():
+def create_number_entity() -> WeishauptNumber:
     """Create a number with mocked callbacks."""
     coordinator = MagicMock()
     coordinator.device = MagicMock()
@@ -295,7 +294,7 @@ def create_number_entity():
     return WeishauptNumber(coordinator, description, config_entry)
 
 
-def test_number_native_value():
+def test_number_native_value() -> None:
     """Test the current number value."""
     entity = create_number_entity()
 
@@ -304,7 +303,7 @@ def test_number_native_value():
 
 
 @pytest.mark.asyncio
-async def test_number_set_native_value():
+async def test_number_set_native_value() -> None:
     """Test setting a number value."""
     entity = create_number_entity()
 
@@ -325,7 +324,7 @@ class SelectTestEnum(Enum):
     AUTO = 2
 
 
-def create_select_entity(value):
+def create_select_entity(value: int | None) -> WeishauptSelect:
     """Create a select with a controlled value."""
     coordinator = MagicMock()
     coordinator.device = MagicMock()
@@ -350,14 +349,14 @@ def create_select_entity(value):
     return WeishauptSelect(coordinator, description, config_entry)
 
 
-def test_select_options():
+def test_select_options() -> None:
     """Test select options."""
     entity = create_select_entity(SelectTestEnum.ON.value)
 
     assert entity.options == ["OFF", "ON", "AUTO"]
 
 
-def test_select_current_option():
+def test_select_current_option() -> None:
     """Test the current select option."""
     entity = create_select_entity(SelectTestEnum.ON.value)
 
@@ -365,7 +364,7 @@ def test_select_current_option():
     entity.description.value_fn.assert_called_once_with(entity.coordinator.device)
 
 
-def test_select_current_option_none():
+def test_select_current_option_none() -> None:
     """Test a select without a value."""
     entity = create_select_entity(None)
 
@@ -374,7 +373,7 @@ def test_select_current_option_none():
 
 
 @pytest.mark.asyncio
-async def test_select_option():
+async def test_select_option() -> None:
     """Test setting a select option."""
     entity = create_select_entity(SelectTestEnum.OFF.value)
 
@@ -385,3 +384,16 @@ async def test_select_option():
         SelectTestEnum.AUTO.value,
     )
     entity.coordinator.async_request_refresh.assert_awaited_once()
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (None, None),
+        (3.0957, 3.1),
+        (3.126, 3.13),
+    ],
+)
+def test_round_cop(value: float | None, expected: float | None) -> None:
+    """Test rounding COP values."""
+    assert round_cop(value) == expected

@@ -1,3 +1,5 @@
+"""WebIF sensor descriptions for heating circuits."""
+
 from .description import WebifSensorDescription
 from .params import PARAMS_TEMPERATURE
 
