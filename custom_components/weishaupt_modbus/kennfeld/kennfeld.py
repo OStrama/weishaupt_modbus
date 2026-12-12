@@ -8,11 +8,10 @@ import shutil
 from typing import Any
 
 import aiofiles
+from custom_components.weishaupt_modbus.configentry import MyConfigEntry
+from custom_components.weishaupt_modbus.const import CONF, CONST
 
 from homeassistant.core import HomeAssistant
-
-from ..configentry import MyConfigEntry
-from ..const import CONF, CONST
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -283,10 +282,11 @@ class PowerMap:
 
             for r_idx, flow_val in enumerate(known_t):
                 # Retrieve the values for this flow temperature curve
-                curve_points = []
-                for r in raw_range:
-                    if str(r) in compiled_grid:
-                        curve_points.append((r / 10.0, compiled_grid[str(r)][r_idx]))
+                curve_points = [
+                    (r / 10.0, compiled_grid[str(r)][r_idx])
+                    for r in raw_range
+                    if str(r) in compiled_grid
+                ]
 
                 if curve_points:
                     chart.add(f"{flow_val}°C Vorlauf", curve_points)
@@ -346,12 +346,13 @@ class PowerMap:
 
             # 1. Add compiled curves
             for r_idx, flow_val in enumerate(self._known_t):
-                curve_points = []
-                for r in range(self._out_range_raw[0], self._out_range_raw[1] + 10, 10):
-                    if str(r) in self._compiled_grid:
-                        curve_points.append(
-                            (r / 10.0, self._compiled_grid[str(r)][r_idx])
-                        )
+                curve_points = [
+                    (r / 10.0, self._compiled_grid[str(r)][r_idx])
+                    for r in range(
+                        self._out_range_raw[0], self._out_range_raw[1] + 10, 10
+                    )
+                    if str(r) in self._compiled_grid
+                ]
 
                 if curve_points:
                     chart.add(f"{flow_val}°C Vorlauf", curve_points)
