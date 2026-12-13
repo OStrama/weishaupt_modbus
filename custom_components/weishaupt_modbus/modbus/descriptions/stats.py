@@ -1,7 +1,7 @@
 """Weishaupt statistics entity descriptions."""
 
 from .description import EntityDescription, SensorDescription
-from .params import EMPTY, ENERGY
+from .params import EMPTY, ENERGY, ENERGY_YESTERDAY
 
 STATISTICS_ENTITIES: tuple[EntityDescription, ...] = (
     SensorDescription(
@@ -12,7 +12,7 @@ STATISTICS_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SensorDescription(
         key="total_energy_yesterday",
-        params=ENERGY,
+        params=ENERGY_YESTERDAY,
         report_name="statistics",
         value_fn=lambda device: device.statistics_input.total_energy_yesterday,
     ),
@@ -36,7 +36,7 @@ STATISTICS_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SensorDescription(
         key="heating_energy_yesterday",
-        params=ENERGY,
+        params=ENERGY_YESTERDAY,
         report_name="statistics",
         value_fn=lambda device: device.statistics_input.heating_energy_yesterday,
     ),
@@ -60,7 +60,7 @@ STATISTICS_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SensorDescription(
         key="hot_water_energy_yesterday",
-        params=ENERGY,
+        params=ENERGY_YESTERDAY,
         report_name="statistics",
         value_fn=lambda device: device.statistics_input.hot_water_energy_yesterday,
     ),
@@ -84,7 +84,7 @@ STATISTICS_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SensorDescription(
         key="cooling_energy_yesterday",
-        params=ENERGY,
+        params=ENERGY_YESTERDAY,
         report_name="statistics",
         value_fn=lambda device: device.statistics_input.cooling_energy_yesterday,
     ),
@@ -108,7 +108,7 @@ STATISTICS_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SensorDescription(
         key="defrost_energy_yesterday",
-        params=ENERGY,
+        params=ENERGY_YESTERDAY,
         report_name="statistics",
         value_fn=lambda device: device.statistics_input.defrost_energy_yesterday,
     ),
@@ -132,7 +132,7 @@ STATISTICS_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SensorDescription(
         key="total_energy_2_yesterday",
-        params=ENERGY,
+        params=ENERGY_YESTERDAY,
         report_name="statistics",
         value_fn=lambda device: device.statistics_input.total_energy_2_yesterday,
     ),
@@ -156,7 +156,7 @@ STATISTICS_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SensorDescription(
         key="electric_energy_yesterday",
-        params=ENERGY,
+        params=ENERGY_YESTERDAY,
         report_name="statistics",
         value_fn=lambda device: device.statistics_input.electric_energy_yesterday,
     ),

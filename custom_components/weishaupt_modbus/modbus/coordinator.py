@@ -29,6 +29,8 @@ else:
 class WeishauptCoordinator(DataUpdateCoordinator[UpdateReport]):
     """Coordinate updates for a Weishaupt device."""
 
+    _failed: frozenset[str] = frozenset()
+
     def __init__(
         self,
         hass: HomeAssistant,
@@ -54,10 +56,25 @@ class WeishauptCoordinator(DataUpdateCoordinator[UpdateReport]):
         except ModbusError as err:
             raise UpdateFailed(str(err)) from err
 
-        if report.failed:
+        if not report.updated and report.failed:
+            errors = list(report.failed.values())
+            raise UpdateFailed(
+                f"No Weishaupt report succeeded: {errors[0]}"
+            ) from ExceptionGroup("every sub-system failed", errors)
+
+        newly_failed = sorted(report.failed.keys() - self._failed)
+        if newly_failed:
             _LOGGER.warning(
                 "Failed to update Weishaupt reports: %s",
-                ", ".join(f"{name}: {error}" for name, error in report.failed.items()),
+                ", ".join(f"{name}: {report.failed[name]}" for name in newly_failed),
             )
 
+        recovered = sorted(self._failed - report.failed.keys())
+        if recovered:
+            _LOGGER.info(
+                "Recovered Weishaupt reports: %s",
+                ", ".join(recovered),
+            )
+
+        self._failed = frozenset(report.failed)
         return report

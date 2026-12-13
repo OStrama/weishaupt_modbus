@@ -2,11 +2,14 @@
 
 from typing import TYPE_CHECKING, override
 
+from modbus_connection.exceptions import ModbusError
+
 from custom_components.weishaupt_modbus.configentry import MyConfigEntry
 from custom_components.weishaupt_modbus.const import CONF, CONST
 from homeassistant.components.number import NumberEntity
 from homeassistant.components.select import SelectEntity
 from homeassistant.components.sensor import SensorEntity
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -172,10 +175,15 @@ class WeishauptNumber(WeishauptEntity, NumberEntity):
     @override
     async def async_set_native_value(self, value: float) -> None:
         """Set the value."""
-        await self.description.set_value_fn(
-            self.coordinator.device,
-            value,
-        )
+        try:
+            await self.description.set_value_fn(
+                self.coordinator.device,
+                value,
+            )
+        except (ModbusError, AttributeError, ValueError) as err:
+            raise HomeAssistantError(
+                f"Failed to write {self.description.report_name}.{self.description.key}: {err}"
+            ) from err
         await self.coordinator.async_request_refresh()
 
 
@@ -216,8 +224,13 @@ class WeishauptSelect(WeishauptEntity, SelectEntity):
         """Set the selected option."""
         value = self._enum[option].value
 
-        await self.description.set_value_fn(
-            self.coordinator.device,
-            value,
-        )
+        try:
+            await self.description.set_value_fn(
+                self.coordinator.device,
+                value,
+            )
+        except (ModbusError, AttributeError, ValueError) as err:
+            raise HomeAssistantError(
+                f"Failed to write {self.description.report_name}.{self.description.key}: {err}"
+            ) from err
         await self.coordinator.async_request_refresh()
