@@ -26,6 +26,9 @@ from .const import CONF, CONST
 from .kennfeld.kennfeld import get_filepath
 
 
+MAC_PLACEHOLDER = "CHANGEME"
+
+
 async def build_kennfeld_list(hass: HomeAssistant) -> list[str]:
     """Browse integration directory for heat pump operation map ("kennfeld") files."""
     kennfelder: list[str] = []
@@ -290,15 +293,20 @@ class ConfigFlow(
         errors: dict[str, str] = {}
         self._reconfigure_entry = self._get_reconfigure_entry()
 
+        entry_mac = self._reconfigure_entry.data.get(CONF.MAC)
+        needs_mac = not entry_mac or entry_mac == MAC_PLACEHOLDER
+
         # Pre-seed internal state dictionary with the current saved entry data.
         if not self._stored_data:
             self._stored_data.update(self._reconfigure_entry.data)
+            if needs_mac:
+                self._stored_data.pop(CONF.MAC, None)
 
         if user_input is not None:
             try:
                 validated_data = validate_input(
                     user_input,
-                    validate_mac=False,
+                    validate_mac=needs_mac,
                 )
 
                 # Build the prospective configuration without modifying the
@@ -313,6 +321,10 @@ class ConfigFlow(
                     test_data[CONF.HOST],
                     test_data.get(CONF.PORT, 502),
                 )
+
+                if needs_mac:
+                    await self.async_set_unique_id(validated_data[CONF.MAC])
+                    self._abort_if_unique_id_configured()
 
                 self._stored_data.update(test_data)
 
@@ -340,7 +352,10 @@ class ConfigFlow(
 
                 return self.async_update_and_abort(
                     entry=self._reconfigure_entry,
+                    title=self._stored_data[CONF.HOST],
                     data_updates=self._stored_data,
+                    unique_id=self._stored_data.get(CONF.MAC)
+                    or self._reconfigure_entry.unique_id,
                 )
 
             except InvalidHost:
@@ -353,7 +368,7 @@ class ConfigFlow(
                 _LOGGER.exception("Unexpected error during reconfiguration")
                 errors["base"] = "unknown"
 
-        schema_reconfigure = await self._build_core_schema(include_mac=False)
+        schema_reconfigure = await self._build_core_schema(include_mac=needs_mac)
 
         return self.async_show_form(
             step_id="reconfigure",
