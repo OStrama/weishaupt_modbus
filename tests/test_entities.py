@@ -1,9 +1,7 @@
 """Tests for Weishaupt entities."""
 
-from enum import Enum
+from enum import Enum, IntEnum
 from unittest.mock import AsyncMock, MagicMock
-
-import pytest
 
 from custom_components.weishaupt_modbus.const import CONF, CONST
 from custom_components.weishaupt_modbus.modbus.descriptions.calculated import (
@@ -19,6 +17,7 @@ from custom_components.weishaupt_modbus.modbus.descriptions.params import (
     EMPTY,
     ENUM,
     NUMBER_EMPTY,
+    NumberParams,
 )
 from custom_components.weishaupt_modbus.modbus.descriptions.second_heat_source import (
     SECOND_HEAT_SOURCE_ENTITIES,
@@ -28,6 +27,7 @@ from custom_components.weishaupt_modbus.modbus.entities import (
     WeishauptSelect,
     WeishauptSensor,
 )
+import pytest
 
 
 def create_entity(updated: set[str], coordinator_available: bool = True):
@@ -398,3 +398,77 @@ async def test_select_option() -> None:
 def test_round_cop(value: float | None, expected: float | None) -> None:
     """Test rounding COP values."""
     assert round_cop(value) == expected
+
+
+class _DummyEnum(IntEnum):
+    """Minimal enum for testing select option lookup."""
+
+    OFF = 0
+    ON = 1
+
+
+def _make_mock_coordinator() -> MagicMock:
+    """Build a minimal coordinator mock for entity unit tests."""
+    coordinator = MagicMock()
+    coordinator.device = MagicMock()
+    coordinator.last_update_success = True
+    return coordinator
+
+
+def test_number_dynamic_min_max_values() -> None:
+    """Test dynamic min/max bounds and fallback to static attributes."""
+    coordinator = _make_mock_coordinator()
+    entry = MagicMock()
+    entry.entry_id = "test_entry"
+
+    params = NumberParams(
+        native_min_value=10.0,
+        native_max_value=50.0,
+        native_step=0.5,
+    )
+
+    # Case 1: min_value_fn and max_value_fn return dynamic values
+    desc_dynamic = NumberDescription(
+        key="test_dynamic_num",
+        report_name="Test Dynamic Number",
+        params=params,
+        value_fn=lambda _dev: 20.0,
+        set_value_fn=AsyncMock(),
+        min_value_fn=lambda _dev: 18.5,
+        max_value_fn=lambda _dev: 42.0,
+    )
+    entity_dynamic = WeishauptNumber(coordinator, desc_dynamic, entry)
+    assert entity_dynamic.native_min_value == 18.5
+    assert entity_dynamic.native_max_value == 42.0
+
+    # Case 2: min_value_fn and max_value_fn are defined but return None -> fallback
+    desc_fallback = NumberDescription(
+        key="test_fallback_num",
+        report_name="Test Fallback Number",
+        params=params,
+        value_fn=lambda _dev: 20.0,
+        set_value_fn=AsyncMock(),
+        min_value_fn=lambda _dev: None,
+        max_value_fn=lambda _dev: None,
+    )
+    entity_fallback = WeishauptNumber(coordinator, desc_fallback, entry)
+    assert entity_fallback.native_min_value == 10.0
+    assert entity_fallback.native_max_value == 50.0
+
+
+def test_select_current_option_unknown_enum_value() -> None:
+    """Test select returns None when device reports an invalid enum value."""
+    coordinator = _make_mock_coordinator()
+    entry = MagicMock()
+    entry.entry_id = "test_entry"
+
+    desc = SelectDescription(
+        key="test_select",
+        report_name="Test Select",
+        enum=_DummyEnum,
+        value_fn=lambda _dev: 999,
+        set_value_fn=AsyncMock(),
+    )
+    entity = WeishauptSelect(coordinator, desc, entry)
+
+    assert entity.current_option is None

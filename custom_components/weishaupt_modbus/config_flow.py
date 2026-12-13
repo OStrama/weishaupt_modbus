@@ -22,11 +22,8 @@ from homeassistant.helpers.selector import (
     TextSelector,
 )
 
-from .const import CONF, CONST
+from .const import CONF, CONST, MAC_PLACEHOLDER
 from .kennfeld.kennfeld import get_filepath
-
-
-MAC_PLACEHOLDER = "CHANGEME"
 
 
 async def build_kennfeld_list(hass: HomeAssistant) -> list[str]:

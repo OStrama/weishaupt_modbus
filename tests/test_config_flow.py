@@ -2,16 +2,17 @@
 
 from unittest.mock import AsyncMock, patch
 
-import probatio
-import pytest
-
 from custom_components.weishaupt_modbus.config_flow import (
     ConfigFlow,
     ConnectionFailed,
     build_kennfeld_list,
     check_modbus_connection,
 )
-from custom_components.weishaupt_modbus.const import CONF, CONST
+from custom_components.weishaupt_modbus.const import CONF, CONST, MAC_PLACEHOLDER
+from ha_core_tests.common import MockConfigEntry
+import probatio
+import pytest
+
 from homeassistant.config_entries import SOURCE_RECONFIGURE, SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
@@ -773,3 +774,50 @@ async def test_reconfigure_invalid_mac_validation(
 
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {CONF.MAC: "invalid_mac"}
+
+
+async def test_reconfigure_missing_mac(
+    hass: HomeAssistant,
+    enable_custom_integrations: None,
+) -> None:
+    """Test reconfiguring an entry that has a placeholder MAC address."""
+    entry = MockConfigEntry(
+        domain=CONST.DOMAIN,
+        data={
+            CONF.HOST: "10.10.1.225",
+            CONF.MAC: MAC_PLACEHOLDER,
+            CONF.PORT: 502,
+        },
+    )
+    entry.add_to_hass(hass)
+
+    result = await hass.config_entries.flow.async_init(
+        CONST.DOMAIN,
+        context={
+            "source": SOURCE_RECONFIGURE,
+            "entry_id": entry.entry_id,
+        },
+    )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "reconfigure"
+
+    with patch(
+        "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
+        new=AsyncMock(),
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {
+                CONF.HOST: "10.10.1.226",
+                CONF.MAC: "AA:BB:CC:DD:EE:FF",
+                CONF.PORT: 503,
+            },
+        )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.unique_id == "aa:bb:cc:dd:ee:ff"
+    assert entry.data[CONF.MAC] == "aa:bb:cc:dd:ee:ff"
+    assert entry.data[CONF.HOST] == "10.10.1.226"
+    assert entry.data[CONF.PORT] == 503

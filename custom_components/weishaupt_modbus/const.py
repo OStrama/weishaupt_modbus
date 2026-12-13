@@ -11,6 +11,8 @@ from homeassistant.const import (
     CONF_USERNAME,
 )
 
+MAC_PLACEHOLDER = "CHANGEME"
+
 
 @dataclass(frozen=True)
 class ConfConstants:
