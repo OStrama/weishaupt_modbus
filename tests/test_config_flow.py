@@ -2,6 +2,8 @@
 
 from unittest.mock import AsyncMock, patch
 
+import probatio
+import pytest
 from custom_components.weishaupt_modbus.config_flow import (
     ConfigFlow,
     ConnectionFailed,
@@ -9,9 +11,6 @@ from custom_components.weishaupt_modbus.config_flow import (
     check_modbus_connection,
 )
 from custom_components.weishaupt_modbus.const import CONF, CONST, MAC_PLACEHOLDER
-from ha_core_tests.common import MockConfigEntry
-import probatio
-import pytest
 
 from homeassistant.config_entries import SOURCE_RECONFIGURE, SOURCE_USER
 from homeassistant.core import HomeAssistant
@@ -781,15 +780,38 @@ async def test_reconfigure_missing_mac(
     enable_custom_integrations: None,
 ) -> None:
     """Test reconfiguring an entry that has a placeholder MAC address."""
-    entry = MockConfigEntry(
-        domain=CONST.DOMAIN,
-        data={
-            CONF.HOST: "10.10.1.225",
-            CONF.MAC: MAC_PLACEHOLDER,
-            CONF.PORT: 502,
-        },
+    with (
+        patch(
+            "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
+            new=AsyncMock(),
+        ),
+        patch(
+            "custom_components.weishaupt_modbus.async_setup_entry",
+            new=AsyncMock(return_value=True),
+        ),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            CONST.DOMAIN,
+            context={"source": SOURCE_USER},
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {
+                CONF.HOST: "10.10.1.225",
+                CONF.MAC: "AA:BB:CC:DD:EE:FF",
+                CONF.PORT: 502,
+            },
+        )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    entry = hass.config_entries.async_entries(CONST.DOMAIN)[0]
+
+    # Simulate an older/migrated entry with a placeholder MAC address.
+    hass.config_entries.async_update_entry(
+        entry,
+        data={**entry.data, CONF.MAC: MAC_PLACEHOLDER},
+        unique_id=None,
     )
-    entry.add_to_hass(hass)
 
     result = await hass.config_entries.flow.async_init(
         CONST.DOMAIN,

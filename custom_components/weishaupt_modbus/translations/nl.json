@@ -1,8 +1,7 @@
 {
     "config": {
         "abort": {
-            "already_configured": "Account is reeds geconfigureerd",
-            "reconfigure_successful": "Herconfiguratie geslaagd"
+            "already_configured": "Account is reeds geconfigureerd"
         },
         "error": {
             "cannot_connect": "Verbinding mislukt",

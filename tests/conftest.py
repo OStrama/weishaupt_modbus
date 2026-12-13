@@ -1,18 +1,30 @@
+"""Load Home Assistant Core's pytest fixtures."""
+
+import importlib.util
 from pathlib import Path
+import sys
 
-import pytest
+import tests
 
-from homeassistant import loader
-from homeassistant.core import HomeAssistant
+_core_tests = Path(__file__).resolve().parents[2] / "tests"
+if str(_core_tests) not in tests.__path__:
+    tests.__path__.append(str(_core_tests))
 
 
-@pytest.fixture
-def enable_custom_integrations(hass: HomeAssistant) -> None:
-    """Enable custom integrations from this repository."""
-    import custom_components
+def _load_and_export(module_name: str, file_path: Path) -> None:
+    spec = importlib.util.spec_from_file_location(module_name, file_path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[module_name] = module
+    spec.loader.exec_module(module)
+    for attr in dir(module):
+        if not attr.startswith("__"):
+            globals()[attr] = getattr(module, attr)
 
-    integration_path = Path(__file__).parents[1] / "custom_components"
 
-    custom_components.__path__ = [str(integration_path)]
-
-    hass.data.pop(loader.DATA_CUSTOM_COMPONENTS, None)
+_load_and_export("tests._ha_core_root_conftest", _core_tests / "conftest.py")
+_load_and_export(
+    "tests.components._ha_core_components_conftest",
+    _core_tests / "components" / "conftest.py",
+)

@@ -1,8 +1,7 @@
 {
     "config": {
         "abort": {
-            "already_configured": "Konto ist bereits konfiguriert",
-            "reconfigure_successful": "Neukonfiguration erfolgreich"
+            "already_configured": "Konto ist bereits konfiguriert"
         },
         "error": {
             "cannot_connect": "Verbindung fehlgeschlagen",
