@@ -5,8 +5,10 @@ from datetime import timedelta
 import logging
 from typing import TYPE_CHECKING, override
 
+from modbus_connection.exceptions import ModbusError
+
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .weishaupt_modbus_client.model.device import Weishaupt
 
@@ -46,8 +48,11 @@ class WeishauptCoordinator(DataUpdateCoordinator[UpdateReport]):
     @override
     async def _async_update_data(self) -> UpdateReport:
         """Update the Weishaupt device."""
-        async with self._mcu_lock:
-            report = await self.device.async_update()
+        try:
+            async with self._mcu_lock:
+                report = await self.device.async_update()
+        except ModbusError as err:
+            raise UpdateFailed(str(err)) from err
 
         if report.failed:
             _LOGGER.warning(

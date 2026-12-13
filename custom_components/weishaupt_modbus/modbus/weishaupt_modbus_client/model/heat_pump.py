@@ -50,7 +50,8 @@ class HeatPumpInput(WeishauptComponent):
     precise_flow_temperature = sensor_temperature(33111)
     """Precise flow temperature (sum flow B7)."""
 
-    # power_consumption = integer(33126)
+    power_consumption = integer(33126)
+    """Heat pump power consumption."""
 
     @property
     def temperature_spread(self) -> float | None:

@@ -11,6 +11,7 @@ from .params import (
     ENUM,
     NUMBER_FLOWRATE,
     NUMBER_PERCENTAGE,
+    POWER,
     SENSOR_PERCENTAGE,
     TEMPERATURE,
 )
@@ -83,12 +84,12 @@ HEAT_PUMP_ENTITIES: tuple[EntityDescription, ...] = (
         params=TEMPERATURE,
         value_fn=lambda device: device.heat_pump_input.precise_flow_temperature,
     ),
-    # SensorDescription(
-    #    key="power_consumption",
-    #    report_name="heat_pump",
-    #    params=POWER,
-    #    value_fn=lambda device: device.heat_pump_input.precise_flow_temperature,
-    # ),
+    SensorDescription(
+        key="power_consumption",
+        report_name="heat_pump",
+        params=POWER,
+        value_fn=lambda device: device.heat_pump_input.power_consumption,
+    ),
     # Heat pump configuration
     SelectDescription(
         key="configuration",
