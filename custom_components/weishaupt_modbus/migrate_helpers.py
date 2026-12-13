@@ -64,7 +64,7 @@ def migrate_entities(config_entry: MyConfigEntry, hass: HomeAssistant) -> None:
     for migration in MIGRATION:
         old_uid = old_unique_id(postfix, prefix, migration.name)
         new_uid = new_unique_id(migration.new_key, mac)
-        unique_id_migrations[old_uid] = new_uid
+        unique_id_migrations.setdefault(old_uid, new_uid)
     # _LOGGER.warning("Migration map: %s", unique_id_migrations)
 
     deletions = DELETIONS + remove_heating_circuit_entities(config_entry, hass)

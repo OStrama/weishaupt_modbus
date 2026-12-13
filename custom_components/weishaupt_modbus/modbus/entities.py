@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING, override
 
 from custom_components.weishaupt_modbus.configentry import MyConfigEntry
 from custom_components.weishaupt_modbus.const import CONF, CONST
-
 from homeassistant.components.number import NumberEntity
 from homeassistant.components.select import SelectEntity
 from homeassistant.components.sensor import SensorEntity

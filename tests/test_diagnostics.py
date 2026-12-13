@@ -3,12 +3,11 @@
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
-from homeassistant.core import HomeAssistant
-
 from custom_components.weishaupt_modbus.const import CONF
 from custom_components.weishaupt_modbus.diagnostics import (
     async_get_config_entry_diagnostics,
 )
+from homeassistant.core import HomeAssistant
 
 
 async def test_async_get_config_entry_diagnostics(

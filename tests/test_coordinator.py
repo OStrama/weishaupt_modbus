@@ -2,12 +2,14 @@
 
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
-from homeassistant.core import HomeAssistant
+
+import pytest
+
 from custom_components.weishaupt_modbus.modbus.coordinator import WeishauptCoordinator
 from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.modbus_connection_device import (
     UpdateReport,
 )
-import pytest
+from homeassistant.core import HomeAssistant
 
 
 @pytest.mark.asyncio

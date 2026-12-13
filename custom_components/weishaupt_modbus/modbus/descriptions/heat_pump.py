@@ -11,7 +11,6 @@ from .params import (
     ENUM,
     NUMBER_FLOWRATE,
     NUMBER_PERCENTAGE,
-    POWER,
     SENSOR_PERCENTAGE,
     TEMPERATURE,
 )

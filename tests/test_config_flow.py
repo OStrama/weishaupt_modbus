@@ -2,6 +2,9 @@
 
 from unittest.mock import AsyncMock, patch
 
+import probatio
+import pytest
+
 from custom_components.weishaupt_modbus.config_flow import (
     ConfigFlow,
     ConnectionFailed,
@@ -9,9 +12,6 @@ from custom_components.weishaupt_modbus.config_flow import (
     check_modbus_connection,
 )
 from custom_components.weishaupt_modbus.const import CONF, CONST
-import probatio
-import pytest
-
 from homeassistant.config_entries import SOURCE_RECONFIGURE, SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
@@ -606,12 +606,14 @@ async def test_test_modbus_connection_failed() -> None:
     connection = AsyncMock()
     connection.connect.side_effect = OSError("connection refused")
 
-    with patch(
-        "custom_components.weishaupt_modbus.config_flow.ModbusConnection",
-        return_value=connection,
+    with (
+        patch(
+            "custom_components.weishaupt_modbus.config_flow.ModbusConnection",
+            return_value=connection,
+        ),
+        pytest.raises(ConnectionFailed),
     ):
-        with pytest.raises(ConnectionFailed):
-            await check_modbus_connection("10.10.1.225", 502)
+        await check_modbus_connection("10.10.1.225", 502)
 
     connection.close.assert_awaited_once()
 

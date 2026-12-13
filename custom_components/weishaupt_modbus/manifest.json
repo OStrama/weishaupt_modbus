@@ -20,7 +20,8 @@
     "beautifulsoup4>=4.13.3",
     "weishaupt-webif-api==0.1.5",
     "pygal==3.1.3",
-    "modbus-connection>=4.10.1,<5"
+    "modbus-connection>=4.10.1,<5",
+    "probatio>=0.1.2"
   ],
   "version": "2.0.0"
 }

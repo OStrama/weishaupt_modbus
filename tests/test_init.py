@@ -3,13 +3,6 @@
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from custom_components.weishaupt_modbus import (
-    PLATFORMS,
-    async_migrate_entry,
-    async_unload_entry,
-    update_listener,
-)
-from custom_components.weishaupt_modbus.const import CONF, CONST
 import pytest
 
 from custom_components.weishaupt_modbus import (
@@ -19,6 +12,7 @@ from custom_components.weishaupt_modbus import (
     async_unload_entry,
     update_listener,
 )
+from custom_components.weishaupt_modbus.const import CONF
 
 
 @pytest.mark.asyncio
@@ -404,4 +398,3 @@ async def test_async_setup_entry_with_placeholder_mac(caplog) -> None:
 
     assert result is False
     assert "MAC Address not set" in caplog.text
-

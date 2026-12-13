@@ -3,6 +3,8 @@
 from enum import Enum
 from unittest.mock import AsyncMock, MagicMock
 
+import pytest
+
 from custom_components.weishaupt_modbus.const import CONF, CONST
 from custom_components.weishaupt_modbus.modbus.descriptions.calculated import (
     calculate_thermal_power,
@@ -15,6 +17,7 @@ from custom_components.weishaupt_modbus.modbus.descriptions.description import (
 )
 from custom_components.weishaupt_modbus.modbus.descriptions.params import (
     EMPTY,
+    ENUM,
     NUMBER_EMPTY,
 )
 from custom_components.weishaupt_modbus.modbus.descriptions.second_heat_source import (
@@ -25,8 +28,6 @@ from custom_components.weishaupt_modbus.modbus.entities import (
     WeishauptSelect,
     WeishauptSensor,
 )
-import pytest
-from custom_components.weishaupt_modbus.modbus.descriptions.params import ENUM
 
 
 def create_entity(updated: set[str], coordinator_available: bool = True):

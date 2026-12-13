@@ -8,9 +8,9 @@ import shutil
 from typing import Any
 
 import aiofiles
+
 from custom_components.weishaupt_modbus.configentry import MyConfigEntry
 from custom_components.weishaupt_modbus.const import CONF, CONST
-
 from homeassistant.core import HomeAssistant
 
 _LOGGER = logging.getLogger(__name__)

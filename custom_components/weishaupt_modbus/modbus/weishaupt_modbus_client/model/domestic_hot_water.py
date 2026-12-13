@@ -3,7 +3,6 @@
 from modbus_connection.model import gauge, integer
 
 from .component import WeishauptComponent
-
 from .register_values import sensor_temperature
 
 

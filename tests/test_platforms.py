@@ -2,6 +2,8 @@
 
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from custom_components.weishaupt_modbus.modbus.descriptions.description import (
     NumberDescription,
     SelectDescription,
@@ -10,8 +12,6 @@ from custom_components.weishaupt_modbus.modbus.descriptions.description import (
 from custom_components.weishaupt_modbus.number import async_setup_entry as setup_number
 from custom_components.weishaupt_modbus.select import async_setup_entry as setup_select
 from custom_components.weishaupt_modbus.sensor import async_setup_entry as setup_sensor
-import pytest
-
 from homeassistant.core import HomeAssistant
 
 

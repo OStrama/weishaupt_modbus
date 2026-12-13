@@ -2,9 +2,10 @@ import json
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
+
 from custom_components.weishaupt_modbus.const import CONF, CONST
 from custom_components.weishaupt_modbus.kennfeld.kennfeld import PowerMap, get_filepath
-import pytest
 
 
 def create_power_map() -> PowerMap:

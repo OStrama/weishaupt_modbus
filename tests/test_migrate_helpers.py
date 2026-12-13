@@ -2,6 +2,7 @@
 
 from unittest.mock import MagicMock, patch
 
+from custom_components.weishaupt_modbus.const import CONF, CONST
 from custom_components.weishaupt_modbus.migrate_helpers import (
     DELETIONS,
     DEVICE_MIGRATIONS,
@@ -13,8 +14,6 @@ from custom_components.weishaupt_modbus.migrate_helpers import (
     old_unique_id,
     remove_heating_circuit_entities,
 )
-
-from custom_components.weishaupt_modbus.const import CONF, CONST
 
 
 def test_old_unique_id() -> None:

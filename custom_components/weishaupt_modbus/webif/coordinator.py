@@ -5,9 +5,9 @@ from datetime import timedelta
 import logging
 from typing import Any, override
 
-from custom_components.weishaupt_modbus.const import CONF
 from weishaupt_webif_api import WebifConnection, WeishauptWebifError
 
+from custom_components.weishaupt_modbus.const import CONF
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -62,7 +62,7 @@ class WeishauptWebifCoordinator(
 
         category_to_poll = self._category_queue.pop(0)
 
-        delay = self.api._request_delay
+        delay = getattr(self.api, "request_delay", 5.0)
         timeout_budget = delay + 15.0
 
         try:
