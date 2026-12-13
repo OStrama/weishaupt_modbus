@@ -14,7 +14,7 @@ from custom_components.weishaupt_modbus.migrate_helpers import (
     remove_heating_circuit_entities,
 )
 
-from config.custom_components.weishaupt_modbus.const import CONF, CONST
+from custom_components.weishaupt_modbus.const import CONF, CONST
 
 
 def test_old_unique_id() -> None:

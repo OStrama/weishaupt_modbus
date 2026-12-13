@@ -45,7 +45,7 @@ async def read_optional[C: Component | ComponentGroup | ManualComponent](
     """
     try:
         await component.async_update()
-    except IllegalDataAddressError, IllegalFunctionError:
+    except (IllegalDataAddressError, IllegalFunctionError):
         return None
     return component
 

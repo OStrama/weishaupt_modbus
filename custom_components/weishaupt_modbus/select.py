@@ -16,16 +16,17 @@ async def async_setup_entry(
     config_entry: MyConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up the number platform."""
-
+    """Set up the select platform."""
     weishaupt_coordinator = config_entry.runtime_data.weishaupt_coordinator
 
-    for description in get_entities(config_entry):
-        if isinstance(description, SelectDescription):
-            entity = WeishauptSelect(
-                weishaupt_coordinator,
-                description,
-                config_entry,
-            )
+    entities = [
+        WeishauptSelect(
+            weishaupt_coordinator,
+            description,
+            config_entry,
+        )
+        for description in get_entities(config_entry)
+        if isinstance(description, SelectDescription)
+    ]
 
-            async_add_entities([entity])
+    async_add_entities(entities)

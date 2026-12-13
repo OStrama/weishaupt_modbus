@@ -24,27 +24,28 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up the sensor platform."""
-
     weishaupt_coordinator = config_entry.runtime_data.weishaupt_coordinator
 
-    for description in get_entities(config_entry):
-        if isinstance(description, SensorDescription):
-            entity = WeishauptSensor(
-                weishaupt_coordinator,
-                description,
-                config_entry,
-            )
-
-            async_add_entities([entity])
+    entities: list[WeishauptSensor | WebifSensor] = [
+        WeishauptSensor(
+            weishaupt_coordinator,
+            description,
+            config_entry,
+        )
+        for description in get_entities(config_entry)
+        if isinstance(description, SensorDescription)
+    ]
 
     webif_coordinator = config_entry.runtime_data.webif_coordinator
     if webif_coordinator is not None:  # pragma: no cover
-        webif_entities = get_webif_entities(config_entry)
-        for description in webif_entities:
-            if isinstance(description, WebifSensorDescription):
-                webif_entity = WebifSensor(
-                    webif_coordinator,
-                    description,
-                    config_entry,
-                )
-                async_add_entities([webif_entity])
+        entities.extend(
+            WebifSensor(
+                webif_coordinator,
+                description,
+                config_entry,
+            )
+            for description in get_webif_entities(config_entry)
+            if isinstance(description, WebifSensorDescription)
+        )
+
+    async_add_entities(entities)

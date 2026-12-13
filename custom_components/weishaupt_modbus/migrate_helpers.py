@@ -655,6 +655,253 @@ CALCULATED_UID_MIGRATIONS = (
     ),
 )
 
+WEBIF_HZ_UID_MAPPINGS: tuple[tuple[str, str], ...] = (
+    ("Außentemperatur", "outside_temperature"),
+    ("AT Mittelwert", "outside_temperature_average"),
+    ("AT Langzeitwert", "outside_temperature_long_term"),
+    ("Raumsolltemperatur", "room_target_temperature"),
+    ("Vorlaufsolltemperatur", "flow_target_temperature"),
+    ("Vorlauftemperatur", "flow_temperature"),
+)
+
+WEBIF_HEATING_CIRCUIT_UID_MIGRATIONS: tuple[OldModbusItem, ...] = tuple(
+    OldModbusItem(
+        name=f"{old_name}{suffix}",
+        new_key=f"webif_{report_name}_{new_key}",
+    )
+    for report_name, suffix in (
+        ("heating_circuit", ""),
+        ("heating_circuit2", "2"),
+        ("heating_circuit3", "3"),
+        ("heating_circuit4", "4"),
+        ("heating_circuit5", "5"),
+    )
+    for old_name, new_key in WEBIF_HZ_UID_MAPPINGS
+)
+
+WEBIF_HEAT_PUMP_UID_MIGRATIONS: tuple[OldModbusItem, ...] = (
+    OldModbusItem(name="Betrieb", new_key="webif_heat_pump_operating_mode"),
+    OldModbusItem(name="Störmeldung", new_key="webif_heat_pump_fault_message"),
+    OldModbusItem(
+        name="Warmwassertemperatur",
+        new_key="webif_heat_pump_domestic_hot_water_temperature",
+    ),
+    OldModbusItem(
+        name="Leistungsanforderung",
+        new_key="webif_heat_pump_power_request",
+    ),
+    OldModbusItem(
+        name="Solltemperatur",
+        new_key="webif_heat_pump_target_temperature",
+    ),
+    OldModbusItem(name="Anforderung", new_key="webif_heat_pump_request"),
+    OldModbusItem(
+        name="Schaltdifferenz dynamisch",
+        new_key="webif_heat_pump_dynamic_switching_difference",
+    ),
+    OldModbusItem(
+        name="Vorlauftemperatur",
+        new_key="webif_heat_pump_flow_temperature",
+    ),
+    OldModbusItem(
+        name="Rücklauftemperatur",
+        new_key="webif_heat_pump_return_temperature",
+    ),
+    OldModbusItem(
+        name="Drehzahl Pumpe M1",
+        new_key="webif_heat_pump_pump_m1_speed",
+    ),
+    OldModbusItem(name="Volumenstrom", new_key="webif_heat_pump_volume_flow"),
+    OldModbusItem(
+        name="Stellung Umschaltventil",
+        new_key="webif_heat_pump_diverter_valve_position",
+    ),
+    OldModbusItem(
+        name="Version WWP-SG",
+        new_key="webif_heat_pump_wwp_sg_version",
+    ),
+    OldModbusItem(
+        name="Version WWP-EC WBB",
+        new_key="webif_heat_pump_wwp_ec_wbb_version",
+    ),
+    OldModbusItem(name="Soll Leistung", new_key="webif_heat_pump_target_power"),
+    OldModbusItem(name="Ist Leistung", new_key="webif_heat_pump_actual_power"),
+    OldModbusItem(
+        name="Expansionsventil AG Eintr",
+        new_key="webif_heat_pump_expansion_valve_outdoor_unit_inlet",
+    ),
+    OldModbusItem(
+        name="Luftansaugtemperatur",
+        new_key="webif_heat_pump_air_intake_temperature",
+    ),
+    OldModbusItem(
+        name="Wärmetauscher AG Austrit",
+        new_key="webif_heat_pump_heat_exchanger_outdoor_unit_outlet_temperature",
+    ),
+    OldModbusItem(
+        name="Verdichtersauggastemp.",
+        new_key="webif_heat_pump_compressor_suction_gas_temperature",
+    ),
+    OldModbusItem(
+        name="EVI Sauggastemperatur",
+        new_key="webif_heat_pump_evi_suction_gas_temperature",
+    ),
+    OldModbusItem(
+        name="Kältemittel IG Austritt",
+        new_key="webif_heat_pump_refrigerant_indoor_unit_outlet_temperature",
+    ),
+    OldModbusItem(
+        name="Ölsumpftemperatur",
+        new_key="webif_heat_pump_oil_sump_temperature",
+    ),
+    OldModbusItem(
+        name="Druckgastemperatur",
+        new_key="webif_heat_pump_discharge_gas_temperature",
+    ),
+    OldModbusItem(name="Niederdruck", new_key="webif_heat_pump_low_pressure"),
+    OldModbusItem(
+        name="Verdampfungstemperatur",
+        new_key="webif_heat_pump_evaporation_temperature",
+    ),
+    OldModbusItem(name="Hochdruck", new_key="webif_heat_pump_high_pressure"),
+    OldModbusItem(
+        name="Kondensationstemperatur",
+        new_key="webif_heat_pump_condensation_temperature",
+    ),
+    OldModbusItem(name="Mitteldruck", new_key="webif_heat_pump_medium_pressure"),
+    OldModbusItem(
+        name="Sättigungstemperatur EVI",
+        new_key="webif_heat_pump_evi_saturation_temperature",
+    ),
+    OldModbusItem(
+        name="Überhitzung Heizen",
+        new_key="webif_heat_pump_heating_superheat",
+    ),
+    OldModbusItem(
+        name="Öffnungsgrad EXV Heizen",
+        new_key="webif_heat_pump_heating_exv_opening",
+    ),
+    OldModbusItem(
+        name="Überhitzung Verdichter",
+        new_key="webif_heat_pump_compressor_superheat",
+    ),
+    OldModbusItem(
+        name="Öffnungsgrad EXV Kühlen",
+        new_key="webif_heat_pump_cooling_exv_opening",
+    ),
+    OldModbusItem(
+        name="Überhitzung EVI",
+        new_key="webif_heat_pump_evi_superheat",
+    ),
+    OldModbusItem(
+        name="Öffnungsgrad EVI",
+        new_key="webif_heat_pump_evi_opening",
+    ),
+    OldModbusItem(
+        name="Betriebsstd. Verdichter",
+        new_key="webif_heat_pump_compressor_operating_hours",
+    ),
+    OldModbusItem(
+        name="Schaltspiele Verdichter",
+        new_key="webif_heat_pump_compressor_switching_cycles",
+    ),
+    OldModbusItem(
+        name="Schaltspiele Abtauen",
+        new_key="webif_heat_pump_defrost_switching_cycles",
+    ),
+    OldModbusItem(name="Verdichter", new_key="webif_heat_pump_compressor"),
+    OldModbusItem(
+        name="Außengerät Variante",
+        new_key="webif_heat_pump_outdoor_unit_variant",
+    ),
+)
+
+WEBIF_SECOND_HEAT_SOURCE_UID_MIGRATIONS: tuple[OldModbusItem, ...] = (
+    OldModbusItem(name="Status", new_key="webif_electric_heater_status"),
+    OldModbusItem(
+        name="Status E-Heizung 1",
+        new_key="webif_electric_heater_electric_heater_1_status",
+    ),
+    OldModbusItem(
+        name="Status E-Heizung 2",
+        new_key="webif_electric_heater_electric_heater_2_status",
+    ),
+    OldModbusItem(
+        name="Betriebsstunden E1",
+        new_key="webif_electric_heater_electric_heater_1_operating_hours",
+    ),
+    OldModbusItem(
+        name="Betriebsstunden E2",
+        new_key="webif_electric_heater_electric_heater_2_operating_hours",
+    ),
+    OldModbusItem(
+        name="Schaltspiele E1",
+        new_key="webif_electric_heater_electric_heater_1_switching_cycles",
+    ),
+    OldModbusItem(
+        name="Schaltspiele E2",
+        new_key="webif_electric_heater_electric_heater_2_switching_cycles",
+    ),
+)
+
+WEBIF_STATISTICS_UID_MIGRATIONS: tuple[OldModbusItem, ...] = (
+    OldModbusItem(
+        name="th. Energie Heizen Tag",
+        new_key="webif_statistics_thermal_energy_heating_day",
+    ),
+    OldModbusItem(
+        name="th. Energie WW Tag",
+        new_key="webif_statistics_thermal_energy_dhw_day",
+    ),
+    OldModbusItem(
+        name="th. Energie gesamt Tag",
+        new_key="webif_statistics_thermal_energy_total_day",
+    ),
+    OldModbusItem(
+        name="elektrische Energie Tag",
+        new_key="webif_statistics_electrical_energy_day",
+    ),
+    OldModbusItem(
+        name="th. Energie Heizen Monat",
+        new_key="webif_statistics_thermal_energy_heating_month",
+    ),
+    OldModbusItem(
+        name="th. Energie WW Monat",
+        new_key="webif_statistics_thermal_energy_dhw_month",
+    ),
+    OldModbusItem(
+        name="th. Energie gesamt Monat",
+        new_key="webif_statistics_thermal_energy_total_month",
+    ),
+    OldModbusItem(
+        name="elektrische Energie Monat",
+        new_key="webif_statistics_electrical_energy_month",
+    ),
+    OldModbusItem(
+        name="th. Energie Heizen Jahr",
+        new_key="webif_statistics_thermal_energy_heating_year",
+    ),
+    OldModbusItem(
+        name="th. Energie WW Jahr",
+        new_key="webif_statistics_thermal_energy_dhw_year",
+    ),
+    OldModbusItem(
+        name="th. Energie gesamt Jahr",
+        new_key="webif_statistics_thermal_energy_total_year",
+    ),
+    OldModbusItem(
+        name="elektrische Energie Jahr",
+        new_key="webif_statistics_electrical_energy_year",
+    ),
+)
+
+WEBIF_UID_MIGRATIONS: tuple[OldModbusItem, ...] = (
+    WEBIF_HEATING_CIRCUIT_UID_MIGRATIONS
+    + WEBIF_HEAT_PUMP_UID_MIGRATIONS
+    + WEBIF_SECOND_HEAT_SOURCE_UID_MIGRATIONS
+    + WEBIF_STATISTICS_UID_MIGRATIONS
+)
+
 MIGRATION = (
     OLD_MODBUS_SYS_ITEMS
     + HEAT_PUMP_UID_MIGRATIONS
@@ -664,6 +911,7 @@ MIGRATION = (
     + STATISTICS_UID_MIGRATIONS
     + IO_UID_MIGRATIONS
     + CALCULATED_UID_MIGRATIONS
+    + WEBIF_UID_MIGRATIONS
 )
 
 
@@ -714,6 +962,10 @@ DEVICE_MIGRATIONS = (
     DeviceMigration(DeviceConstants.W2, "second_heat_source"),
     DeviceMigration(DeviceConstants.ST, "statistics"),
     DeviceMigration(DeviceConstants.IO, "io"),
+    DeviceMigration(DeviceConstants.WIH, "webif_heating_circuit"),
+    DeviceMigration(DeviceConstants.WIW, "webif_heat_pump"),
+    DeviceMigration(DeviceConstants.WI2W, "webif_electric_heater"),
+    DeviceMigration(DeviceConstants.WIS, "webif_statistics"),
 )
 
 

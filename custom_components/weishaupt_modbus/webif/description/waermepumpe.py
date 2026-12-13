@@ -2,9 +2,9 @@
 
 from .description import WebifSensorDescription
 from .params import (
-    PARAMS_ENERGY,
     PARAMS_FLOW_RATE,
     PARAMS_HOURS,
+    PARAMS_INTEGER,
     PARAMS_KELVIN,
     PARAMS_PERCENTAGE,
     PARAMS_POWER,
@@ -43,7 +43,7 @@ WEBIF_HEAT_PUMP: list[WebifSensorDescription] = [
     WebifSensorDescription(
         key="request",
         report_name="heat_pump",
-        params=PARAMS_ENERGY,
+        params=PARAMS_TEXT,
     ),
     WebifSensorDescription(
         key="dynamic_switching_difference",
@@ -203,12 +203,12 @@ WEBIF_HEAT_PUMP: list[WebifSensorDescription] = [
     WebifSensorDescription(
         key="compressor_switching_cycles",
         report_name="heat_pump",
-        params=PARAMS_TEXT,
+        params=PARAMS_INTEGER,
     ),
     WebifSensorDescription(
         key="defrost_switching_cycles",
         report_name="heat_pump",
-        params=PARAMS_TEXT,
+        params=PARAMS_INTEGER,
     ),
     WebifSensorDescription(
         key="compressor",
@@ -221,4 +221,3 @@ WEBIF_HEAT_PUMP: list[WebifSensorDescription] = [
         params=PARAMS_TEXT,
     ),
 ]
-# One thing to check next: **`request` using `PARAMS_ENERGY` looks suspicious**. The WebIF value in your mock is `"4.3"`, and from the field name `Anforderung` it may represent a power/percentage/temperature-related demand rather than energy. I would verify that before finalizing the entity definitions.

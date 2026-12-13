@@ -249,23 +249,23 @@ NUMBER_FLOWRATE = NumberParams(
 
 ROOM_TEMP_LOW = NumberParams(
     device_class=NumberDeviceClass.TEMPERATURE,
-    native_min_value=10,
-    native_max_value=20,
+    native_min_value=16,
+    native_max_value=28,
     native_step=0.5,
     native_unit_of_measurement=UnitOfTemperature.CELSIUS,
 )
 
 ROOM_TEMP_NORMAL = NumberParams(
     device_class=NumberDeviceClass.TEMPERATURE,
-    native_min_value=18,
-    native_max_value=25,
+    native_min_value=16,
+    native_max_value=28,
     native_step=0.5,
     native_unit_of_measurement=UnitOfTemperature.CELSIUS,
 )
 
 ROOM_TEMP_COMFORT = NumberParams(
     device_class=NumberDeviceClass.TEMPERATURE,
-    native_min_value=20,
+    native_min_value=16,
     native_max_value=28,
     native_step=0.5,
     native_unit_of_measurement=UnitOfTemperature.CELSIUS,
@@ -274,14 +274,14 @@ ROOM_TEMP_COMFORT = NumberParams(
 SGR_RAISE = NumberParams(
     device_class=NumberDeviceClass.TEMPERATURE,
     native_min_value=0,
-    native_max_value=10,
+    native_max_value=30,
     native_step=0.5,
     native_unit_of_measurement=UnitOfTemperature.CELSIUS,
 )
 
 WW_TEMP = NumberParams(
     device_class=NumberDeviceClass.TEMPERATURE,
-    native_min_value=40,
+    native_min_value=5.5,
     native_max_value=60,
     native_step=0.5,
     native_unit_of_measurement=UnitOfTemperature.CELSIUS,
@@ -311,9 +311,9 @@ COP = SensorParams(
     suggested_display_precision=2,
 )
 HEATING_CURVE = NumberParams(
-    native_min_value=0.00,
-    native_max_value=3.00,
-    native_step=0.01,
+    native_min_value=0.05,
+    native_max_value=1.50,
+    native_step=0.05,
 )
 
 

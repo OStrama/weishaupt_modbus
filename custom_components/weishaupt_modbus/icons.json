@@ -1,199 +1,446 @@
 {
   "entity": {
+    "number": {
+      "domestic_hot_water_normal_temperature": {
+        "default": "mdi:thermometer-water"
+      },
+      "domestic_hot_water_lowering_temperature": {
+        "default": "mdi:thermometer-water"
+      },
+      "heating_circuit_comfort_room_target_temperature": {
+        "default": "mdi:thermometer-high"
+      },
+      "heating_circuit_lowering_room_target_temperature": {
+        "default": "mdi:thermometer-low"
+      },
+      "heating_circuit_heating_curve": {
+        "default": "mdi:chart-line"
+      },
+      "heating_circuit2_comfort_room_target_temperature": {
+        "default": "mdi:thermometer-high"
+      },
+      "heating_circuit2_lowering_room_target_temperature": {
+        "default": "mdi:thermometer-low"
+      },
+      "heating_circuit2_heating_curve": {
+        "default": "mdi:chart-line"
+      },
+      "heating_circuit3_comfort_room_target_temperature": {
+        "default": "mdi:thermometer-high"
+      },
+      "heating_circuit3_lowering_room_target_temperature": {
+        "default": "mdi:thermometer-low"
+      },
+      "heating_circuit3_heating_curve": {
+        "default": "mdi:chart-line"
+      },
+      "heating_circuit4_comfort_room_target_temperature": {
+        "default": "mdi:thermometer-high"
+      },
+      "heating_circuit4_lowering_room_target_temperature": {
+        "default": "mdi:thermometer-low"
+      },
+      "heating_circuit4_heating_curve": {
+        "default": "mdi:chart-line"
+      },
+      "heating_circuit5_comfort_room_target_temperature": {
+        "default": "mdi:thermometer-high"
+      },
+      "heating_circuit5_lowering_room_target_temperature": {
+        "default": "mdi:thermometer-low"
+      },
+      "heating_circuit5_heating_curve": {
+        "default": "mdi:chart-line"
+      }
+    },
+    "select": {
+      "system_operating_mode": {
+        "default": "mdi:heat-pump"
+      },
+      "heat_pump_configuration": {
+        "default": "mdi:heat-pump"
+      },
+      "heating_circuit_party_pause": {
+        "default": "mdi:glass-cocktail"
+      },
+      "heating_circuit2_party_pause": {
+        "default": "mdi:glass-cocktail"
+      },
+      "heating_circuit3_party_pause": {
+        "default": "mdi:glass-cocktail"
+      },
+      "heating_circuit4_party_pause": {
+        "default": "mdi:glass-cocktail"
+      },
+      "heating_circuit5_party_pause": {
+        "default": "mdi:glass-cocktail"
+      }
+    },
     "sensor": {
-      "webif_info_heizkreis1_aussentemperatur": {
+      "system_outside_temperature": {
         "default": "mdi:sun-thermometer"
       },
-      "webif_info_heizkreis1_at_mittelwert": {
-        "default": "mdi:sun-thermometer-outline"
-      },
-      "webif_info_heizkreis1_at_langzeitwert": {
-        "default": "mdi:thermometer-lines"
-      },
-      "webif_info_heizkreis1_raumsolltemperatur": {
-        "default": "mdi:home-thermometer"
-      },
-      "webif_info_heizkreis1_vorlauftemperatur": {
+      "system_intake_temperature": {
         "default": "mdi:thermometer"
       },
-      "webif_info_waermepumpe_betrieb": {
+      "system_error": {
+        "default": "mdi:alert"
+      },
+      "system_warning": {
+        "default": "mdi:alert"
+      },
+      "system_error_free": {
+        "default": "mdi:alert"
+      },
+      "system_operating_display": {
         "default": "mdi:heat-pump"
       },
-      "webif_info_waermepumpe_stoermeldung": {
-        "default": "mdi:alert-circle-outline"
-      },
-      "webif_info_waermepumpe_warmwassertemperatur": {
-        "default": "mdi:water-thermometer"
-      },
-      "webif_info_waermepumpe_leistungsanforderung": {
+      "heat_pump_operation": {
         "default": "mdi:heat-pump"
       },
-      "webif_info_waermepumpe_solltemperatur": {
-        "default": "mdi:thermometer"
+      "heat_pump_fault": {
+        "default": "mdi:alert"
       },
-      "webif_info_waermepumpe_anforderung": {
+      "heat_pump_power_request": {
         "default": "mdi:heat-pump"
       },
-      "webif_info_waermepumpe_schaltdifferenz_dynamisch": {
-        "default": "mdi:thermometer-plus"
+      "heat_pump_thermal_power": {
+        "default": "mdi:heat-pump"
       },
-      "webif_info_waermepumpe_vorlauftemperatur": {
+      "heat_pump_flow_temperature": {
         "default": "mdi:thermometer-chevron-up"
       },
-      "webif_info_waermepumpe_ruecklauftemperatur": {
+      "heat_pump_return_temperature": {
         "default": "mdi:thermometer-chevron-down"
       },
-      "webif_info_waermepumpe_drehzahl_pumpe_m1": {
-        "default": "mdi:pump"
-      },
-      "webif_info_waermepumpe_volumenstrom": {
-        "default": "mdi:pump"
-      },
-      "webif_info_waermepumpe_stellung_umschaltventil": {
-        "default": "mdi:valve"
-      },
-      "webif_info_waermepumpe_version_wwp_sg": {
-        "default": "mdi:tag-outline"
-      },
-      "webif_info_waermepumpe_version_wwp_ec_wbb": {
-        "default": "mdi:tag-outline"
-      },
-      "webif_info_waermepumpe_soll_leistung": {
-        "default": "mdi:heat-pump"
-      },
-      "webif_info_waermepumpe_ist_leistung": {
-        "default": "mdi:heat-pump"
-      },
-      "webif_info_waermepumpe_expansionsventil_ag_eintr": {
+      "heat_pump_evaporation_temperature": {
         "default": "mdi:thermometer"
       },
-      "webif_info_waermepumpe_luftansaugtemperatur": {
+      "heat_pump_compressor_suction_temperature": {
         "default": "mdi:thermometer"
       },
-      "webif_info_waermepumpe_waermetauscher_ag_austrit": {
+      "heat_pump_diverter_temperature": {
         "default": "mdi:thermometer"
       },
-      "webif_info_waermepumpe_verdichtersauggastemp": {
+      "heat_pump_regenerative_flow_temperature": {
         "default": "mdi:thermometer"
       },
-      "webif_info_waermepumpe_evi_sauggastemperatur": {
+      "heat_pump_buffer_temperature": {
         "default": "mdi:thermometer"
       },
-      "webif_info_waermepumpe_kaeltemittel_ig_austritt": {
-        "default": "mdi:thermometer"
+      "heat_pump_precise_flow_temperature": {
+        "default": "mdi:thermometer-chevron-up"
       },
-      "webif_info_waermepumpe_oelsumpftemperatur": {
-        "default": "mdi:oil-temperature"
+      "heat_pump_temperature_spread": {
+        "default": "mdi:thermometer-lines"
       },
-      "webif_info_waermepumpe_druckgastemperatur": {
-        "default": "mdi:gauge"
+      "domestic_hot_water_target_temperature": {
+        "default": "mdi:thermometer-water"
       },
-      "webif_info_waermepumpe_niederdruck": {
-        "default": "mdi:gauge-low"
+      "domestic_hot_water_temperature": {
+        "default": "mdi:thermometer-water"
       },
-      "webif_info_waermepumpe_verdampfungstemperatur": {
-        "default": "mdi:thermometer"
-      },
-      "webif_info_waermepumpe_hochdruck": {
-        "default": "mdi:gauge-full"
-      },
-      "webif_info_waermepumpe_kondensationstemperatur": {
-        "default": "mdi:thermometer"
-      },
-      "webif_info_waermepumpe_mitteldruck": {
-        "default": "mdi:gauge"
-      },
-      "webif_info_waermepumpe_saettigungstemperatur_evi": {
-        "default": "mdi:thermometer"
-      },
-      "webif_info_waermepumpe_ueberhitzung_heizen": {
-        "default": "mdi:thermometer-plus"
-      },
-      "webif_info_waermepumpe_oeffnungsgrad_exv_heizen": {
-        "default": "mdi:valve"
-      },
-      "webif_info_waermepumpe_ueberhitzung_verdichter": {
-        "default": "mdi:thermometer-plus"
-      },
-      "webif_info_waermepumpe_oeffnungsgrad_exv_kuehlen": {
-        "default": "mdi:valve"
-      },
-      "webif_info_waermepumpe_ueberhitzung_evi": {
-        "default": "mdi:thermometer-plus"
-      },
-      "webif_info_waermepumpe_oeffnungsgrad_evi": {
-        "default": "mdi:valve"
-      },
-      "webif_info_waermepumpe_betriebsstd_verdichter": {
-        "default": "mdi:fan"
-      },
-      "webif_info_waermepumpe_schaltspiele_verdichter": {
-        "default": "mdi:fan"
-      },
-      "webif_info_waermepumpe_schaltspiele_abtauen": {
-        "default": "mdi:counter"
-      },
-      "webif_info_waermepumpe_verdichter": {
-        "default": "mdi:fan"
-      },
-      "webif_info_waermepumpe_aussengeraet_variante": {
-        "default": "mdi:heat-pump-outline"
-      },
-      "webif_info_2wez_status": {
+      "second_heat_source_status": {
         "default": "mdi:information-outline"
       },
-      "webif_info_2wez_status_e_heizung_1": {
+      "second_heat_source_electric_heater_1_status": {
         "default": "mdi:radiator"
       },
-      "webif_info_2wez_status_e_heizung_2": {
+      "second_heat_source_electric_heater_2_status": {
         "default": "mdi:radiator"
       },
-      "webif_info_2wez_betriebsstunden_e1": {
-        "default": "mdi:clock-outline"
+      "second_heat_source_electric_heater_1_operating_hours": {
+        "default": "mdi:clock-time-eight"
       },
-      "webif_info_2wez_betriebsstunden_e2": {
-        "default": "mdi:clock-outline"
+      "second_heat_source_electric_heater_2_operating_hours": {
+        "default": "mdi:clock-time-eight"
       },
-      "webif_info_2wez_schaltspiele_e1": {
+      "second_heat_source_electric_heater_1_switch_cycles": {
         "default": "mdi:counter"
       },
-      "webif_info_2wez_schaltspiele_e2": {
+      "second_heat_source_electric_heater_2_switch_cycles": {
         "default": "mdi:counter"
       },
-      "webif_info_statistik_th_energie_heizen_tag": {
-        "default": "mdi:radiator"
-      },
-      "webif_info_statistik_th_energie_ww_tag": {
-        "default": "mdi:water-boiler"
-      },
-      "webif_info_statistik_th_energie_gesamt_tag": {
+      "statistics_daily_cop": {
         "default": "mdi:sigma"
       },
-      "webif_info_statistik_elektrische_energie_tag": {
+      "statistics_yesterday_cop": {
+        "default": "mdi:sigma"
+      },
+      "statistics_monthly_cop": {
+        "default": "mdi:sigma"
+      },
+      "statistics_yearly_cop": {
+        "default": "mdi:sigma"
+      },
+      "webif_heating_circuit_outside_temperature": {
+        "default": "mdi:sun-thermometer"
+      },
+      "webif_heating_circuit_outside_temperature_average": {
+        "default": "mdi:sun-thermometer-outline"
+      },
+      "webif_heating_circuit_outside_temperature_long_term": {
+        "default": "mdi:thermometer-lines"
+      },
+      "webif_heating_circuit_room_target_temperature": {
+        "default": "mdi:home-thermometer"
+      },
+      "webif_heating_circuit_flow_target_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "webif_heating_circuit_flow_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "webif_heating_circuit2_outside_temperature": {
+        "default": "mdi:sun-thermometer"
+      },
+      "webif_heating_circuit2_outside_temperature_average": {
+        "default": "mdi:sun-thermometer-outline"
+      },
+      "webif_heating_circuit2_outside_temperature_long_term": {
+        "default": "mdi:thermometer-lines"
+      },
+      "webif_heating_circuit2_room_target_temperature": {
+        "default": "mdi:home-thermometer"
+      },
+      "webif_heating_circuit2_flow_target_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "webif_heating_circuit2_flow_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "webif_heating_circuit3_outside_temperature": {
+        "default": "mdi:sun-thermometer"
+      },
+      "webif_heating_circuit3_outside_temperature_average": {
+        "default": "mdi:sun-thermometer-outline"
+      },
+      "webif_heating_circuit3_outside_temperature_long_term": {
+        "default": "mdi:thermometer-lines"
+      },
+      "webif_heating_circuit3_room_target_temperature": {
+        "default": "mdi:home-thermometer"
+      },
+      "webif_heating_circuit3_flow_target_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "webif_heating_circuit3_flow_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "webif_heating_circuit4_outside_temperature": {
+        "default": "mdi:sun-thermometer"
+      },
+      "webif_heating_circuit4_outside_temperature_average": {
+        "default": "mdi:sun-thermometer-outline"
+      },
+      "webif_heating_circuit4_outside_temperature_long_term": {
+        "default": "mdi:thermometer-lines"
+      },
+      "webif_heating_circuit4_room_target_temperature": {
+        "default": "mdi:home-thermometer"
+      },
+      "webif_heating_circuit4_flow_target_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "webif_heating_circuit4_flow_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "webif_heating_circuit5_outside_temperature": {
+        "default": "mdi:sun-thermometer"
+      },
+      "webif_heating_circuit5_outside_temperature_average": {
+        "default": "mdi:sun-thermometer-outline"
+      },
+      "webif_heating_circuit5_outside_temperature_long_term": {
+        "default": "mdi:thermometer-lines"
+      },
+      "webif_heating_circuit5_room_target_temperature": {
+        "default": "mdi:home-thermometer"
+      },
+      "webif_heating_circuit5_flow_target_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "webif_heating_circuit5_flow_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "webif_heat_pump_operating_mode": {
+        "default": "mdi:heat-pump"
+      },
+      "webif_heat_pump_fault_message": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "webif_heat_pump_domestic_hot_water_temperature": {
+        "default": "mdi:water-thermometer"
+      },
+      "webif_heat_pump_power_request": {
+        "default": "mdi:heat-pump"
+      },
+      "webif_heat_pump_target_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "webif_heat_pump_request": {
+        "default": "mdi:heat-pump"
+      },
+      "webif_heat_pump_dynamic_switching_difference": {
+        "default": "mdi:thermometer-plus"
+      },
+      "webif_heat_pump_flow_temperature": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "webif_heat_pump_return_temperature": {
+        "default": "mdi:thermometer-chevron-down"
+      },
+      "webif_heat_pump_pump_m1_speed": {
+        "default": "mdi:pump"
+      },
+      "webif_heat_pump_volume_flow": {
+        "default": "mdi:pump"
+      },
+      "webif_heat_pump_diverter_valve_position": {
+        "default": "mdi:valve"
+      },
+      "webif_heat_pump_wwp_sg_version": {
+        "default": "mdi:tag-outline"
+      },
+      "webif_heat_pump_wwp_ec_wbb_version": {
+        "default": "mdi:tag-outline"
+      },
+      "webif_heat_pump_target_power": {
+        "default": "mdi:heat-pump"
+      },
+      "webif_heat_pump_actual_power": {
+        "default": "mdi:heat-pump"
+      },
+      "webif_heat_pump_expansion_valve_outdoor_unit_inlet": {
+        "default": "mdi:thermometer"
+      },
+      "webif_heat_pump_air_intake_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "webif_heat_pump_heat_exchanger_outdoor_unit_outlet_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "webif_heat_pump_compressor_suction_gas_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "webif_heat_pump_evi_suction_gas_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "webif_heat_pump_refrigerant_indoor_unit_outlet_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "webif_heat_pump_oil_sump_temperature": {
+        "default": "mdi:oil-temperature"
+      },
+      "webif_heat_pump_discharge_gas_temperature": {
+        "default": "mdi:gauge"
+      },
+      "webif_heat_pump_low_pressure": {
+        "default": "mdi:gauge-low"
+      },
+      "webif_heat_pump_evaporation_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "webif_heat_pump_high_pressure": {
+        "default": "mdi:gauge-full"
+      },
+      "webif_heat_pump_condensation_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "webif_heat_pump_medium_pressure": {
+        "default": "mdi:gauge"
+      },
+      "webif_heat_pump_evi_saturation_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "webif_heat_pump_heating_superheat": {
+        "default": "mdi:thermometer-plus"
+      },
+      "webif_heat_pump_heating_exv_opening": {
+        "default": "mdi:valve"
+      },
+      "webif_heat_pump_compressor_superheat": {
+        "default": "mdi:thermometer-plus"
+      },
+      "webif_heat_pump_cooling_exv_opening": {
+        "default": "mdi:valve"
+      },
+      "webif_heat_pump_evi_superheat": {
+        "default": "mdi:thermometer-plus"
+      },
+      "webif_heat_pump_evi_opening": {
+        "default": "mdi:valve"
+      },
+      "webif_heat_pump_compressor_operating_hours": {
+        "default": "mdi:fan"
+      },
+      "webif_heat_pump_compressor_switching_cycles": {
+        "default": "mdi:fan"
+      },
+      "webif_heat_pump_defrost_switching_cycles": {
+        "default": "mdi:counter"
+      },
+      "webif_heat_pump_compressor": {
+        "default": "mdi:fan"
+      },
+      "webif_heat_pump_outdoor_unit_variant": {
+        "default": "mdi:heat-pump-outline"
+      },
+      "webif_electric_heater_status": {
+        "default": "mdi:information-outline"
+      },
+      "webif_electric_heater_electric_heater_1_status": {
+        "default": "mdi:radiator"
+      },
+      "webif_electric_heater_electric_heater_2_status": {
+        "default": "mdi:radiator"
+      },
+      "webif_electric_heater_electric_heater_1_operating_hours": {
+        "default": "mdi:clock-outline"
+      },
+      "webif_electric_heater_electric_heater_2_operating_hours": {
+        "default": "mdi:clock-outline"
+      },
+      "webif_electric_heater_electric_heater_1_switching_cycles": {
+        "default": "mdi:counter"
+      },
+      "webif_electric_heater_electric_heater_2_switching_cycles": {
+        "default": "mdi:counter"
+      },
+      "webif_statistics_thermal_energy_heating_day": {
+        "default": "mdi:radiator"
+      },
+      "webif_statistics_thermal_energy_dhw_day": {
+        "default": "mdi:water-boiler"
+      },
+      "webif_statistics_thermal_energy_total_day": {
+        "default": "mdi:sigma"
+      },
+      "webif_statistics_electrical_energy_day": {
         "default": "mdi:lightning-bolt"
       },
-      "webif_info_statistik_th_energie_heizen_monat": {
+      "webif_statistics_thermal_energy_heating_month": {
         "default": "mdi:radiator"
       },
-      "webif_info_statistik_th_energie_ww_monat": {
+      "webif_statistics_thermal_energy_dhw_month": {
         "default": "mdi:water-boiler"
       },
-      "webif_info_statistik_th_energie_gesamt_monat": {
+      "webif_statistics_thermal_energy_total_month": {
         "default": "mdi:sigma"
       },
-      "webif_info_statistik_elektrische_energie_monat": {
+      "webif_statistics_electrical_energy_month": {
         "default": "mdi:lightning-bolt"
       },
-      "webif_info_statistik_th_energie_heizen_jahr": {
+      "webif_statistics_thermal_energy_heating_year": {
         "default": "mdi:radiator"
       },
-      "webif_info_statistik_th_energie_ww_jahr": {
+      "webif_statistics_thermal_energy_dhw_year": {
         "default": "mdi:water-boiler"
       },
-      "webif_info_statistik_th_energie_gesamt_jahr": {
+      "webif_statistics_thermal_energy_total_year": {
         "default": "mdi:sigma"
       },
-      "webif_info_statistik_elektrische_energie_jahr": {
+      "webif_statistics_electrical_energy_year": {
         "default": "mdi:lightning-bolt"
       }
     }

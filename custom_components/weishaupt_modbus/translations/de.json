@@ -1,24 +1,27 @@
 {
     "config": {
         "abort": {
-            "already_configured": "Konto ist bereits konfiguriert"
+            "already_configured": "Konto ist bereits konfiguriert",
+            "reconfigure_successful": "Neukonfiguration erfolgreich"
         },
         "error": {
             "cannot_connect": "Verbindung fehlgeschlagen",
-            "invalid_auth": "Ung\u00fcltige Authentifizierung",
-            "unknown": "Unerwarteter Fehler"
+            "invalid_auth": "Ungültige Authentifizierung",
+            "unknown": "Unerwarteter Fehler",
+            "invalid_host": "Ungültiger Hostname oder IP-Adresse",
+            "invalid_mac": "Ungültige MAC-Adresse"
         },
         "step": {
             "user": {
                 "data": {
-                    "Device-Postfix": "Ger\u00e4te-Postfix",
+                    "Device-Postfix": "Geräte-Postfix",
                     "Heizkreis 2": "2. Heizkreis",
                     "Heizkreis 3": "3. Heizkreis",
                     "Heizkreis 4": "4. Heizkreis",
                     "Heizkreis 5": "5. Heizkreis",
                     "Host": "Host/IP-Adresse",
                     "Kennfeld-File": "Kennfeld Dateiname",
-                    "Name-Device-Prefix": "Name Ger\u00e4te-Prefix",
+                    "Name-Device-Prefix": "Name Geräte-Prefix",
                     "Name-Topic-Prefix": "Name Topic-Prefix",
                     "Port": "Port",
                     "Prefix": "Prefix",
@@ -28,34 +31,57 @@
                     "Poll Heizkreis 3": "Heizkreis 3 abrufen?",
                     "Poll Heizkreis 4": "Heizkreis 4 abrufen?",
                     "Poll Heizkreis 5": "Heizkreis 5 abrufen?",
-                    "Poll W\u00e4rmepumpe": "W\u00e4rmepumpe abrufen?",
-                    "Poll 2. W\u00e4rmeerzeuger": "W\u00e4rmeerzeuger 2 abrufen?",
-                    "Poll Statistik": "Statistik abrufen?"
+                    "Poll Wärmepumpe": "Wärmepumpe abrufen?",
+                    "Poll 2. Wärmeerzeuger": "Wärmeerzeuger 2 abrufen?",
+                    "Poll Statistik": "Statistik abrufen?",
+                    "host": "Host/IP-Adresse",
+                    "port": "Port",
+                    "mac": "MAC-Adresse"
                 }
             },
             "reconfigure": {
                 "description": "Bitte aktualisieren Sie Ihre Modbus-Konfigurationsparameter.",
                 "data": {
-                    "Device-Postfix": "Ger\u00e4te-Postfix",
+                    "Device-Postfix": "Geräte-Postfix",
                     "Heizkreis 2": "2. Heizkreis",
                     "Heizkreis 3": "3. Heizkreis",
                     "Heizkreis 4": "4. Heizkreis",
                     "Heizkreis 5": "5. Heizkreis",
                     "Host": "Host/IP-Adresse",
                     "Kennfeld-File": "Kennfeld Dateiname",
-                    "Name-Device-Prefix": "Name Ger\u00e4te-Prefix",
+                    "Name-Device-Prefix": "Name Geräte-Prefix",
                     "Name-Topic-Prefix": "Name Topic-Prefix",
                     "Port": "Port",
                     "Prefix": "Prefix",
                     "enable-webif": "experimentelles WebIf aktivieren?",
-                    "Use-Mockup-Data": "Mockup-Daten f\u00fcr die Entwicklung verwenden?",
+                    "Use-Mockup-Data": "Mockup-Daten für die Entwicklung verwenden?",
                     "Poll Heizkreis 1": "Heizkreis 1 abrufen?",
                     "Poll Heizkreis 2": "Heizkreis 2 abrufen?",
                     "Poll Heizkreis 3": "Heizkreis 3 abrufen?",
                     "Poll Heizkreis 4": "Heizkreis 4 abrufen?",
                     "Poll Heizkreis 5": "Heizkreis 5 abrufen?",
-                    "Poll W\u00e4rmepumpe": "W\u00e4rmepumpe abrufen?",
-                    "Poll 2. W\u00e4rmeerzeuger": "W\u00e4rmeerzeuger 2 abrufen?",
+                    "Poll Wärmepumpe": "Wärmepumpe abrufen?",
+                    "Poll 2. Wärmeerzeuger": "Wärmeerzeuger 2 abrufen?",
+                    "Poll Statistik": "Statistik abrufen?",
+                    "host": "Host/IP-Adresse",
+                    "port": "Port"
+                }
+            },
+            "webif": {
+                "title": "Experimentelles Web-Interface",
+                "description": "Konfigurieren Sie den Zugriff auf das lokale Web-Interface (WebIF).",
+                "data": {
+                    "Use-Mockup-Data": "Mockup-Daten für die Entwicklung verwenden?",
+                    "username": "Benutzername",
+                    "password": "Passwort",
+                    "Web-IF-Token": "Web-IF-Token",
+                    "Poll Heizkreis 1": "Heizkreis 1 abrufen?",
+                    "Poll Heizkreis 2": "Heizkreis 2 abrufen?",
+                    "Poll Heizkreis 3": "Heizkreis 3 abrufen?",
+                    "Poll Heizkreis 4": "Heizkreis 4 abrufen?",
+                    "Poll Heizkreis 5": "Heizkreis 5 abrufen?",
+                    "Poll Wärmepumpe": "Wärmepumpe abrufen?",
+                    "Poll 2. Wärmeerzeuger": "Wärmeerzeuger 2 abrufen?",
                     "Poll Statistik": "Statistik abrufen?"
                 }
             }
@@ -66,7 +92,7 @@
             "name": "System"
         },
         "dev_heat_pump": {
-            "name": "W\u00e4rmepumpe"
+            "name": "Wärmepumpe"
         },
         "dev_domestic_hot_water": {
             "name": "Warmwasser"
@@ -87,7 +113,7 @@
             "name": "Heizkreis5"
         },
         "dev_second_heat_source": {
-            "name": "2. W\u00e4rmeerzeuger"
+            "name": "2. Wärmeerzeuger"
         },
         "dev_statistics": {
             "name": "Statistik"
@@ -96,16 +122,16 @@
             "name": "Unbekannt"
         },
         "dev_io": {
-            "name": "Eing\u00e4nge/Ausg\u00e4nge"
+            "name": "Eingänge/Ausgänge"
         },
         "dev_webif_statistics": {
             "name": "WebIf Statistik"
         },
         "dev_webif_heat_pump": {
-            "name": "WebIf W\u00e4rmepumpe"
+            "name": "WebIf Wärmepumpe"
         },
         "dev_webif_electric_heater": {
-            "name": "WebIf 2. W\u00e4rmeerzeuger"
+            "name": "WebIf 2. Wärmeerzeuger"
         },
         "dev_webif_heating_circuit": {
             "name": "WebIf Heizkreis"
@@ -267,7 +293,7 @@
                 "name": "Sollwert Volumenstrom Heizen"
             },
             "heat_pump_cooling_flow_rate_setpoint": {
-                "name": "Sollwert Volumenstrom K\u00fchlen"
+                "name": "Sollwert Volumenstrom Kühlen"
             },
             "heat_pump_hot_water_flow_rate_setpoint": {
                 "name": "Sollwert Volumenstrom Warmwasser"
@@ -279,7 +305,7 @@
                 "name": "Sollwert Pumpe Leistung Heizen"
             },
             "heat_pump_cooling_pump_power_setpoint": {
-                "name": "Sollwert Pumpe Leistung K\u00fchlen"
+                "name": "Sollwert Pumpe Leistung Kühlen"
             },
             "heat_pump_hot_water_pump_power_setpoint": {
                 "name": "Sollwert Pumpe Leistung Warmwasser"
@@ -615,7 +641,7 @@
                     "system_operating_mode_second_heat_source": "2.WEZ",
                     "system_operating_mode_automatic": "Automatik",
                     "system_operating_mode_heating": "Heizen",
-                    "system_operating_mode_cooling": "K\u00fchlen",
+                    "system_operating_mode_cooling": "Kühlen",
                     "system_operating_mode_summer": "Sommer",
                     "system_operating_mode_standby": "Standby"
                 }
@@ -687,7 +713,7 @@
                 "state": {
                     "heating_circuit_demand_off": "aus",
                     "heating_circuit_demand_constant": "konstant",
-                    "heating_circuit_demand_weather_compensated": "witterungsgef\u00fchrt",
+                    "heating_circuit_demand_weather_compensated": "witterungsgeführt",
                     "heating_circuit_demand_room_control": "Raumregelung"
                 }
             },
@@ -696,7 +722,7 @@
                 "state": {
                     "heating_circuit_demand_off": "aus",
                     "heating_circuit_demand_constant": "konstant",
-                    "heating_circuit_demand_weather_compensated": "witterungsgef\u00fchrt",
+                    "heating_circuit_demand_weather_compensated": "witterungsgeführt",
                     "heating_circuit_demand_room_control": "Raumregelung"
                 }
             },
@@ -705,7 +731,7 @@
                 "state": {
                     "heating_circuit_demand_off": "aus",
                     "heating_circuit_demand_constant": "konstant",
-                    "heating_circuit_demand_weather_compensated": "witterungsgef\u00fchrt",
+                    "heating_circuit_demand_weather_compensated": "witterungsgeführt",
                     "heating_circuit_demand_room_control": "Raumregelung"
                 }
             },
@@ -714,7 +740,7 @@
                 "state": {
                     "heating_circuit_demand_off": "aus",
                     "heating_circuit_demand_constant": "konstant",
-                    "heating_circuit_demand_weather_compensated": "witterungsgef\u00fchrt",
+                    "heating_circuit_demand_weather_compensated": "witterungsgeführt",
                     "heating_circuit_demand_room_control": "Raumregelung"
                 }
             },
@@ -723,7 +749,7 @@
                 "state": {
                     "heating_circuit_demand_off": "aus",
                     "heating_circuit_demand_constant": "konstant",
-                    "heating_circuit_demand_weather_compensated": "witterungsgef\u00fchrt",
+                    "heating_circuit_demand_weather_compensated": "witterungsgeführt",
                     "heating_circuit_demand_room_control": "Raumregelung"
                 }
             },
@@ -740,8 +766,8 @@
                 "name": "Konfiguration",
                 "state": {
                     "heat_pump_configuration_heating": "Heizen",
-                    "heat_pump_configuration_heating_cooling_2": "Heizen, K\u00fchlen",
-                    "heat_pump_configuration_heating_cooling_3": "Heizen, K\u00fchlen",
+                    "heat_pump_configuration_heating_cooling_2": "Heizen, Kühlen",
+                    "heat_pump_configuration_heating_cooling_3": "Heizen, Kühlen",
                     "heat_pump_configuration_heating_hot_water": "Heizen, Warmwasser",
                     "heat_pump_configuration_not_configured": "Nicht konfiguriert"
                 }
@@ -814,174 +840,379 @@
                 }
             },
             "heat_pump_pump_start_type": {
-                "name": "Pumpe Einschaltart"
+                "name": "Pumpe Einschaltart",
+                "state": {
+                    "null": "0",
+                    "eins": "1",
+                    "zwei": "2",
+                    "drei": "3",
+                    "vier": "4",
+                    "fuenf": "5",
+                    "sechs": "6",
+                    "sieben": "7",
+                    "acht": "8",
+                    "neun": "9",
+                    "zehn": "10",
+                    "elf": "11",
+                    "zwoelf": "12",
+                    "dreizehn": "13",
+                    "vierzehn": "14",
+                    "fuenfzehn": "15",
+                    "sechzehn": "16",
+                    "siebzehn": "17",
+                    "achtzehn": "18",
+                    "neunzehn": "19",
+                    "zwanzig": "20",
+                    "einundzwanzig": "21",
+                    "zweiundzwanzig": "22",
+                    "dreiundzwanzig": "23",
+                    "vierundzwanzig": "24",
+                    "fuenfundzwanzig": "25",
+                    "sechsundzwanzig": "26",
+                    "siebenundzwanzig": "27",
+                    "achtundzwanzig": "28",
+                    "neunundzwanzig": "29",
+                    "dreissig": "30",
+                    "einunddreissig": "31",
+                    "zweiunddreissig": "32",
+                    "dreiunddreissig": "33",
+                    "vierunddreissig": "34",
+                    "fuenfunddreissig": "35",
+                    "sechsunddreissig": "36",
+                    "siebenunddreissig": "37",
+                    "achtunddreissig": "38",
+                    "neununddreissig": "39",
+                    "vierzig": "40",
+                    "einundvierzig": "41",
+                    "zweiundvierzig": "42",
+                    "dreiundvierzig": "43",
+                    "vierundvierzig": "44",
+                    "fuenfundvierzig": "45",
+                    "sechsundvierzig": "46",
+                    "siebenundvierzig": "47",
+                    "achtundvierzig": "48",
+                    "neunundvierzig": "49",
+                    "fuenfzig": "50",
+                    "einundfuenfzig": "51",
+                    "zweiundfuenfzig": "52",
+                    "dreiundfuenfzig": "53",
+                    "vierundfuenfzig": "54",
+                    "fuenfundfuenfzig": "55",
+                    "sechsundfuenfzig": "56",
+                    "siebenundfuenfzig": "57",
+                    "achtundfuenfzig": "58",
+                    "neunundfuenfzig": "59",
+                    "sechzig": "60",
+                    "einundsechzig": "61",
+                    "zweiundsechzig": "62",
+                    "dreiundsechzig": "63",
+                    "vierundsechzig": "64",
+                    "fuenfundsechzig": "65",
+                    "sechsundsechzig": "66",
+                    "siebenundsechzig": "67",
+                    "achtundsechzig": "68",
+                    "neunundsechzig": "69",
+                    "siebzig": "70",
+                    "einundsiebzig": "71",
+                    "zweiundsiebzig": "72",
+                    "dreiundsiebzig": "73",
+                    "vierundsiebzig": "74",
+                    "fuenfundsiebzig": "75",
+                    "sechsundsiebzig": "76",
+                    "siebenundsiebzig": "77",
+                    "achtundsiebzig": "78",
+                    "neunundsiebzig": "79",
+                    "achtzig": "80",
+                    "einundachtzig": "81",
+                    "zweiundachtzig": "82",
+                    "dreiundachtzig": "83",
+                    "vierundachtzig": "84",
+                    "fuenfundachtzig": "85",
+                    "sechsundachtzig": "86",
+                    "siebenundachtzig": "87",
+                    "achtundachtzig": "88",
+                    "neunundachtzig": "89",
+                    "neunzig": "90",
+                    "einundneunzig": "91",
+                    "zweiundneunzig": "92",
+                    "dreiundneunzig": "93",
+                    "vierundneunzig": "94",
+                    "fuenfundneunzig": "95",
+                    "sechsundneunzig": "96",
+                    "siebenundneunzig": "97",
+                    "achtundneunzig": "98",
+                    "neunundneunzig": "99",
+                    "einhundert": "100",
+                    "einhunderteins": "101",
+                    "einhundertzwei": "102",
+                    "einhundertdrei": "103",
+                    "einhundertvier": "104",
+                    "einhundertfuenf": "105",
+                    "einhundertsechs": "106",
+                    "einhundertsieben": "107",
+                    "einhundertacht": "108",
+                    "einhundertneun": "109",
+                    "einhundertzehn": "110",
+                    "einhundertelf": "111",
+                    "einhundertzwoelf": "112",
+                    "einhundertdreizehn": "113",
+                    "einhundertvierzehn": "114",
+                    "einhundertfuenfzehn": "115",
+                    "einhundertsechzehn": "116",
+                    "einhundertsiebzehn": "117",
+                    "einhundertachtzehn": "118",
+                    "einhundertneunzehn": "119",
+                    "einhundertzwanzig": "120",
+                    "einhunderteinundzwanzig": "121",
+                    "einhundertzweiundzwanzig": "122",
+                    "einhundertdreiundzwanzig": "123",
+                    "einhundertvierundzwanzig": "124",
+                    "einhundertfuenfundzwanzig": "125",
+                    "einhundertsechsundzwanzig": "126",
+                    "einhundertsiebenundzwanzig": "127",
+                    "einhundertachtundzwanzig": "128",
+                    "einhundertneunundzwanzig": "129",
+                    "einhundertdreissig": "130",
+                    "einhunderteinunddreissig": "131",
+                    "einhundertzweiunddreissig": "132",
+                    "einhundertdreiunddreissig": "133",
+                    "einhundertvierunddreissig": "134",
+                    "einhundertfuenfunddreissig": "135",
+                    "einhundertsechsunddreissig": "136",
+                    "einhundertsiebenunddreissig": "137",
+                    "einhundertachtunddreissig": "138",
+                    "einhundertneununddreissig": "139",
+                    "einhundertvierzig": "140",
+                    "einhunderteinundvierzig": "141",
+                    "einhundertzweiundvierzig": "142",
+                    "einhundertdreiundvierzig": "143",
+                    "einhundertvierundvierzig": "144",
+                    "einhundertfuenfundvierzig": "145",
+                    "einhundertsechsundvierzig": "146",
+                    "einhundertsiebenundvierzig": "147",
+                    "einhundertachtundvierzig": "148",
+                    "einhundertneunundvierzig": "149",
+                    "einhundertfuenfzig": "150",
+                    "einhunderteinundfuenfzig": "151",
+                    "einhundertzweiundfuenfzig": "152",
+                    "einhundertdreiundfuenfzig": "153",
+                    "einhundertvierundfuenfzig": "154",
+                    "einhundertfuenfundfuenfzig": "155",
+                    "einhundertsechsundfuenfzig": "156",
+                    "einhundertsiebenundfuenfzig": "157",
+                    "einhundertachtundfuenfzig": "158",
+                    "einhundertneunundfuenfzig": "159",
+                    "einhundertsechzig": "160",
+                    "einhunderteinundsechzig": "161",
+                    "einhundertzweiundsechzig": "162",
+                    "einhundertdreiundsechzig": "163",
+                    "einhundertvierundsechzig": "164",
+                    "einhundertfuenfundsechzig": "165",
+                    "einhundertsechsundsechzig": "166",
+                    "einhundertsiebenundsechzig": "167",
+                    "einhundertachtundsechzig": "168",
+                    "einhundertneunundsechzig": "169",
+                    "einhundertsiebzig": "170",
+                    "einhunderteinundsiebzig": "171",
+                    "einhundertzweiundsiebzig": "172",
+                    "einhundertdreiundsiebzig": "173",
+                    "einhundertvierundsiebzig": "174",
+                    "einhundertfuenfundsiebzig": "175",
+                    "einhundertsechsundsiebzig": "176",
+                    "einhundertsiebenundsiebzig": "177",
+                    "einhundertachtundsiebzig": "178",
+                    "einhundertneunundsiebzig": "179",
+                    "einhundertachtzig": "180",
+                    "einhunderteinundachtzig": "181",
+                    "einhundertzweiundachtzig": "182",
+                    "einhundertdreiundachtzig": "183",
+                    "einhundertvierundachtzig": "184",
+                    "einhundertfuenfundachtzig": "185",
+                    "einhundertsechsundachtzig": "186",
+                    "einhundertsiebenundachtzig": "187",
+                    "einhundertachtundachtzig": "188",
+                    "einhundertneunundachtzig": "189",
+                    "einhundertneunzig": "190",
+                    "einhunderteinundneunzig": "191",
+                    "einhundertzweiundneunzig": "192",
+                    "einhundertdreiundneunzig": "193",
+                    "einhundertvierundneunzig": "194",
+                    "einhundertfuenfundneunzig": "195",
+                    "einhundertsechsundneunzig": "196",
+                    "einhundertsiebenundneunzig": "197",
+                    "einhundertachtundneunzig": "198",
+                    "einhundertneunundneunzig": "199",
+                    "zweihundert": "200",
+                    "minus_1": "-1",
+                    "idontknow": "-32768"
+                }
             },
             "io_select_sg_ready_1": {
                 "name": "Konf. Eingang SGR1",
                 "state": {
-                    "io_select_sg_ready_1_0": "SG Ready",
-                    "io_select_sg_ready_1_1": "EVU-Sperre",
-                    "io_select_sg_ready_1_10": "Erzeugersperre HZ und WW",
-                    "io_select_sg_ready_1_11": "Warmwasser Standby",
-                    "io_select_sg_ready_1_12": "Warmwasser Absenk",
-                    "io_select_sg_ready_1_13": "Warmwasser Normal",
-                    "io_select_sg_ready_1_14": "Warmwasser PUSH",
-                    "io_select_sg_ready_1_15": "Taupunktw\u00e4chter",
-                    "io_select_sg_ready_1_16": "Heizkreis \u2026 Standby",
-                    "io_select_sg_ready_1_17": "Heizkreis \u2026 Absenk",
-                    "io_select_sg_ready_1_18": "Heizkreis \u2026 Normal",
-                    "io_select_sg_ready_1_19": "Heizkreis \u2026 Komfort",
-                    "io_select_sg_ready_1_2": "Erh\u00f6hter Betrieb",
-                    "io_select_sg_ready_1_20": "2.WEZ",
-                    "io_select_sg_ready_1_21": "Sperre Verdichter",
-                    "io_select_sg_ready_1_3": "HK-Sperre",
-                    "io_select_sg_ready_1_4": "Umschaltung Hz/K\u00fc",
-                    "io_select_sg_ready_1_5": "Ruhemodus",
-                    "io_select_sg_ready_1_6": "Not-Aus",
-                    "io_select_sg_ready_1_65535": "AUS",
-                    "io_select_sg_ready_1_7": "System Standby",
-                    "io_select_sg_ready_1_8": "Erzeugersperre HZ",
-                    "io_select_sg_ready_1_9": "Erzeugersperre WW"
+                    "io_config_input_0": "SG Ready",
+                    "io_config_input_1": "EVU-Sperre",
+                    "io_config_input_10": "Erzeugersperre HZ und WW",
+                    "io_config_input_11": "Warmwasser Standby",
+                    "io_config_input_12": "Warmwasser Absenk",
+                    "io_config_input_13": "Warmwasser Normal",
+                    "io_config_input_14": "Warmwasser PUSH",
+                    "io_config_input_15": "Taupunktwächter",
+                    "io_config_input_16": "Heizkreis … Standby",
+                    "io_config_input_17": "Heizkreis … Absenk",
+                    "io_config_input_18": "Heizkreis … Normal",
+                    "io_config_input_19": "Heizkreis … Komfort",
+                    "io_config_input_2": "Erhöhter Betrieb",
+                    "io_config_input_20": "2.WEZ",
+                    "io_config_input_21": "Sperre Verdichter",
+                    "io_config_input_3": "HK-Sperre",
+                    "io_config_input_4": "Umschaltung Hz/Kü",
+                    "io_config_input_5": "Ruhemodus",
+                    "io_config_input_6": "Not-Aus",
+                    "io_config_input_65535": "AUS",
+                    "io_config_input_7": "System Standby",
+                    "io_config_input_8": "Erzeugersperre HZ",
+                    "io_config_input_9": "Erzeugersperre WW"
                 }
             },
             "io_select_sg_ready_2": {
                 "name": "Konf. Eingang SGR2",
                 "state": {
-                    "io_select_sg_ready_2_0": "SG Ready",
-                    "io_select_sg_ready_2_1": "EVU-Sperre",
-                    "io_select_sg_ready_2_10": "Erzeugersperre HZ und WW",
-                    "io_select_sg_ready_2_11": "Warmwasser Standby",
-                    "io_select_sg_ready_2_12": "Warmwasser Absenk",
-                    "io_select_sg_ready_2_13": "Warmwasser Normal",
-                    "io_select_sg_ready_2_14": "Warmwasser PUSH",
-                    "io_select_sg_ready_2_15": "Taupunktw\u00e4chter",
-                    "io_select_sg_ready_2_16": "Heizkreis \u2026 Standby",
-                    "io_select_sg_ready_2_17": "Heizkreis \u2026 Absenk",
-                    "io_select_sg_ready_2_18": "Heizkreis \u2026 Normal",
-                    "io_select_sg_ready_2_19": "Heizkreis \u2026 Komfort",
-                    "io_select_sg_ready_2_2": "Erh\u00f6hter Betrieb",
-                    "io_select_sg_ready_2_20": "2.WEZ",
-                    "io_select_sg_ready_2_21": "Sperre Verdichter",
-                    "io_select_sg_ready_2_3": "HK-Sperre",
-                    "io_select_sg_ready_2_4": "Umschaltung Hz/K\u00fc",
-                    "io_select_sg_ready_2_5": "Ruhemodus",
-                    "io_select_sg_ready_2_6": "Not-Aus",
-                    "io_select_sg_ready_2_65535": "AUS",
-                    "io_select_sg_ready_2_7": "System Standby",
-                    "io_select_sg_ready_2_8": "Erzeugersperre HZ",
-                    "io_select_sg_ready_2_9": "Erzeugersperre WW"
+                    "io_config_input_0": "SG Ready",
+                    "io_config_input_1": "EVU-Sperre",
+                    "io_config_input_10": "Erzeugersperre HZ und WW",
+                    "io_config_input_11": "Warmwasser Standby",
+                    "io_config_input_12": "Warmwasser Absenk",
+                    "io_config_input_13": "Warmwasser Normal",
+                    "io_config_input_14": "Warmwasser PUSH",
+                    "io_config_input_15": "Taupunktwächter",
+                    "io_config_input_16": "Heizkreis … Standby",
+                    "io_config_input_17": "Heizkreis … Absenk",
+                    "io_config_input_18": "Heizkreis … Normal",
+                    "io_config_input_19": "Heizkreis … Komfort",
+                    "io_config_input_2": "Erhöhter Betrieb",
+                    "io_config_input_20": "2.WEZ",
+                    "io_config_input_21": "Sperre Verdichter",
+                    "io_config_input_3": "HK-Sperre",
+                    "io_config_input_4": "Umschaltung Hz/Kü",
+                    "io_config_input_5": "Ruhemodus",
+                    "io_config_input_6": "Not-Aus",
+                    "io_config_input_65535": "AUS",
+                    "io_config_input_7": "System Standby",
+                    "io_config_input_8": "Erzeugersperre HZ",
+                    "io_config_input_9": "Erzeugersperre WW"
                 }
             },
-                        "io_select_output_h1_2": {
+            "io_select_output_h1_2": {
                 "name": "Konf. Ausgang H1.2",
                 "state": {
-                    "io_select_output_h1_2_0": "0",
-                    "io_select_output_h1_2_1": "1",
-                    "io_select_output_h1_2_2": "2",
-                    "io_select_output_h1_2_3": "3",
-                    "io_select_output_h1_2_4": "4",
-                    "io_select_output_h1_2_5": "5",
-                    "io_select_output_h1_2_6": "6",
-                    "io_select_output_h1_2_65535": "65535",
-                    "io_select_output_h1_2_7": "7"
+                    "io_config_output_0": "0",
+                    "io_config_output_1": "1",
+                    "io_config_output_2": "2",
+                    "io_config_output_3": "3",
+                    "io_config_output_4": "4",
+                    "io_config_output_5": "5",
+                    "io_config_output_6": "6",
+                    "io_config_output_65535": "65535",
+                    "io_config_output_7": "7"
                 }
             },
             "io_select_output_h1_3": {
                 "name": "Konf. Ausgang  H1.3",
                 "state": {
-                    "io_select_output_h1_3_0": "0",
-                    "io_select_output_h1_3_1": "1",
-                    "io_select_output_h1_3_2": "2",
-                    "io_select_output_h1_3_3": "3",
-                    "io_select_output_h1_3_4": "4",
-                    "io_select_output_h1_3_5": "5",
-                    "io_select_output_h1_3_6": "6",
-                    "io_select_output_h1_3_65535": "65535",
-                    "io_select_output_h1_3_7": "7"
+                    "io_config_output_0": "0",
+                    "io_config_output_1": "1",
+                    "io_config_output_2": "2",
+                    "io_config_output_3": "3",
+                    "io_config_output_4": "4",
+                    "io_config_output_5": "5",
+                    "io_config_output_6": "6",
+                    "io_config_output_65535": "65535",
+                    "io_config_output_7": "7"
                 }
             },
             "io_select_output_h1_4": {
                 "name": "Konf. Ausgang  H1.4",
                 "state": {
-                    "io_select_output_h1_4_0": "0",
-                    "io_select_output_h1_4_1": "1",
-                    "io_select_output_h1_4_2": "2",
-                    "io_select_output_h1_4_3": "3",
-                    "io_select_output_h1_4_4": "4",
-                    "io_select_output_h1_4_5": "5",
-                    "io_select_output_h1_4_6": "6",
-                    "io_select_output_h1_4_65535": "65535",
-                    "io_select_output_h1_4_7": "7"
+                    "io_config_output_0": "0",
+                    "io_config_output_1": "1",
+                    "io_config_output_2": "2",
+                    "io_config_output_3": "3",
+                    "io_config_output_4": "4",
+                    "io_config_output_5": "5",
+                    "io_config_output_6": "6",
+                    "io_config_output_65535": "65535",
+                    "io_config_output_7": "7"
                 }
             },
             "io_select_output_h1_5": {
                 "name": "Konf. Ausgang  H1.5",
                 "state": {
-                    "io_select_output_h1_5_0": "0",
-                    "io_select_output_h1_5_1": "1",
-                    "io_select_output_h1_5_2": "2",
-                    "io_select_output_h1_5_3": "3",
-                    "io_select_output_h1_5_4": "4",
-                    "io_select_output_h1_5_5": "5",
-                    "io_select_output_h1_5_6": "6",
-                    "io_select_output_h1_5_65535": "65535",
-                    "io_select_output_h1_5_7": "7"
+                    "io_config_output_0": "0",
+                    "io_config_output_1": "1",
+                    "io_config_output_2": "2",
+                    "io_config_output_3": "3",
+                    "io_config_output_4": "4",
+                    "io_config_output_5": "5",
+                    "io_config_output_6": "6",
+                    "io_config_output_65535": "65535",
+                    "io_config_output_7": "7"
                 }
             },
             "io_select_input_de1": {
                 "name": "Konf. Eingang DE1",
                 "state": {
-                    "io_select_input_de1_0": "SG Ready",
-                    "io_select_input_de1_1": "EVU-Sperre",
-                    "io_select_input_de1_10": "Erzeugersperre HZ und WW",
-                    "io_select_input_de1_11": "Warmwasser Standby",
-                    "io_select_input_de1_12": "Warmwasser Absenk",
-                    "io_select_input_de1_13": "Warmwasser Normal",
-                    "io_select_input_de1_14": "Warmwasser PUSH",
-                    "io_select_input_de1_15": "Taupunktw\u00e4chter",
-                    "io_select_input_de1_16": "Heizkreis \u2026 Standby",
-                    "io_select_input_de1_17": "Heizkreis \u2026 Absenk",
-                    "io_select_input_de1_18": "Heizkreis \u2026 Normal",
-                    "io_select_input_de1_19": "Heizkreis \u2026 Komfort",
-                    "io_select_input_de1_2": "Erh\u00f6hter Betrieb",
-                    "io_select_input_de1_20": "2.WEZ",
-                    "io_select_input_de1_21": "Sperre Verdichter",
-                    "io_select_input_de1_3": "HK-Sperre",
-                    "io_select_input_de1_4": "Umschaltung Hz/K\u00fc",
-                    "io_select_input_de1_5": "Ruhemodus",
-                    "io_select_input_de1_6": "Not-Aus",
-                    "io_select_input_de1_65535": "AUS",
-                    "io_select_input_de1_7": "System Standby",
-                    "io_select_input_de1_8": "Erzeugersperre HZ",
-                    "io_select_input_de1_9": "Erzeugersperre WW"
+                    "io_config_input_0": "SG Ready",
+                    "io_config_input_1": "EVU-Sperre",
+                    "io_config_input_10": "Erzeugersperre HZ und WW",
+                    "io_config_input_11": "Warmwasser Standby",
+                    "io_config_input_12": "Warmwasser Absenk",
+                    "io_config_input_13": "Warmwasser Normal",
+                    "io_config_input_14": "Warmwasser PUSH",
+                    "io_config_input_15": "Taupunktwächter",
+                    "io_config_input_16": "Heizkreis … Standby",
+                    "io_config_input_17": "Heizkreis … Absenk",
+                    "io_config_input_18": "Heizkreis … Normal",
+                    "io_config_input_19": "Heizkreis … Komfort",
+                    "io_config_input_2": "Erhöhter Betrieb",
+                    "io_config_input_20": "2.WEZ",
+                    "io_config_input_21": "Sperre Verdichter",
+                    "io_config_input_3": "HK-Sperre",
+                    "io_config_input_4": "Umschaltung Hz/Kü",
+                    "io_config_input_5": "Ruhemodus",
+                    "io_config_input_6": "Not-Aus",
+                    "io_config_input_65535": "AUS",
+                    "io_config_input_7": "System Standby",
+                    "io_config_input_8": "Erzeugersperre HZ",
+                    "io_config_input_9": "Erzeugersperre WW"
                 }
             },
             "io_select_input_de2": {
                 "name": "Konf. Eingang DE2",
                 "state": {
-                    "io_select_input_de2_0": "SG Ready",
-                    "io_select_input_de2_1": "EVU-Sperre",
-                    "io_select_input_de2_10": "Erzeugersperre HZ und WW",
-                    "io_select_input_de2_11": "Warmwasser Standby",
-                    "io_select_input_de2_12": "Warmwasser Absenk",
-                    "io_select_input_de2_13": "Warmwasser Normal",
-                    "io_select_input_de2_14": "Warmwasser PUSH",
-                    "io_select_input_de2_15": "Taupunktw\u00e4chter",
-                    "io_select_input_de2_16": "Heizkreis \u2026 Standby",
-                    "io_select_input_de2_17": "Heizkreis \u2026 Absenk",
-                    "io_select_input_de2_18": "Heizkreis \u2026 Normal",
-                    "io_select_input_de2_19": "Heizkreis \u2026 Komfort",
-                    "io_select_input_de2_2": "Erh\u00f6hter Betrieb",
-                    "io_select_input_de2_20": "2.WEZ",
-                    "io_select_input_de2_21": "Sperre Verdichter",
-                    "io_select_input_de2_3": "HK-Sperre",
-                    "io_select_input_de2_4": "Umschaltung Hz/K\u00fc",
-                    "io_select_input_de2_5": "Ruhemodus",
-                    "io_select_input_de2_6": "Not-Aus",
-                    "io_select_input_de2_65535": "AUS",
-                    "io_select_input_de2_7": "System Standby",
-                    "io_select_input_de2_8": "Erzeugersperre HZ",
-                    "io_select_input_de2_9": "Erzeugersperre WW"
+                    "io_config_input_0": "SG Ready",
+                    "io_config_input_1": "EVU-Sperre",
+                    "io_config_input_10": "Erzeugersperre HZ und WW",
+                    "io_config_input_11": "Warmwasser Standby",
+                    "io_config_input_12": "Warmwasser Absenk",
+                    "io_config_input_13": "Warmwasser Normal",
+                    "io_config_input_14": "Warmwasser PUSH",
+                    "io_config_input_15": "Taupunktwächter",
+                    "io_config_input_16": "Heizkreis … Standby",
+                    "io_config_input_17": "Heizkreis … Absenk",
+                    "io_config_input_18": "Heizkreis … Normal",
+                    "io_config_input_19": "Heizkreis … Komfort",
+                    "io_config_input_2": "Erhöhter Betrieb",
+                    "io_config_input_20": "2.WEZ",
+                    "io_config_input_21": "Sperre Verdichter",
+                    "io_config_input_3": "HK-Sperre",
+                    "io_config_input_4": "Umschaltung Hz/Kü",
+                    "io_config_input_5": "Ruhemodus",
+                    "io_config_input_6": "Not-Aus",
+                    "io_config_input_65535": "AUS",
+                    "io_config_input_7": "System Standby",
+                    "io_config_input_8": "Erzeugersperre HZ",
+                    "io_config_input_9": "Erzeugersperre WW"
                 }
             }
         },
@@ -1001,18 +1232,6 @@
             "heating_circuit_adr31106": {
                 "name": "Adr. 31106"
             },
-            "adr311062": {
-                "name": "Adr. 311062"
-            },
-            "adr311063": {
-                "name": "Adr. 311063"
-            },
-            "adr311064": {
-                "name": "Adr. 311064"
-            },
-            "adr311065": {
-                "name": "Adr. 311065"
-            },
             "statistics_adr36801": {
                 "name": "Adr. 36801"
             },
@@ -1020,16 +1239,32 @@
                 "name": "Anforderung(Vorlauf regenerativ)"
             },
             "io_sensor_input_output_h1_2": {
-                "name": "Ausgang H1.2"
+                "name": "Ausgang H1.2",
+                "state": {
+                    "io_sensor_input_output_h1_2_0": "aus",
+                    "io_sensor_input_output_h1_2_1": "ein"
+                }
             },
             "io_sensor_output_h1_3": {
-                "name": "Ausgang H1.3"
+                "name": "Ausgang H1.3",
+                "state": {
+                    "io_sensor_output_h1_3_0": "aus",
+                    "io_sensor_output_h1_3_1": "ein"
+                }
             },
             "io_sensor_output_h1_4": {
-                "name": "Ausgang H1.4"
+                "name": "Ausgang H1.4",
+                "state": {
+                    "io_sensor_output_h1_4_0": "aus",
+                    "io_sensor_output_h1_4_1": "ein"
+                }
             },
             "io_sensor_output_h1_5": {
-                "name": "Ausgang H1.5"
+                "name": "Ausgang H1.5",
+                "state": {
+                    "io_sensor_output_h1_5_0": "aus",
+                    "io_sensor_output_h1_5_1": "ein"
+                }
             },
             "webif_heating_circuit_outside_temperature": {
                 "name": "Außentemperatur"
@@ -1377,7 +1612,7 @@
                 "name": "Eingang DE1",
                 "state": {
                     "io_sensor_input_de1_0": "aus",
-                    "sensor_input_de1_1": "ein"
+                    "io_sensor_input_de1_1": "ein"
                 }
             },
             "io_sensor_input_de2": {
@@ -1402,34 +1637,34 @@
             "system_error": {
                 "name": "Fehler",
                 "state": {
-                    "system_error_1": "K\u00e4ltemittelf\u00fchler Expansionsventil Eintritt (T1)",
+                    "system_error_1": "Kältemittelfühler Expansionsventil Eintritt (T1)",
                     "system_error_10": "Hochdrucksensor (P2)",
-                    "system_error_101": "W\u00e4rmepumpe wird au\u00dferhalb der Einsatzgrenzen betrieben",
-                    "system_error_102": "maximale Abtauzeit \u00fcberschritten",
-                    "system_error_103": "Kommunikation K\u00e4ltekreis fehlerhaft",
+                    "system_error_101": "Wärmepumpe wird außerhalb der Einsatzgrenzen betrieben",
+                    "system_error_102": "maximale Abtauzeit überschritten",
+                    "system_error_103": "Kommunikation Kältekreis fehlerhaft",
                     "system_error_104": "Druckgastemperatur zu hoch",
                     "system_error_105": "Stromaufnahme vom Inverter zu hoch",
                     "system_error_106": "Stromaufnahme zu hoch",
                     "system_error_107": "Gleichspannung am Inverter zu hoch",
                     "system_error_108": "Gleichspannung am Inverter zu niedrig",
-                    "system_error_109": "W\u00e4rmepumpe wird au\u00dferhalb vom zul\u00e4ssigen Spannungsbereich betrieben",
+                    "system_error_109": "Wärmepumpe wird außerhalb vom zulässigen Spannungsbereich betrieben",
                     "system_error_11": "Mitteldrucksensor (P3)",
-                    "system_error_110": "W\u00e4rmepumpe wird au\u00dferhalb vom zul\u00e4ssigen Spannungsbereich betrieben",
-                    "system_error_111": "Hochdruckschalter hat ausgel\u00f6st",
-                    "system_error_112": "Inverter ist \u00fcberhitzt",
-                    "system_error_113": "Inverter ist \u00fcberhitzt",
+                    "system_error_110": "Wärmepumpe wird außerhalb vom zulässigen Spannungsbereich betrieben",
+                    "system_error_111": "Hochdruckschalter hat ausgelöst",
+                    "system_error_112": "Inverter ist überhitzt",
+                    "system_error_113": "Inverter ist überhitzt",
                     "system_error_114": "Stellung vom Verdichtermotor kann nicht bestimmt werden",
                     "system_error_117": "Gleichspannung am Inverter zu niedrig",
                     "system_error_118": "Strom zwischen Inverter und Verdichter ist zu hoch",
-                    "system_error_119": "Stromaufnahme vom Verdichter zu hoch Zeit\u00fcberschreitung",
-                    "system_error_12": "Expansionsventil K\u00fchlen defekt",
+                    "system_error_119": "Stromaufnahme vom Verdichter zu hoch Zeitüberschreitung",
+                    "system_error_12": "Expansionsventil Kühlen defekt",
                     "system_error_120": "Invertertemperatur zu hoch",
                     "system_error_121": "Spannung am Inverter zu gering",
                     "system_error_122": "Modbus-Konfigurationsfehler",
                     "system_error_123": "keine Modbus-Verbindung",
                     "system_error_124": "Druckgastemperatur zu hoch",
                     "system_error_127": "Invertertemperatur zu hoch",
-                    "system_error_128": "Inverter ist \u00fcberhitzt",
+                    "system_error_128": "Inverter ist überhitzt",
                     "system_error_129": "Modbus-Kommunikation fehlerhaft",
                     "system_error_13": "keine Kommunikation zum Inverter",
                     "system_error_130": "Modbus-Kommunikation fehlerhaft",
@@ -1437,97 +1672,97 @@
                     "system_error_135": "Hochdruckschalter defekt",
                     "system_error_136": "Verdichter passt nicht zur Konfiguration",
                     "system_error_137": "Hochdruckschalter passt nicht zur Konfiguration",
-                    "system_error_14": "keine Kommunikation zum Au\u00dfenger\u00e4t",
+                    "system_error_14": "keine Kommunikation zum Außengerät",
                     "system_error_140": "Druckgastemperatur zu niedrig",
                     "system_error_143": "Invertertemperatur zu niedrig",
                     "system_error_144": "Drosselspulentemperatur zu niedrig",
-                    "system_error_15": "Hochdruckschalter hat ausgel\u00f6st",
+                    "system_error_15": "Hochdruckschalter hat ausgelöst",
                     "system_error_150": "Verdichter Stromsensor Phase U Fehler",
                     "system_error_151": "Verdichter Stromsensor Phase V Fehler",
                     "system_error_152": "Verdichter Stromsensor Phase W Fehler Spannungsversorgung von Eingangsklemme",
                     "system_error_153": "Stromsensor Fehler",
                     "system_error_154": "Inverter Temperatursensor Fehler",
                     "system_error_155": "Temperatursensor Fehler",
-                    "system_error_156": "Druckgasf\u00fchler (DT)",
-                    "system_error_157": "keine Kommunikation zur Steuerplatine K\u00e4ltesatz",
+                    "system_error_156": "Druckgasfühler (DT)",
+                    "system_error_157": "keine Kommunikation zur Steuerplatine Kältesatz",
                     "system_error_158": "EEPROM-Speicher-Fehler",
                     "system_error_159": "Stromaufnahme zu hoch",
                     "system_error_16": "Inverter gesperrt, da in den letzten 10 Stunden 10 Fehler aufgetreten sind",
-                    "system_error_160": "W\u00e4rmepumpe wird au\u00dferhalb vom zul\u00e4ssigen Spannungsbereich betrieben",
-                    "system_error_161": "W\u00e4rmepumpe wird au\u00dferhalb vom zul\u00e4ssigen Spannungsbereich betriebe",
+                    "system_error_160": "Wärmepumpe wird außerhalb vom zulässigen Spannungsbereich betrieben",
+                    "system_error_161": "Wärmepumpe wird außerhalb vom zulässigen Spannungsbereich betriebe",
                     "system_error_162": "Gleichspannung am Inverter zu hoch",
                     "system_error_163": "Gleichspannung am Inverter zu niedrig",
-                    "system_error_164": "Hochdruckschalter hat ausgel\u00f6st",
+                    "system_error_164": "Hochdruckschalter hat ausgelöst",
                     "system_error_165": "Phase zwischen Eingang und Verdichter unterbrochen",
-                    "system_error_166": "Inverter \u00fcberhitzt",
-                    "system_error_167": "Inverter \u00fcberhitzt",
+                    "system_error_166": "Inverter überhitzt",
+                    "system_error_167": "Inverter überhitzt",
                     "system_error_168": "Konfigurationsfehler Verdichter",
                     "system_error_169": "Stromaufnahme vom Verdichter zu hoch",
                     "system_error_17": "EEPROM Speicher-Fehler",
-                    "system_error_170": "Verdichter Phase U \u00dcberspannung",
-                    "system_error_171": "Verdichter Phase V \u00dcberspannung",
-                    "system_error_172": "Verdichter Phase W \u00dcberspannung",
+                    "system_error_170": "Verdichter Phase U Überspannung",
+                    "system_error_171": "Verdichter Phase V Überspannung",
+                    "system_error_172": "Verdichter Phase W Überspannung",
                     "system_error_173": "Phasenausfall am Verdichter",
                     "system_error_174": "Verdichter blockiert",
                     "system_error_175": "Verdichter startet nicht",
-                    "system_error_176": "Unregelm\u00e4\u00dfige Spannungsversorgung vom Inverter",
-                    "system_error_177": "Verdichter \u00fcberlastet",
-                    "system_error_178": "Temperatur am Druckgasf\u00fchler (DT) zu hoch",
+                    "system_error_176": "Unregelmäßige Spannungsversorgung vom Inverter",
+                    "system_error_177": "Verdichter überlastet",
+                    "system_error_178": "Temperatur am Druckgasfühler (DT) zu hoch",
                     "system_error_179": "Temperatur am Inverter",
-                    "system_error_18": "keine Modbus-Kommunikation zwischen Regler EC und Steuerplatine K\u00e4ltesatz",
+                    "system_error_18": "keine Modbus-Kommunikation zwischen Regler EC und Steuerplatine Kältesatz",
                     "system_error_180": "Verdichter blockiert",
                     "system_error_181": "Verdichter blockiert",
                     "system_error_182": "Stromaufnahme zu hoch",
                     "system_error_183": "Stromaufnahme zu hoch",
                     "system_error_184": "Spannung zu hoch",
-                    "system_error_19": "durch Inverter-Alarm W\u00e4rmepumpe abgeschaltet",
-                    "system_error_2": "Luftansaugf\u00fchler (T2)",
+                    "system_error_19": "durch Inverter-Alarm Wärmepumpe abgeschaltet",
+                    "system_error_2": "Luftansaugfühler (T2)",
                     "system_error_20": "Verdichter passt nicht zur Konfiguration",
-                    "system_error_21": "Niederdruck-St\u00f6rung",
-                    "system_error_22": "zu geringe \u00dcberhitzung",
-                    "system_error_23": "zu hohe \u00dcberhitzung",
-                    "system_error_24": "EVI zu hohe \u00dcberhitzung",
-                    "system_error_25": "K\u00e4ltemittelmenge zu niedrig",
-                    "system_error_26": "Hochdruck-St\u00f6rung",
+                    "system_error_21": "Niederdruck-Störung",
+                    "system_error_22": "zu geringe Überhitzung",
+                    "system_error_23": "zu hohe Überhitzung",
+                    "system_error_24": "EVI zu hohe Überhitzung",
+                    "system_error_25": "Kältemittelmenge zu niedrig",
+                    "system_error_26": "Hochdruck-Störung",
                     "system_error_27": "Kondensationstemperatur zu niedrig",
                     "system_error_28": "Kondensationstemperatur zu hoch",
                     "system_error_29": "Verdampfungstemperatur zu niedrig",
-                    "system_error_3": "W\u00e4rmetauscherf\u00fchler AG Austritt (T3)",
+                    "system_error_3": "Wärmetauscherfühler AG Austritt (T3)",
                     "system_error_30": "Verdampfungstemperatur zu hoch",
-                    "system_error_32": "W\u00e4rmepumpe nicht kompatibel",
+                    "system_error_32": "Wärmepumpe nicht kompatibel",
                     "system_error_33": "Regler EC hat keine Verbindung zum Erweiterungsmodul EM-HK",
-                    "system_error_4": "Verdichtersauggasf\u00fchler (T4)",
+                    "system_error_4": "Verdichtersauggasfühler (T4)",
                     "system_error_40": "Volumenstrom zu gering",
-                    "system_error_41": "Spreizung LWT/R\u00fccklauf negativ / Vierwegeventil schaltet nach dem Abtauen nicht zur\u00fcck; nach 3 Warnungen verriegelt die Anlage)",
+                    "system_error_41": "Spreizung LWT/Rücklauf negativ / Vierwegeventil schaltet nach dem Abtauen nicht zurück; nach 3 Warnungen verriegelt die Anlage)",
                     "system_error_43": "Ventilator blockiert",
                     "system_error_44": "Drehzahl Ventilator zu niedrig",
-                    "system_error_47": "Kommunikation Regler EC zu Steuerplatine K\u00e4ltesatz fehlerhaft",
-                    "system_error_5": "EVI-Sauggasf\u00fchler (T5)",
-                    "system_error_50": "Au\u00dfenf\u00fchler (B1) unterbrochen",
-                    "system_error_51": "Au\u00dfenf\u00fchler (B1) kurzgeschlossen",
-                    "system_error_52": "Weichenf\u00fchler (B2) unterbrochen",
-                    "system_error_53": "Weichenf\u00fchler (B2) kurzgeschlossen",
-                    "system_error_54": "Warmwasserf\u00fchler (B3) unterbrochen",
-                    "system_error_55": "Warmwasserf\u00fchler (B3) kurzgeschlossen",
-                    "system_error_56": "Vorlauff\u00fchler Verfl\u00fcssiger (B4) unterbrochen",
-                    "system_error_57": "Vorlauff\u00fchler Verfl\u00fcssiger (B4) kurzgeschlossen",
-                    "system_error_58": "Vorlauff\u00fchler (B7) unterbrochen",
-                    "system_error_59": "Vorlauff\u00fchler (B7) kurzgeschlossen",
-                    "system_error_6": "K\u00e4ltemittelf\u00fchler IG Austritt (T6)",
-                    "system_error_60": "R\u00fccklauff\u00fchler (B9) unterbrochen",
-                    "system_error_61": "R\u00fccklauff\u00fchler (B9) kurzgeschlossen",
-                    "system_error_64": "Pufferf\u00fchler (B11) unterbrochen",
-                    "system_error_65": "Pufferf\u00fchler (B11) kurzgeschlossen",
+                    "system_error_47": "Kommunikation Regler EC zu Steuerplatine Kältesatz fehlerhaft",
+                    "system_error_5": "EVI-Sauggasfühler (T5)",
+                    "system_error_50": "Außenfühler (B1) unterbrochen",
+                    "system_error_51": "Außenfühler (B1) kurzgeschlossen",
+                    "system_error_52": "Weichenfühler (B2) unterbrochen",
+                    "system_error_53": "Weichenfühler (B2) kurzgeschlossen",
+                    "system_error_54": "Warmwasserfühler (B3) unterbrochen",
+                    "system_error_55": "Warmwasserfühler (B3) kurzgeschlossen",
+                    "system_error_56": "Vorlauffühler Verflüssiger (B4) unterbrochen",
+                    "system_error_57": "Vorlauffühler Verflüssiger (B4) kurzgeschlossen",
+                    "system_error_58": "Vorlauffühler (B7) unterbrochen",
+                    "system_error_59": "Vorlauffühler (B7) kurzgeschlossen",
+                    "system_error_6": "Kältemittelfühler IG Austritt (T6)",
+                    "system_error_60": "Rücklauffühler (B9) unterbrochen",
+                    "system_error_61": "Rücklauffühler (B9) kurzgeschlossen",
+                    "system_error_64": "Pufferfühler (B11) unterbrochen",
+                    "system_error_65": "Pufferfühler (B11) kurzgeschlossen",
                     "system_error_65535": "kein Fehler",
-                    "system_error_66": "Mischerf\u00fchler regenerativ (B2.1) unterbrochen",
-                    "system_error_67": "Mischerf\u00fchler regenerativ (B2.1) kurzgeschlossen",
-                    "system_error_7": "\u00d6lsumpff\u00fchler (T7)",
-                    "system_error_70": "Vorlauff\u00fchler Zweiter Heizkreis (B6.2) unterbrochen",
-                    "system_error_71": "Vorlauff\u00fchler Zweiter Heizkreis (B6.2) kurzgeschlossen",
-                    "system_error_72": "F\u00fchler (T1.2) unterbrochen",
-                    "system_error_73": "F\u00fchler (T1.2) kurzgeschlossen",
-                    "system_error_74": "F\u00fchler (T2.2) unterbrochen",
-                    "system_error_75": "F\u00fchler (T2.2) kurzgeschlossen",
+                    "system_error_66": "Mischerfühler regenerativ (B2.1) unterbrochen",
+                    "system_error_67": "Mischerfühler regenerativ (B2.1) kurzgeschlossen",
+                    "system_error_7": "Ölsumpffühler (T7)",
+                    "system_error_70": "Vorlauffühler Zweiter Heizkreis (B6.2) unterbrochen",
+                    "system_error_71": "Vorlauffühler Zweiter Heizkreis (B6.2) kurzgeschlossen",
+                    "system_error_72": "Fühler (T1.2) unterbrochen",
+                    "system_error_73": "Fühler (T1.2) kurzgeschlossen",
+                    "system_error_74": "Fühler (T2.2) unterbrochen",
+                    "system_error_75": "Fühler (T2.2) kurzgeschlossen",
                     "system_error_8": "Expansionsventil EVI",
                     "system_error_9": "Niederdrucksensor (P1)",
                     "system_error_90": "Analogeingang AE1 unterbrochen",
@@ -1542,7 +1777,7 @@
                 "name": "Fehlerfrei",
                 "state": {
                     "system_error_free_0": "Fehler aktiv",
-                    "system_error_free_1": "St\u00f6rungsfreier Betrieb"
+                    "system_error_free_1": "Störungsfreier Betrieb"
                 }
             },
             "statistics_total_energy_2_yesterday": {
@@ -1611,7 +1846,6 @@
             "heating_circuit5_flow_target_temperature": {
                 "name": "HZ_Vorlaufsolltemperatur5"
             },
-
             "sensor_input_de1": {
                 "name": "Konf. Eingang DE1",
                 "state": {
@@ -1622,16 +1856,16 @@
                     "io_konf_in_12": "Warmwasser Absenk",
                     "io_konf_in_13": "Warmwasser Normal",
                     "io_konf_in_14": "Warmwasser PUSH",
-                    "io_konf_in_15": "Taupunktw\u00e4chter",
-                    "io_konf_in_16": "Heizkreis \u2026 Standby",
-                    "io_konf_in_17": "Heizkreis \u2026 Absenk",
-                    "io_konf_in_18": "Heizkreis \u2026 Normal",
-                    "io_konf_in_19": "Heizkreis \u2026 Komfort",
-                    "io_konf_in_2": "Erh\u00f6hter Betrieb",
+                    "io_konf_in_15": "Taupunktwächter",
+                    "io_konf_in_16": "Heizkreis … Standby",
+                    "io_konf_in_17": "Heizkreis … Absenk",
+                    "io_konf_in_18": "Heizkreis … Normal",
+                    "io_konf_in_19": "Heizkreis … Komfort",
+                    "io_konf_in_2": "Erhöhter Betrieb",
                     "io_konf_in_20": "2.WEZ",
                     "io_konf_in_21": "Sperre Verdichter",
                     "io_konf_in_3": "HK-Sperre",
-                    "io_konf_in_4": "Umschaltung Hz/K\u00fc",
+                    "io_konf_in_4": "Umschaltung Hz/Kü",
                     "io_konf_in_5": "Ruhemodus",
                     "io_konf_in_6": "Not-Aus",
                     "io_konf_in_65535": "AUS",
@@ -1650,16 +1884,16 @@
                     "io_konf_in_12": "Warmwasser Absenk",
                     "io_konf_in_13": "Warmwasser Normal",
                     "io_konf_in_14": "Warmwasser PUSH",
-                    "io_konf_in_15": "Taupunktw\u00e4chter",
-                    "io_konf_in_16": "Heizkreis \u2026 Standby",
-                    "io_konf_in_17": "Heizkreis \u2026 Absenk",
-                    "io_konf_in_18": "Heizkreis \u2026 Normal",
-                    "io_konf_in_19": "Heizkreis \u2026 Komfort",
-                    "io_konf_in_2": "Erh\u00f6hter Betrieb",
+                    "io_konf_in_15": "Taupunktwächter",
+                    "io_konf_in_16": "Heizkreis … Standby",
+                    "io_konf_in_17": "Heizkreis … Absenk",
+                    "io_konf_in_18": "Heizkreis … Normal",
+                    "io_konf_in_19": "Heizkreis … Komfort",
+                    "io_konf_in_2": "Erhöhter Betrieb",
                     "io_konf_in_20": "2.WEZ",
                     "io_konf_in_21": "Sperre Verdichter",
                     "io_konf_in_3": "HK-Sperre",
-                    "io_konf_in_4": "Umschaltung Hz/K\u00fc",
+                    "io_konf_in_4": "Umschaltung Hz/Kü",
                     "io_konf_in_5": "Ruhemodus",
                     "io_konf_in_6": "Not-Aus",
                     "io_konf_in_65535": "AUS",
@@ -1668,19 +1902,17 @@
                     "io_konf_in_9": "Erzeugersperre WW"
                 }
             },
-
-
             "statistics_cooling_energy_yesterday": {
-                "name": "K\u00fchlen Energie gestern"
+                "name": "Kühlen Energie gestern"
             },
             "statistics_cooling_energy_today": {
-                "name": "K\u00fchlen Energie heute"
+                "name": "Kühlen Energie heute"
             },
             "statistics_cooling_energy_year": {
-                "name": "K\u00fchlen Energie Jahr"
+                "name": "Kühlen Energie Jahr"
             },
             "statistics_cooling_energy_month": {
-                "name": "K\u00fchlen Energie Monat"
+                "name": "Kühlen Energie Monat"
             },
             "heat_pump_power_request": {
                 "name": "Leistungsanforderung"
@@ -1737,7 +1969,7 @@
                 "name": "Raumtemperatur5"
             },
             "heat_pump_return_temperature": {
-                "name": "R\u00fccklauftemperatur"
+                "name": "Rücklauftemperatur"
             },
             "second_heat_source_electric_heater_1_switch_cycles": {
                 "name": "Schaltspiele E-Heizung 1"
@@ -1751,7 +1983,6 @@
                     "io_sensor_sg_ready_1_0": "aus",
                     "io_sensor_sg_ready_1_1": "ein"
                 }
-
             },
             "io_sensor_sg_ready_2": {
                 "name": "SG-Ready 2",
@@ -1759,7 +1990,6 @@
                     "io_sensor_sg_ready_2_0": "aus",
                     "io_sensor_sg_ready_2_1": "ein"
                 }
-
             },
             "second_heat_source_status": {
                 "name": "Status 2. WEZ",
@@ -1789,45 +2019,45 @@
                 "name": "Verdichtersauggastemp"
             },
             "heat_pump_precise_flow_temperature": {
-                "name": "Vorlauftemperatur pr\u00e4zise(Summenvorlauf(B7))"
+                "name": "Vorlauftemperatur präzise(Summenvorlauf(B7))"
             },
             "heat_pump_flow_temperature": {
                 "name": "Vorlauftemperatur"
             },
             "heat_pump_thermal_power": {
-                "name": "W\u00e4rmeleistung"
+                "name": "Wärmeleistung"
             },
             "system_warning": {
                 "name": "Warnung",
                 "state": {
-                    "system_warning_1": "K\u00e4ltemittelf\u00fchler Expansionsventil Eintritt (T1)",
+                    "system_warning_1": "Kältemittelfühler Expansionsventil Eintritt (T1)",
                     "system_warning_10": "Hochdrucksensor (P2)",
-                    "system_warning_101": "W\u00e4rmepumpe wird au\u00dferhalb der Einsatzgrenzen betrieben",
-                    "system_warning_102": "maximale Abtauzeit \u00fcberschritten",
-                    "system_warning_103": "Kommunikation K\u00e4ltekreis fehlerhaft",
+                    "system_warning_101": "Wärmepumpe wird außerhalb der Einsatzgrenzen betrieben",
+                    "system_warning_102": "maximale Abtauzeit überschritten",
+                    "system_warning_103": "Kommunikation Kältekreis fehlerhaft",
                     "system_warning_104": "Druckgastemperatur zu hoch",
                     "system_warning_105": "Stromaufnahme vom Inverter zu hoch",
                     "system_warning_106": "Stromaufnahme zu hoch",
                     "system_warning_107": "Gleichspannung am Inverter zu hoch",
                     "system_warning_108": "Gleichspannung am Inverter zu niedrig",
-                    "system_warning_109": "W\u00e4rmepumpe wird au\u00dferhalb vom zul\u00e4ssigen Spannungsbereich betrieben",
+                    "system_warning_109": "Wärmepumpe wird außerhalb vom zulässigen Spannungsbereich betrieben",
                     "system_warning_11": "Mitteldrucksensor (P3)",
-                    "system_warning_110": "W\u00e4rmepumpe wird au\u00dferhalb vom zul\u00e4ssigen Spannungsbereich betrieben",
-                    "system_warning_111": "Hochdruckschalter hat ausgel\u00f6st",
-                    "system_warning_112": "Inverter ist \u00fcberhitzt",
-                    "system_warning_113": "Inverter ist \u00fcberhitzt",
+                    "system_warning_110": "Wärmepumpe wird außerhalb vom zulässigen Spannungsbereich betrieben",
+                    "system_warning_111": "Hochdruckschalter hat ausgelöst",
+                    "system_warning_112": "Inverter ist überhitzt",
+                    "system_warning_113": "Inverter ist überhitzt",
                     "system_warning_114": "Stellung vom Verdichtermotor kann nicht bestimmt werden",
                     "system_warning_117": "Gleichspannung am Inverter zu niedrig",
                     "system_warning_118": "Strom zwischen Inverter und Verdichter ist zu hoch",
-                    "system_warning_119": "Stromaufnahme vom Verdichter zu hoch Zeit\u00fcberschreitung",
-                    "system_warning_12": "Expansionsventil K\u00fchlen defekt",
+                    "system_warning_119": "Stromaufnahme vom Verdichter zu hoch Zeitüberschreitung",
+                    "system_warning_12": "Expansionsventil Kühlen defekt",
                     "system_warning_120": "Invertertemperatur zu hoch",
                     "system_warning_121": "Spannung am Inverter zu gering",
                     "system_warning_122": "Modbus-Konfigurationsfehler",
                     "system_warning_123": "keine Modbus-Verbindung",
                     "system_warning_124": "Druckgastemperatur zu hoch",
                     "system_warning_127": "Invertertemperatur zu hoch",
-                    "system_warning_128": "Inverter ist \u00fcberhitzt",
+                    "system_warning_128": "Inverter ist überhitzt",
                     "system_warning_129": "Modbus-Kommunikation fehlerhaft",
                     "system_warning_13": "keine Kommunikation zum Inverter",
                     "system_warning_130": "Modbus-Kommunikation fehlerhaft",
@@ -1835,97 +2065,97 @@
                     "system_warning_135": "Hochdruckschalter defekt",
                     "system_warning_136": "Verdichter passt nicht zur Konfiguration",
                     "system_warning_137": "Hochdruckschalter passt nicht zur Konfiguration",
-                    "system_warning_14": "keine Kommunikation zum Au\u00dfenger\u00e4t",
+                    "system_warning_14": "keine Kommunikation zum Außengerät",
                     "system_warning_140": "Druckgastemperatur zu niedrig",
                     "system_warning_143": "Invertertemperatur zu niedrig",
                     "system_warning_144": "Drosselspulentemperatur zu niedrig",
-                    "system_warning_15": "Hochdruckschalter hat ausgel\u00f6st",
+                    "system_warning_15": "Hochdruckschalter hat ausgelöst",
                     "system_warning_150": "Verdichter Stromsensor Phase U Fehler",
                     "system_warning_151": "Verdichter Stromsensor Phase V Fehler",
                     "system_warning_152": "Verdichter Stromsensor Phase W Fehler Spannungsversorgung von Eingangsklemme",
                     "system_warning_153": "Stromsensor Fehler",
                     "system_warning_154": "Inverter Temperatursensor Fehler",
                     "system_warning_155": "Temperatursensor Fehler",
-                    "system_warning_156": "Druckgasf\u00fchler (DT)",
-                    "system_warning_157": "keine Kommunikation zur Steuerplatine K\u00e4ltesatz",
+                    "system_warning_156": "Druckgasfühler (DT)",
+                    "system_warning_157": "keine Kommunikation zur Steuerplatine Kältesatz",
                     "system_warning_158": "EEPROM-Speicher-Fehler",
                     "system_warning_159": "Stromaufnahme zu hoch",
                     "system_warning_16": "Inverter gesperrt, da in den letzten 10 Stunden 10 Fehler aufgetreten sind",
-                    "system_warning_160": "W\u00e4rmepumpe wird au\u00dferhalb vom zul\u00e4ssigen Spannungsbereich betrieben",
-                    "system_warning_161": "W\u00e4rmepumpe wird au\u00dferhalb vom zul\u00e4ssigen Spannungsbereich betriebe",
+                    "system_warning_160": "Wärmepumpe wird außerhalb vom zulässigen Spannungsbereich betrieben",
+                    "system_warning_161": "Wärmepumpe wird außerhalb vom zulässigen Spannungsbereich betriebe",
                     "system_warning_162": "Gleichspannung am Inverter zu hoch",
                     "system_warning_163": "Gleichspannung am Inverter zu niedrig",
-                    "system_warning_164": "Hochdruckschalter hat ausgel\u00f6st",
+                    "system_warning_164": "Hochdruckschalter hat ausgelöst",
                     "system_warning_165": "Phase zwischen Eingang und Verdichter unterbrochen",
-                    "system_warning_166": "Inverter \u00fcberhitzt",
-                    "system_warning_167": "Inverter \u00fcberhitzt",
+                    "system_warning_166": "Inverter überhitzt",
+                    "system_warning_167": "Inverter überhitzt",
                     "system_warning_168": "Konfigurationsfehler Verdichter",
                     "system_warning_169": "Stromaufnahme vom Verdichter zu hoch",
                     "system_warning_17": "EEPROM Speicher-Fehler",
-                    "system_warning_170": "Verdichter Phase U \u00dcberspannung",
-                    "system_warning_171": "Verdichter Phase V \u00dcberspannung",
-                    "system_warning_172": "Verdichter Phase W \u00dcberspannung",
+                    "system_warning_170": "Verdichter Phase U Überspannung",
+                    "system_warning_171": "Verdichter Phase V Überspannung",
+                    "system_warning_172": "Verdichter Phase W Überspannung",
                     "system_warning_173": "Phasenausfall am Verdichter",
                     "system_warning_174": "Verdichter blockiert",
                     "system_warning_175": "Verdichter startet nicht",
-                    "system_warning_176": "Unregelm\u00e4\u00dfige Spannungsversorgung vom Inverter",
-                    "system_warning_177": "Verdichter \u00fcberlastet",
-                    "system_warning_178": "Temperatur am Druckgasf\u00fchler (DT) zu hoch",
+                    "system_warning_176": "Unregelmäßige Spannungsversorgung vom Inverter",
+                    "system_warning_177": "Verdichter überlastet",
+                    "system_warning_178": "Temperatur am Druckgasfühler (DT) zu hoch",
                     "system_warning_179": "Temperatur am Inverter",
-                    "system_warning_18": "keine Modbus-Kommunikation zwischen Regler EC und Steuerplatine K\u00e4ltesatz",
+                    "system_warning_18": "keine Modbus-Kommunikation zwischen Regler EC und Steuerplatine Kältesatz",
                     "system_warning_180": "Verdichter blockiert",
                     "system_warning_181": "Verdichter blockiert",
                     "system_warning_182": "Stromaufnahme zu hoch",
                     "system_warning_183": "Stromaufnahme zu hoch",
                     "system_warning_184": "Spannung zu hoch",
-                    "system_warning_19": "durch Inverter-Alarm W\u00e4rmepumpe abgeschaltet",
-                    "system_warning_2": "Luftansaugf\u00fchler (T2)",
+                    "system_warning_19": "durch Inverter-Alarm Wärmepumpe abgeschaltet",
+                    "system_warning_2": "Luftansaugfühler (T2)",
                     "system_warning_20": "Verdichter passt nicht zur Konfiguration",
-                    "system_warning_21": "Niederdruck-St\u00f6rung",
-                    "system_warning_22": "zu geringe \u00dcberhitzung",
-                    "system_warning_23": "zu hohe \u00dcberhitzung",
-                    "system_warning_24": "EVI zu hohe \u00dcberhitzung",
-                    "system_warning_25": "K\u00e4ltemittelmenge zu niedrig",
-                    "system_warning_26": "Hochdruck-St\u00f6rung",
+                    "system_warning_21": "Niederdruck-Störung",
+                    "system_warning_22": "zu geringe Überhitzung",
+                    "system_warning_23": "zu hohe Überhitzung",
+                    "system_warning_24": "EVI zu hohe Überhitzung",
+                    "system_warning_25": "Kältemittelmenge zu niedrig",
+                    "system_warning_26": "Hochdruck-Störung",
                     "system_warning_27": "Kondensationstemperatur zu niedrig",
                     "system_warning_28": "Kondensationstemperatur zu hoch",
                     "system_warning_29": "Verdampfungstemperatur zu niedrig",
-                    "system_warning_3": "W\u00e4rmetauscherf\u00fchler AG Austritt (T3)",
+                    "system_warning_3": "Wärmetauscherfühler AG Austritt (T3)",
                     "system_warning_30": "Verdampfungstemperatur zu hoch",
-                    "system_warning_32": "W\u00e4rmepumpe nicht kompatibel",
+                    "system_warning_32": "Wärmepumpe nicht kompatibel",
                     "system_warning_33": "Regler EC hat keine Verbindung zum Erweiterungsmodul EM-HK",
-                    "system_warning_4": "Verdichtersauggasf\u00fchler (T4)",
+                    "system_warning_4": "Verdichtersauggasfühler (T4)",
                     "system_warning_40": "Volumenstrom zu gering",
-                    "system_warning_41": "Spreizung LWT/R\u00fccklauf negativ / Vierwegeventil schaltet nach dem Abtauen nicht zur\u00fcck; nach 3 Warnungen verriegelt die Anlage)",
+                    "system_warning_41": "Spreizung LWT/Rücklauf negativ / Vierwegeventil schaltet nach dem Abtauen nicht zurück; nach 3 Warnungen verriegelt die Anlage)",
                     "system_warning_43": "Ventilator blockiert",
                     "system_warning_44": "Drehzahl Ventilator zu niedrig",
-                    "system_warning_47": "Kommunikation Regler EC zu Steuerplatine K\u00e4ltesatz fehlerhaft",
-                    "system_warning_5": "EVI-Sauggasf\u00fchler (T5)",
-                    "system_warning_50": "Au\u00dfenf\u00fchler (B1) unterbrochen",
-                    "system_warning_51": "Au\u00dfenf\u00fchler (B1) kurzgeschlossen",
-                    "system_warning_52": "Weichenf\u00fchler (B2) unterbrochen",
-                    "system_warning_53": "Weichenf\u00fchler (B2) kurzgeschlossen",
-                    "system_warning_54": "Warmwasserf\u00fchler (B3) unterbrochen",
-                    "system_warning_55": "Warmwasserf\u00fchler (B3) kurzgeschlossen",
-                    "system_warning_56": "Vorlauff\u00fchler Verfl\u00fcssiger (B4) unterbrochen",
-                    "system_warning_57": "Vorlauff\u00fchler Verfl\u00fcssiger (B4) kurzgeschlossen",
-                    "system_warning_58": "Vorlauff\u00fchler (B7) unterbrochen",
-                    "system_warning_59": "Vorlauff\u00fchler (B7) kurzgeschlossen",
-                    "system_warning_6": "K\u00e4ltemittelf\u00fchler IG Austritt (T6)",
-                    "system_warning_60": "R\u00fccklauff\u00fchler (B9) unterbrochen",
-                    "system_warning_61": "R\u00fccklauff\u00fchler (B9) kurzgeschlossen",
-                    "system_warning_64": "Pufferf\u00fchler (B11) unterbrochen",
-                    "system_warning_65": "Pufferf\u00fchler (B11) kurzgeschlossen",
+                    "system_warning_47": "Kommunikation Regler EC zu Steuerplatine Kältesatz fehlerhaft",
+                    "system_warning_5": "EVI-Sauggasfühler (T5)",
+                    "system_warning_50": "Außenfühler (B1) unterbrochen",
+                    "system_warning_51": "Außenfühler (B1) kurzgeschlossen",
+                    "system_warning_52": "Weichenfühler (B2) unterbrochen",
+                    "system_warning_53": "Weichenfühler (B2) kurzgeschlossen",
+                    "system_warning_54": "Warmwasserfühler (B3) unterbrochen",
+                    "system_warning_55": "Warmwasserfühler (B3) kurzgeschlossen",
+                    "system_warning_56": "Vorlauffühler Verflüssiger (B4) unterbrochen",
+                    "system_warning_57": "Vorlauffühler Verflüssiger (B4) kurzgeschlossen",
+                    "system_warning_58": "Vorlauffühler (B7) unterbrochen",
+                    "system_warning_59": "Vorlauffühler (B7) kurzgeschlossen",
+                    "system_warning_6": "Kältemittelfühler IG Austritt (T6)",
+                    "system_warning_60": "Rücklauffühler (B9) unterbrochen",
+                    "system_warning_61": "Rücklauffühler (B9) kurzgeschlossen",
+                    "system_warning_64": "Pufferfühler (B11) unterbrochen",
+                    "system_warning_65": "Pufferfühler (B11) kurzgeschlossen",
                     "system_warning_65535": "kein Fehler",
-                    "system_warning_66": "Mischerf\u00fchler regenerativ (B2.1) unterbrochen",
-                    "system_warning_67": "Mischerf\u00fchler regenerativ (B2.1) kurzgeschlossen",
-                    "system_warning_7": "\u00d6lsumpff\u00fchler (T7)",
-                    "system_warning_70": "Vorlauff\u00fchler Zweiter Heizkreis (B6.2) unterbrochen",
-                    "system_warning_71": "Vorlauff\u00fchler Zweiter Heizkreis (B6.2) kurzgeschlossen",
-                    "system_warning_72": "F\u00fchler (T1.2) unterbrochen",
-                    "system_warning_73": "F\u00fchler (T1.2) kurzgeschlossen",
-                    "system_warning_74": "F\u00fchler (T2.2) unterbrochen",
-                    "system_warning_75": "F\u00fchler (T2.2) kurzgeschlossen",
+                    "system_warning_66": "Mischerfühler regenerativ (B2.1) unterbrochen",
+                    "system_warning_67": "Mischerfühler regenerativ (B2.1) kurzgeschlossen",
+                    "system_warning_7": "Ölsumpffühler (T7)",
+                    "system_warning_70": "Vorlauffühler Zweiter Heizkreis (B6.2) unterbrochen",
+                    "system_warning_71": "Vorlauffühler Zweiter Heizkreis (B6.2) kurzgeschlossen",
+                    "system_warning_72": "Fühler (T1.2) unterbrochen",
+                    "system_warning_73": "Fühler (T1.2) kurzgeschlossen",
+                    "system_warning_74": "Fühler (T2.2) unterbrochen",
+                    "system_warning_75": "Fühler (T2.2) kurzgeschlossen",
                     "system_warning_8": "Expansionsventil EVI",
                     "system_warning_9": "Niederdrucksensor (P1)",
                     "system_warning_90": "Analogeingang AE1 unterbrochen",
@@ -1985,10 +2215,10 @@
                 }
             },
             "heat_pump_fault": {
-                "name": "St\u00f6rmeldung",
+                "name": "Störmeldung",
                 "state": {
-                    "heat_pump_fault_0": "St\u00f6rung",
-                    "heat_pump_fault_1": "St\u00f6rungsfrei"
+                    "heat_pump_fault_0": "Störung",
+                    "heat_pump_fault_1": "Störungsfrei"
                 }
             },
             "statistics_daily_cop": {
@@ -2023,8 +2253,20 @@
             },
             "domestic_hot_water_temperature": {
                 "name": "Warmwassertemperatur"
+            },
+            "heating_circuit2_adr31106": {
+                "name": "Adr. 311062"
+            },
+            "heating_circuit3_adr31106": {
+                "name": "Adr. 311063"
+            },
+            "heating_circuit4_adr31106": {
+                "name": "Adr. 311064"
+            },
+            "heating_circuit5_adr31106": {
+                "name": "Adr. 311065"
             }
         }
     },
-    "title": "Weishaupt W\u00e4rmepumpe"
+    "title": "Weishaupt Wärmepumpe"
 }

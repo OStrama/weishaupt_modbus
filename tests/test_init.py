@@ -156,14 +156,11 @@ async def test_async_migrate_entry_to_version_9():
 
     update_calls = hass.config_entries.async_update_entry.call_args_list
 
-    assert len(update_calls) == 2
+    assert len(update_calls) == 1
 
-    assert update_calls[0].kwargs["version"] == 8
+    assert update_calls[0].kwargs["version"] == 9
     assert update_calls[0].kwargs["minor_version"] == 1
-
-    assert update_calls[1].kwargs["version"] == 9
-    assert update_calls[1].kwargs["minor_version"] == 1
-    assert update_calls[1].kwargs["data"][CONF.MAC] == "CHANGEME"
+    assert update_calls[0].kwargs["data"][CONF.MAC] == "CHANGEME"
 
 
 @pytest.mark.asyncio
@@ -408,56 +405,3 @@ async def test_async_setup_entry_with_placeholder_mac(caplog) -> None:
     assert result is False
     assert "MAC Address not set" in caplog.text
 
-
-@pytest.mark.asyncio
-async def test_async_setup_entry_logs_invalid_sensor_unit(caplog) -> None:
-    """Test that invalid global sensor units are logged."""
-    hass = MagicMock()
-    hass.config.config_dir = "/config"
-
-    invalid_state = MagicMock()
-    invalid_state.entity_id = "sensor.invalid"
-    invalid_state.attributes = {
-        "unit_of_measurement": 123,
-    }
-    hass.states.async_all.return_value = [invalid_state]
-
-    entry = MagicMock()
-    entry.data = {
-        CONF.HOST: "192.168.1.100",
-        CONF.PORT: 502,
-        CONF.MAC: "AA:BB:CC:DD:EE:FF",
-        CONF.UID_MIGRATION: True,
-        CONF.CB_WEBIF: False,
-    }
-
-    coordinator = MagicMock()
-    coordinator.async_config_entry_first_refresh = AsyncMock()
-
-    powermap = MagicMock()
-    powermap.initialize = AsyncMock()
-
-    with (
-        patch(
-            "custom_components.weishaupt_modbus.async_get_unit",
-            return_value=MagicMock(),
-        ),
-        patch(
-            "custom_components.weishaupt_modbus.Weishaupt",
-            return_value=MagicMock(),
-        ),
-        patch(
-            "custom_components.weishaupt_modbus.WeishauptCoordinator",
-            return_value=coordinator,
-        ),
-        patch(
-            "custom_components.weishaupt_modbus.PowerMap",
-            return_value=powermap,
-        ),
-    ):
-        hass.config_entries.async_forward_entry_setups = AsyncMock()
-
-        result = await async_setup_entry(hass, entry)
-
-    assert result is True
-    assert "INVALID GLOBAL SENSOR UNIT" in caplog.text

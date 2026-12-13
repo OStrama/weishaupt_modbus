@@ -1,7 +1,7 @@
 """Weishaupt IO entity descriptions."""
 
 from .description import EntityDescription, SelectDescription, SensorDescription
-from .myenums import IoConfigInput, IoConfigOutput, IoConfigSgr
+from .myenums import IoConfigInput, IoConfigOutput
 from .params import ENUM
 
 IO_ENTITIES: tuple[EntityDescription, ...] = (
@@ -55,7 +55,7 @@ IO_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SelectDescription(
         key="select_sg_ready_1",
-        enum=IoConfigSgr,
+        enum=IoConfigInput,
         report_name="io",
         value_fn=lambda device: device.io_config.sg_ready_1,
         set_value_fn=lambda device, value: device.io_config.write(
@@ -65,7 +65,7 @@ IO_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SelectDescription(
         key="select_sg_ready_2",
-        enum=IoConfigSgr,
+        enum=IoConfigInput,
         report_name="io",
         value_fn=lambda device: device.io_config.sg_ready_2,
         set_value_fn=lambda device, value: device.io_config.write(

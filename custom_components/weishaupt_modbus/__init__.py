@@ -138,17 +138,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: MyConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     _LOGGER.info("Init done")
-    for state in hass.states.async_all("sensor"):
-        sensor_unit = state.attributes.get("unit_of_measurement")
-
-        if not isinstance(sensor_unit, (str, type(None))):
-            _LOGGER.error(
-                "INVALID GLOBAL SENSOR UNIT: %s -> %r (%s), attributes=%r",
-                state.entity_id,
-                sensor_unit,
-                type(sensor_unit).__name__,
-                state.attributes,
-            )
 
     return True
 
@@ -206,20 +195,18 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: MyConfigEntry) 
         new_data[CONF.CB_WEBIF_WP] = False
         new_data[CONF.CB_WEBIF_2WEZ] = False
         new_data[CONF.CB_WEBIF_SATISTICS] = False
-
-    hass.config_entries.async_update_entry(
-        config_entry, data=new_data, minor_version=1, version=8
-    )
-    _LOGGER.warning("Config entries updated to version 8")
+        hass.config_entries.async_update_entry(
+            config_entry, data=new_data, minor_version=1, version=8
+        )
+        _LOGGER.warning("Config entries updated to version 8")
 
     if config_entry.version < 9:
         _LOGGER.warning("Version <9 detected")
         new_data[CONF.MAC] = "CHANGEME"
-
-    hass.config_entries.async_update_entry(
-        config_entry, data=new_data, minor_version=1, version=9
-    )
-    _LOGGER.warning("Config entries updated to version 9")
+        hass.config_entries.async_update_entry(
+            config_entry, data=new_data, minor_version=1, version=9
+        )
+        _LOGGER.warning("Config entries updated to version 9")
     return True
 
 

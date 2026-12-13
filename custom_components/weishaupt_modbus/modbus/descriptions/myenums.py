@@ -26,8 +26,8 @@ class HeatingCircuitWaterConfiguration(IntEnum):
     """Heating circuit water configuration."""
 
     heating_circuit_water_configuration_off = 0
-    heating_circuit_water_configuration_diverter_valve = 1
-    heating_circuit_water_configuration_pump = 2
+    heating_circuit_water_configuration_pump = 1
+    heating_circuit_water_configuration_diverter_valve = 2
     heating_circuit_water_configuration_setpoint_pump_m1 = 3
 
 
@@ -88,14 +88,14 @@ class ElectricHeater1Configuration(IntEnum):
     """Electric heater 1 configuration."""
 
     second_heat_source_electric_heater_1_configuration_enabled = 5
-    second_heat_source_electric_heater_1_configuration_disabled = 225
+    second_heat_source_electric_heater_1_configuration_disabled = 255
 
 
 class ElectricHeater2Configuration(IntEnum):
     """Electric heater 2 configuration."""
 
     second_heat_source_electric_heater_2_configuration_enabled = 6
-    second_heat_source_electric_heater_2_configuration_disabled = 225
+    second_heat_source_electric_heater_2_configuration_disabled = 255
 
 
 class HeatingCircuitPartyPause(IntEnum):
@@ -469,9 +469,9 @@ class Dummy(IntEnum):
 
 
 class IoConfigInput(IntEnum):
-    """I/O input configuration."""
+    """I/O input configuration (IO_KONFIG_IN)."""
 
-    io_config_input_n1 = -1
+    io_config_input_0 = 0
     io_config_input_1 = 1
     io_config_input_2 = 2
     io_config_input_3 = 3
@@ -497,9 +497,8 @@ class IoConfigInput(IntEnum):
 
 
 class IoConfigOutput(IntEnum):
-    """I/O output configuration."""
+    """I/O output configuration (IO_KONFIG)."""
 
-    io_config_output_n1 = -1
     io_config_output_0 = 0
     io_config_output_1 = 1
     io_config_output_2 = 2
@@ -508,26 +507,4 @@ class IoConfigOutput(IntEnum):
     io_config_output_5 = 5
     io_config_output_6 = 6
     io_config_output_7 = 7
-    io_config_output_8 = 8
-    io_config_output_9 = 9
-    io_config_output_10 = 10
-    io_config_output_11 = 11
-    io_config_output_12 = 12
-    io_config_output_13 = 13
-    io_config_output_14 = 14
-    io_config_output_15 = 15
     io_config_output_65535 = 65535
-
-
-class IoConfigSgr(IntEnum):
-    """SG Ready input configuration."""
-
-    io_config_sgr_0 = 0
-    io_config_sgr_1 = 1
-    io_config_sgr_2 = 2
-    io_config_sgr_3 = 3
-    io_config_sgr_4 = 4
-    io_config_sgr_5 = 5
-    io_config_sgr_6 = 6
-    io_config_sgr_7 = 7
-    io_config_sgr_65535 = 65535

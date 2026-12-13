@@ -47,6 +47,9 @@ DOMESTIC_HOT_WATER_ENTITIES: tuple[EntityDescription, ...] = (
         params=WW_TEMP,
         report_name="domestic_hot_water",
         value_fn=lambda device: device.domestic_hot_water_config.normal_temperature,
+        min_value_fn=lambda device: (
+            device.domestic_hot_water_config.lowering_temperature
+        ),
         set_value_fn=lambda device, value: device.domestic_hot_water_config.write(
             "normal_temperature",
             value,
@@ -57,6 +60,9 @@ DOMESTIC_HOT_WATER_ENTITIES: tuple[EntityDescription, ...] = (
         params=WW_TEMP,
         report_name="domestic_hot_water",
         value_fn=lambda device: device.domestic_hot_water_config.lowering_temperature,
+        max_value_fn=lambda device: (
+            device.domestic_hot_water_config.normal_temperature
+        ),
         set_value_fn=lambda device, value: device.domestic_hot_water_config.write(
             "lowering_temperature",
             value,

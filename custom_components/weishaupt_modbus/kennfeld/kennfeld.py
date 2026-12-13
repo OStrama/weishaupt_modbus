@@ -17,11 +17,11 @@ _LOGGER = logging.getLogger(__name__)
 
 # --- DEVELOPER CONFIGURATION OPTIONS ---
 # If True, scans the entire directory on boot and compiles missing data grids.
-COMPILE_ALL_MISSING: bool = True
+COMPILE_ALL_MISSING: bool = False
 
 # If True, checks if the SVG graph for the pre-compiled file is missing,
 # auto-generates it locally using Pygal, and copies it to /www/local/.
-CREATE_MISSING_PLOTS: bool = True
+CREATE_MISSING_PLOTS: bool = False
 
 # --- SAFE RUNTIME ENVIRONMENT CHECKS ---
 NUMPY_AVAILABLE = importlib.util.find_spec("numpy") is not None

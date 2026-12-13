@@ -13,7 +13,6 @@ from .myenums import (
     HeatingCircuitWaterConfiguration,
 )
 from .params import (
-    CONST_TEMP_HEATING,
     EMPTY,
     HEATING_CURVE,
     HUMIDITY,
@@ -150,6 +149,11 @@ def _heating_circuit_entities(
                     circuit
                 ].comfort_room_target_temperature
             ),
+            min_value_fn=lambda device: (
+                device.heating_circuit_configs.heating_circuits[
+                    circuit
+                ].normal_room_target_temperature
+            ),
             set_value_fn=lambda device, value: (
                 device.heating_circuit_configs.heating_circuits[circuit].write(
                     "comfort_room_target_temperature",
@@ -166,6 +170,16 @@ def _heating_circuit_entities(
                     circuit
                 ].normal_room_target_temperature
             ),
+            min_value_fn=lambda device: (
+                device.heating_circuit_configs.heating_circuits[
+                    circuit
+                ].lowering_room_target_temperature
+            ),
+            max_value_fn=lambda device: (
+                device.heating_circuit_configs.heating_circuits[
+                    circuit
+                ].comfort_room_target_temperature
+            ),
             set_value_fn=lambda device, value: (
                 device.heating_circuit_configs.heating_circuits[circuit].write(
                     "normal_room_target_temperature",
@@ -181,6 +195,11 @@ def _heating_circuit_entities(
                 device.heating_circuit_configs.heating_circuits[
                     circuit
                 ].lowering_room_target_temperature
+            ),
+            max_value_fn=lambda device: (
+                device.heating_circuit_configs.heating_circuits[
+                    circuit
+                ].normal_room_target_temperature
             ),
             set_value_fn=lambda device, value: (
                 device.heating_circuit_configs.heating_circuits[circuit].write(
@@ -221,7 +240,7 @@ def _heating_circuit_entities(
         ),
         NumberDescription(
             key="constant_heating_temperature",
-            params=CONST_TEMP_HEATING,
+            params=ROOM_TEMPERATURE,
             report_name=report_name,
             value_fn=lambda device: (
                 device.heating_circuit_configs.heating_circuits[

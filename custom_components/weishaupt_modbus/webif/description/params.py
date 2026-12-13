@@ -78,7 +78,7 @@ PARAMS_FLOW_RATE = SensorParams(
 
 PARAMS_HOURS = SensorParams(
     device_class=SensorDeviceClass.DURATION,
-    state_class=SensorStateClass.MEASUREMENT,
+    state_class=SensorStateClass.TOTAL_INCREASING,
     native_unit_of_measurement=UnitOfTime.HOURS,
     suggested_display_precision=0,
 )

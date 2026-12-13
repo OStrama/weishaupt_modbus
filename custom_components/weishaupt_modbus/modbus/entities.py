@@ -150,6 +150,26 @@ class WeishauptNumber(WeishauptEntity, NumberEntity):
         """Return the current value."""
         return self.description.value_fn(self.coordinator.device)
 
+    @property
+    @override
+    def native_min_value(self) -> float:
+        """Return the minimum value (dynamically bounded if configured)."""
+        if self.description.min_value_fn is not None:
+            dynamic_min = self.description.min_value_fn(self.coordinator.device)
+            if dynamic_min is not None:
+                return dynamic_min
+        return self._attr_native_min_value
+
+    @property
+    @override
+    def native_max_value(self) -> float:
+        """Return the maximum value (dynamically bounded if configured)."""
+        if self.description.max_value_fn is not None:
+            dynamic_max = self.description.max_value_fn(self.coordinator.device)
+            if dynamic_max is not None:
+                return dynamic_max
+        return self._attr_native_max_value
+
     @override
     async def async_set_native_value(self, value: float) -> None:
         """Set the value."""
@@ -187,7 +207,10 @@ class WeishauptSelect(WeishauptEntity, SelectEntity):
         if value is None:
             return None
 
-        return self._enum(value).name
+        try:
+            return self._enum(value).name
+        except ValueError:
+            return None
 
     @override
     async def async_select_option(self, option: str) -> None:

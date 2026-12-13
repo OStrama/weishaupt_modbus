@@ -22,8 +22,8 @@ def calculate_thermal_power(
         return None
 
     power = powermap.map(
-        intake_temperature,
-        flow_temperature,
+        intake_temperature * 10,
+        flow_temperature * 10,
     )
 
     if power is None:
