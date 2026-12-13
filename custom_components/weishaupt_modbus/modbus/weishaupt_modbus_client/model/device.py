@@ -10,11 +10,11 @@ from modbus_connection.exceptions import (
     IllegalFunctionError,
     ReadBlock,
 )
-from modbus_connection.model import Component, ComponentGroup, ResolvedField
+from modbus_connection.model import Component, ResolvedField
 
 from .domestic_hot_water import DomesticHotWaterConfig, DomesticHotWaterInput
 from .heat_pump import HeatPumpConfig, HeatPumpInput
-from .heating_circuit import HeatingCircuitConfigs, HeatingCircuitInputs
+from .heating_circuit import HeatingCircuitConfig, HeatingCircuitInput
 from .io import IOConfig, IOInput
 from .second_heat_source import SecondHeatSourceConfig, SecondHeatSourceInput
 from .stats import StatisticsInput
@@ -31,6 +31,24 @@ else:
         from .modbus_connection_device import Device, UpdateReport
 
         _LOGGER.warning("Using local Device/UpdateReport compatibility implementation")
+
+HEATING_CIRCUIT_COUNT = 5
+HEATING_CIRCUIT_STRIDE = 100
+
+# Maps each logical subsystem name to its (input_attr, config_attr) pair.
+_SUBSYSTEMS: dict[str, tuple[str, str | None]] = {
+    "system": ("system_input", "system_config"),
+    "heat_pump": ("heat_pump_input", "heat_pump_config"),
+    "heating_circuit": ("heating_circuit_input", "heating_circuit_config"),
+    "heating_circuit2": ("heating_circuit2_input", "heating_circuit2_config"),
+    "heating_circuit3": ("heating_circuit3_input", "heating_circuit3_config"),
+    "heating_circuit4": ("heating_circuit4_input", "heating_circuit4_config"),
+    "heating_circuit5": ("heating_circuit5_input", "heating_circuit5_config"),
+    "domestic_hot_water": ("domestic_hot_water_input", "domestic_hot_water_config"),
+    "second_heat_source": ("second_heat_source_input", "second_heat_source_config"),
+    "statistics": ("statistics_input", None),
+    "io": ("io_input", "io_config"),
+}
 
 
 def _overlaps(field: ResolvedField, block: ReadBlock) -> bool:
@@ -65,7 +83,7 @@ async def _can_read(
                 await unit.read_discrete_inputs(address, count)
             case _:
                 raise ValueError(f"Unsupported Modbus space: {space!r}")
-    except IllegalDataAddressError, IllegalFunctionError:
+    except (IllegalDataAddressError, IllegalFunctionError):
         return False
     return True
 
@@ -137,115 +155,89 @@ class Weishaupt(Device):
         """__init__ ."""
         super().__init__(unit)
         self._readings = tuple(readings)
-        self._group_members: dict[str, tuple[Component, ...]] = {}
 
-        def make_group(name: str, *components: Component) -> ComponentGroup:
-            self._group_members[name] = components
-            return ComponentGroup(unit, components)
-
-        self.system_config = SystemConfig(unit)
         self.system_input = SystemStatus(unit)
-        self.system: ComponentGroup | None = make_group(
-            "system",
-            self.system_config,
-            self.system_input,
-        )
+        self.system_config = SystemConfig(unit)
 
-        self.heat_pump_config = HeatPumpConfig(unit)
         self.heat_pump_input = HeatPumpInput(unit)
-        self.heat_pump: ComponentGroup | None = make_group(
-            "heat_pump",
-            self.heat_pump_config,
-            self.heat_pump_input,
+        self.heat_pump_config = HeatPumpConfig(unit)
+
+        self.heating_circuit_inputs = tuple(
+            HeatingCircuitInput(unit, base_offset=i * HEATING_CIRCUIT_STRIDE)
+            for i in range(HEATING_CIRCUIT_COUNT)
         )
-
-        self.heating_circuit_configs = HeatingCircuitConfigs(unit)
-        self.heating_circuit_inputs = HeatingCircuitInputs(unit)
-
-        self.heating_circuit_config = self.heating_circuit_configs.heating_circuits[0]
-        self.heating_circuit_input = self.heating_circuit_inputs.heating_circuits[0]
-        self.heating_circuit: ComponentGroup | None = make_group(
-            "heating_circuit",
-            self.heating_circuit_config,
-            self.heating_circuit_input,
+        self.heating_circuit_configs = tuple(
+            HeatingCircuitConfig(unit, base_offset=i * HEATING_CIRCUIT_STRIDE)
+            for i in range(HEATING_CIRCUIT_COUNT)
         )
+        self.heating_circuit_input = self.heating_circuit_inputs[0]
+        self.heating_circuit_config = self.heating_circuit_configs[0]
+        self.heating_circuit2_input = self.heating_circuit_inputs[1]
+        self.heating_circuit2_config = self.heating_circuit_configs[1]
+        self.heating_circuit3_input = self.heating_circuit_inputs[2]
+        self.heating_circuit3_config = self.heating_circuit_configs[2]
+        self.heating_circuit4_input = self.heating_circuit_inputs[3]
+        self.heating_circuit4_config = self.heating_circuit_configs[3]
+        self.heating_circuit5_input = self.heating_circuit_inputs[4]
+        self.heating_circuit5_config = self.heating_circuit_configs[4]
 
-        self.heating_circuit_config2 = self.heating_circuit_configs.heating_circuits[1]
-        self.heating_circuit_input2 = self.heating_circuit_inputs.heating_circuits[1]
-        self.heating_circuit2: ComponentGroup | None = make_group(
-            "heating_circuit2",
-            self.heating_circuit_config2,
-            self.heating_circuit_input2,
-        )
-
-        self.heating_circuit_config3 = self.heating_circuit_configs.heating_circuits[2]
-        self.heating_circuit_input3 = self.heating_circuit_inputs.heating_circuits[2]
-        self.heating_circuit3: ComponentGroup | None = make_group(
-            "heating_circuit3",
-            self.heating_circuit_config3,
-            self.heating_circuit_input3,
-        )
-
-        self.heating_circuit_config4 = self.heating_circuit_configs.heating_circuits[3]
-        self.heating_circuit_input4 = self.heating_circuit_inputs.heating_circuits[3]
-        self.heating_circuit4: ComponentGroup | None = make_group(
-            "heating_circuit4",
-            self.heating_circuit_config4,
-            self.heating_circuit_input4,
-        )
-
-        self.heating_circuit_config5 = self.heating_circuit_configs.heating_circuits[4]
-        self.heating_circuit_input5 = self.heating_circuit_inputs.heating_circuits[4]
-        self.heating_circuit5: ComponentGroup | None = make_group(
-            "heating_circuit5",
-            self.heating_circuit_config5,
-            self.heating_circuit_input5,
-        )
-
-        self.domestic_hot_water_config = DomesticHotWaterConfig(unit)
         self.domestic_hot_water_input = DomesticHotWaterInput(unit)
-        self.domestic_hot_water: ComponentGroup | None = make_group(
-            "domestic_hot_water",
-            self.domestic_hot_water_config,
-            self.domestic_hot_water_input,
-        )
+        self.domestic_hot_water_config = DomesticHotWaterConfig(unit)
 
-        self.second_heat_source_config = SecondHeatSourceConfig(unit)
         self.second_heat_source_input = SecondHeatSourceInput(unit)
-        self.second_heat_source: ComponentGroup | None = make_group(
-            "second_heat_source",
-            self.second_heat_source_config,
-            self.second_heat_source_input,
-        )
+        self.second_heat_source_config = SecondHeatSourceConfig(unit)
 
         self.statistics_input = StatisticsInput(unit)
-        self.statistics: ComponentGroup | None = make_group(
-            "statistics",
-            self.statistics_input,
-        )
 
-        self.io_config = IOConfig(unit)
         self.io_input = IOInput(unit)
-        self.io: ComponentGroup | None = make_group(
-            "io",
-            self.io_config,
-            self.io_input,
-        )
+        self.io_config = IOConfig(unit)
+
+        self._input_attrs: list[str] = []
+        self._config_attrs: list[str] = []
+        for name in self._readings:
+            if name not in _SUBSYSTEMS:
+                raise ValueError(f"Unknown Weishaupt subsystem: {name!r}")
+            input_attr, config_attr = _SUBSYSTEMS[name]
+            self._input_attrs.append(input_attr)
+            if config_attr is not None:
+                self._config_attrs.append(config_attr)
 
     async def _async_setup(self) -> None:
-        """Probe active groups once and exclude unsupported registers."""
-        for name in self._readings:
-            members = self._group_members.get(name)
-            if not members:
-                continue
-            any_supported = False
-            for component in members:
-                if await _probe_component(component):
-                    any_supported = True
-            if not any_supported:
-                _LOGGER.debug("Disabling unsupported group: %s", name)
-                setattr(self, name, None)
+        """Probe active input and config components once."""
+        active_inputs: list[str] = []
+        for attr in self._input_attrs:
+            if await _probe_component(getattr(self, attr)):
+                active_inputs.append(attr)
+            else:
+                _LOGGER.debug("Disabling unsupported component: %s", attr)
+
+        active_configs: list[str] = []
+        for attr in self._config_attrs:
+            if await _probe_component(getattr(self, attr)):
+                active_configs.append(attr)
+            else:
+                _LOGGER.debug("Disabling unsupported component: %s", attr)
+
+        self._input_attrs = active_inputs
+        self._config_attrs = active_configs
+
+    async def async_update_readings(
+        self,
+        report: UpdateReport | None = None,
+    ) -> UpdateReport:
+        """Refresh input registers (measured values)."""
+        await self.async_ensure_setup()
+        return await self.async_poll(self._input_attrs, report)
+
+    async def async_update_settings(
+        self,
+        report: UpdateReport | None = None,
+    ) -> UpdateReport:
+        """Refresh holding registers (configuration values)."""
+        await self.async_ensure_setup()
+        return await self.async_poll(self._config_attrs, report)
 
     async def async_update(self) -> UpdateReport:
-        """Refresh all device data."""
-        return await self.async_poll(self._readings)
+        """Refresh all active readings and settings."""
+        report = await self.async_update_readings()
+        return await self.async_update_settings(report)

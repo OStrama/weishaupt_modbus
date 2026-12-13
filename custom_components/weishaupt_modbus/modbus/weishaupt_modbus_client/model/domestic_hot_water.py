@@ -1,8 +1,9 @@
 """Weishaupt domestic hot water register models."""
 
-from modbus_connection.model import gauge, integer
+from modbus_connection.model import enum, gauge, integer
 
 from .component import WeishauptComponent
+from .enums import DomesticHotWaterConfiguration
 from .register_values import sensor_temperature
 
 
@@ -24,8 +25,9 @@ class DomesticHotWaterInput(WeishauptComponent):
 class DomesticHotWaterConfig(WeishauptComponent):
     """Weishaupt domestic hot water configuration registers."""
 
-    configuration = integer(
+    configuration = enum(
         42101,
+        DomesticHotWaterConfiguration,
         writable=True,
     )
 

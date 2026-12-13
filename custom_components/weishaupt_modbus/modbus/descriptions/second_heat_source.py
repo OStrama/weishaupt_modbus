@@ -1,17 +1,47 @@
 """Weishaupt second heat source entity descriptions."""
 
+from ..weishaupt_modbus_client.model.enums import (
+    ElectricHeater1Configuration,
+    ElectricHeater2Configuration,
+    SecondHeatSourceConfiguration,
+)
 from .description import (
     EntityDescription,
     NumberDescription,
     SelectDescription,
     SensorDescription,
 )
-from .myenums import (
-    ElectricHeater1Configuration,
-    ElectricHeater2Configuration,
-    SecondHeatSourceConfiguration,
-)
 from .params import BIVALENCE_TEMPERATURE, EMPTY, ENUM, TIME_HOURS
+
+SECOND_HEAT_SOURCE_CONFIGURATION_OPTIONS: dict[int, str] = {
+    SecondHeatSourceConfiguration.CONFIGURATION_0: (
+        "second_heat_source_configuration_0"
+    ),
+    SecondHeatSourceConfiguration.CONFIGURATION_1: (
+        "second_heat_source_configuration_1"
+    ),
+    SecondHeatSourceConfiguration.CONFIGURATION_255: (
+        "second_heat_source_configuration_255"
+    ),
+}
+
+ELECTRIC_HEATER_1_CONFIGURATION_OPTIONS: dict[int, str] = {
+    ElectricHeater1Configuration.ENABLED: (
+        "second_heat_source_electric_heater_1_configuration_enabled"
+    ),
+    ElectricHeater1Configuration.OFF: (
+        "second_heat_source_electric_heater_1_configuration_disabled"
+    ),
+}
+
+ELECTRIC_HEATER_2_CONFIGURATION_OPTIONS: dict[int, str] = {
+    ElectricHeater2Configuration.ENABLED: (
+        "second_heat_source_electric_heater_2_configuration_enabled"
+    ),
+    ElectricHeater2Configuration.OFF: (
+        "second_heat_source_electric_heater_2_configuration_disabled"
+    ),
+}
 
 SECOND_HEAT_SOURCE_ENTITIES: tuple[EntityDescription, ...] = (
     SensorDescription(
@@ -70,7 +100,7 @@ SECOND_HEAT_SOURCE_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SelectDescription(
         key="configuration",
-        enum=SecondHeatSourceConfiguration,
+        options=SECOND_HEAT_SOURCE_CONFIGURATION_OPTIONS,
         report_name="second_heat_source",
         value_fn=lambda device: device.second_heat_source_config.configuration,
         set_value_fn=lambda device, value: device.second_heat_source_config.write(
@@ -80,7 +110,7 @@ SECOND_HEAT_SOURCE_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SelectDescription(
         key="electric_heater_1_configuration",
-        enum=ElectricHeater1Configuration,
+        options=ELECTRIC_HEATER_1_CONFIGURATION_OPTIONS,
         report_name="second_heat_source",
         value_fn=lambda device: (
             device.second_heat_source_config.electric_heater_1_configuration
@@ -92,7 +122,7 @@ SECOND_HEAT_SOURCE_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SelectDescription(
         key="electric_heater_2_configuration",
-        enum=ElectricHeater2Configuration,
+        options=ELECTRIC_HEATER_2_CONFIGURATION_OPTIONS,
         report_name="second_heat_source",
         value_fn=lambda device: (
             device.second_heat_source_config.electric_heater_2_configuration

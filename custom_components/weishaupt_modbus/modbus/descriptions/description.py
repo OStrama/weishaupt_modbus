@@ -1,8 +1,7 @@
 """Entity descriptions for the Weishaupt integration."""
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
-from enum import IntEnum
 
 from custom_components.weishaupt_modbus.kennfeld.kennfeld import PowerMap
 from custom_components.weishaupt_modbus.modbus.coordinator import WeishauptCoordinator
@@ -49,7 +48,7 @@ class SelectDescription:
 
     key: str
     report_name: str
-    enum: type[IntEnum]
+    options: Mapping[int, str]
     value_fn: Callable[[Weishaupt], int | None]
     set_value_fn: Callable[[Weishaupt, int], Awaitable[None]]
 

@@ -1,8 +1,15 @@
 """Weishaupt IO entity descriptions."""
 
 from .description import EntityDescription, SelectDescription, SensorDescription
-from .myenums import IoConfigInput, IoConfigOutput
 from .params import ENUM
+
+IO_CONFIG_INPUT_OPTIONS: dict[int, str] = {
+    i: f"io_config_input_{i}" for i in (*range(22), 65535)
+}
+
+IO_CONFIG_OUTPUT_OPTIONS: dict[int, str] = {
+    i: f"io_config_output_{i}" for i in (*range(8), 65535)
+}
 
 IO_ENTITIES: tuple[EntityDescription, ...] = (
     SensorDescription(
@@ -55,7 +62,7 @@ IO_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SelectDescription(
         key="select_sg_ready_1",
-        enum=IoConfigInput,
+        options=IO_CONFIG_INPUT_OPTIONS,
         report_name="io",
         value_fn=lambda device: device.io_config.sg_ready_1,
         set_value_fn=lambda device, value: device.io_config.write(
@@ -65,7 +72,7 @@ IO_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SelectDescription(
         key="select_sg_ready_2",
-        enum=IoConfigInput,
+        options=IO_CONFIG_INPUT_OPTIONS,
         report_name="io",
         value_fn=lambda device: device.io_config.sg_ready_2,
         set_value_fn=lambda device, value: device.io_config.write(
@@ -75,7 +82,7 @@ IO_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SelectDescription(
         key="select_output_h1_2",
-        enum=IoConfigOutput,
+        options=IO_CONFIG_OUTPUT_OPTIONS,
         report_name="io",
         value_fn=lambda device: device.io_config.output_h1_2,
         set_value_fn=lambda device, value: device.io_config.write(
@@ -85,7 +92,7 @@ IO_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SelectDescription(
         key="select_output_h1_3",
-        enum=IoConfigOutput,
+        options=IO_CONFIG_OUTPUT_OPTIONS,
         report_name="io",
         value_fn=lambda device: device.io_config.output_h1_3,
         set_value_fn=lambda device, value: device.io_config.write(
@@ -95,7 +102,7 @@ IO_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SelectDescription(
         key="select_output_h1_4",
-        enum=IoConfigOutput,
+        options=IO_CONFIG_OUTPUT_OPTIONS,
         report_name="io",
         value_fn=lambda device: device.io_config.output_h1_4,
         set_value_fn=lambda device, value: device.io_config.write(
@@ -105,7 +112,7 @@ IO_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SelectDescription(
         key="select_output_h1_5",
-        enum=IoConfigOutput,
+        options=IO_CONFIG_OUTPUT_OPTIONS,
         report_name="io",
         value_fn=lambda device: device.io_config.output_h1_5,
         set_value_fn=lambda device, value: device.io_config.write(
@@ -115,7 +122,7 @@ IO_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SelectDescription(
         key="select_input_de1",
-        enum=IoConfigInput,
+        options=IO_CONFIG_INPUT_OPTIONS,
         report_name="io",
         value_fn=lambda device: device.io_config.input_de1,
         set_value_fn=lambda device, value: device.io_config.write(
@@ -125,7 +132,7 @@ IO_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SelectDescription(
         key="select_input_de2",
-        enum=IoConfigInput,
+        options=IO_CONFIG_INPUT_OPTIONS,
         report_name="io",
         value_fn=lambda device: device.io_config.input_de2,
         set_value_fn=lambda device, value: device.io_config.write(

@@ -1,6 +1,6 @@
 """Weishaupt heating circuit register models."""
 
-from modbus_connection.model import enum, gauge, integer, repeating_group
+from modbus_connection.model import enum, gauge, integer
 
 from .component import WeishauptComponent
 from .enums import (
@@ -12,7 +12,7 @@ from .register_values import percentage, sensor_temperature
 
 
 class HeatingCircuitInput(WeishauptComponent):
-    """Weishaupt heating circuit input registers."""
+    """Weishaupt heating circuit input registers (base addresses for HK1)."""
 
     register_space = "input"
 
@@ -40,7 +40,7 @@ class HeatingCircuitInput(WeishauptComponent):
 
 
 class HeatingCircuitConfig(WeishauptComponent):
-    """Weishaupt heating circuit configuration registers."""
+    """Weishaupt heating circuit configuration registers (base addresses for HK1)."""
 
     configuration = enum(
         41101,
@@ -125,24 +125,4 @@ class HeatingCircuitConfig(WeishauptComponent):
         unit="°C",
         nan=32768,
         writable=True,
-    )
-
-
-class HeatingCircuitInputs(WeishauptComponent):
-    """Repeated Weishaupt heating circuit input registers."""
-
-    heating_circuits = repeating_group(
-        5,
-        HeatingCircuitInput,
-        stride=100,
-    )
-
-
-class HeatingCircuitConfigs(WeishauptComponent):
-    """Repeated Weishaupt heating circuit configuration registers."""
-
-    heating_circuits = repeating_group(
-        5,
-        HeatingCircuitConfig,
-        stride=100,
     )

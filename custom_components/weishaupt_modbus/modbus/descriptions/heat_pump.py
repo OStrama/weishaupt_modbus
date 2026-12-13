@@ -1,12 +1,15 @@
 """Weishaupt heat pump entity descriptions."""
 
+from ..weishaupt_modbus_client.model.enums import (
+    HeatPumpConfiguration,
+    HeatPumpRestMode,
+)
 from .description import (
     EntityDescription,
     NumberDescription,
     SelectDescription,
     SensorDescription,
 )
-from .myenums import Dummy, HeatPumpConfiguration, HeatPumpRestMode
 from .params import (
     ENUM,
     NUMBER_FLOWRATE,
@@ -15,6 +18,82 @@ from .params import (
     SENSOR_PERCENTAGE,
     TEMPERATURE,
 )
+
+_DE_ONES = (
+    "null",
+    "eins",
+    "zwei",
+    "drei",
+    "vier",
+    "fuenf",
+    "sechs",
+    "sieben",
+    "acht",
+    "neun",
+    "zehn",
+    "elf",
+    "zwoelf",
+    "dreizehn",
+    "vierzehn",
+    "fuenfzehn",
+    "sechzehn",
+    "siebzehn",
+    "achtzehn",
+    "neunzehn",
+)
+_DE_TENS = {
+    2: "zwanzig",
+    3: "dreissig",
+    4: "vierzig",
+    5: "fuenfzig",
+    6: "sechzig",
+    7: "siebzig",
+    8: "achtzig",
+    9: "neunzig",
+}
+
+
+def _de_number(value: int) -> str:
+    """Return German number key for 0..200 matching existing translations."""
+    if value < 20:
+        return _DE_ONES[value]
+    if value < 100:
+        tens, ones = divmod(value, 10)
+        if ones == 0:
+            return _DE_TENS[tens]
+        prefix = "ein" if ones == 1 else _DE_ONES[ones]
+        return f"{prefix}und{_DE_TENS[tens]}"
+    if value == 100:
+        return "einhundert"
+    if value < 200:
+        return f"einhundert{_de_number(value - 100)}"
+    return "zweihundert"
+
+
+HEAT_PUMP_CONFIGURATION_OPTIONS: dict[int, str] = {
+    HeatPumpConfiguration.NOT_CONFIGURED: "heat_pump_configuration_not_configured",
+    HeatPumpConfiguration.HEATING: "heat_pump_configuration_heating",
+    HeatPumpConfiguration.HEATING_COOLING: "heat_pump_configuration_heating_cooling_2",
+    HeatPumpConfiguration.HEATING_COOLING_3: (
+        "heat_pump_configuration_heating_cooling_3"
+    ),
+    HeatPumpConfiguration.HEATING_HOT_WATER: (
+        "heat_pump_configuration_heating_hot_water"
+    ),
+}
+
+HEAT_PUMP_REST_MODE_OPTIONS: dict[int, str] = {
+    HeatPumpRestMode.OFF: "heat_pump_rest_mode_off",
+    HeatPumpRestMode.LIMIT_80_PERCENT: "heat_pump_rest_mode_80_percent",
+    HeatPumpRestMode.LIMIT_60_PERCENT: "heat_pump_rest_mode_60_percent",
+    HeatPumpRestMode.LIMIT_40_PERCENT: "heat_pump_rest_mode_40_percent",
+}
+
+PUMP_START_TYPE_OPTIONS: dict[int, str] = {
+    **{i: _de_number(i) for i in range(201)},
+    -1: "minus_1",
+    -32768: "idontknow",
+}
 
 HEAT_PUMP_ENTITIES: tuple[EntityDescription, ...] = (
     # Heat pump input
@@ -94,7 +173,7 @@ HEAT_PUMP_ENTITIES: tuple[EntityDescription, ...] = (
     SelectDescription(
         key="configuration",
         report_name="heat_pump",
-        enum=HeatPumpConfiguration,
+        options=HEAT_PUMP_CONFIGURATION_OPTIONS,
         value_fn=lambda device: device.heat_pump_config.configuration,
         set_value_fn=lambda device, value: device.heat_pump_config.write(
             "configuration",
@@ -104,7 +183,7 @@ HEAT_PUMP_ENTITIES: tuple[EntityDescription, ...] = (
     SelectDescription(
         key="rest_mode",
         report_name="heat_pump",
-        enum=HeatPumpRestMode,
+        options=HEAT_PUMP_REST_MODE_OPTIONS,
         value_fn=lambda device: device.heat_pump_config.rest_mode,
         set_value_fn=lambda device, value: device.heat_pump_config.write(
             "rest_mode",
@@ -114,7 +193,7 @@ HEAT_PUMP_ENTITIES: tuple[EntityDescription, ...] = (
     SelectDescription(
         key="pump_start_type",
         report_name="heat_pump",
-        enum=Dummy,
+        options=PUMP_START_TYPE_OPTIONS,
         value_fn=lambda device: device.heat_pump_config.pump_start_type,
         set_value_fn=lambda device, value: device.heat_pump_config.write(
             "pump_start_type",

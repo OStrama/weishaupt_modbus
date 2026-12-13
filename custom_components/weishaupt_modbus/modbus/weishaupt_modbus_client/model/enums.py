@@ -199,8 +199,16 @@ class SysOperatingMode(IntEnum):
     SECOND_HEAT_SOURCE = 5
 
 
+class DomesticHotWaterConfiguration(IntEnum):
+    """Domestic hot water configuration values (register 42101)."""
+
+    OFF = 0
+    DIVERTER_VALVE = 1
+    PUMP = 2
+
+
 class HeatPumpOperation(IntEnum):
-    """System operating mode values (register 40001)."""
+    """Heat pump operating state values (register 33101)."""
 
     UNDEFINED = 0
     RELAY_TEST = 1
@@ -310,7 +318,7 @@ class SecondHeatSourceConfiguration(IntEnum):
 
     CONFIGURATION_0 = 0
     CONFIGURATION_1 = 1
-    CONFIGURATION255 = 255
+    CONFIGURATION_255 = 255
 
 
 class ElectricHeater1Configuration(IntEnum):

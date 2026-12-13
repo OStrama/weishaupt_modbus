@@ -1,13 +1,26 @@
 """Weishaupt domestic hot water entity descriptions."""
 
+from ..weishaupt_modbus_client.model.enums import DomesticHotWaterConfiguration
 from .description import (
     EntityDescription,
     NumberDescription,
     SelectDescription,
     SensorDescription,
 )
-from .myenums import DomesticHotWaterConfiguration, DomesticHotWaterPush
 from .params import SGR_RAISE, TEMPERATURE, WW_TEMP
+
+DHW_CONFIGURATION_OPTIONS: dict[int, str] = {
+    DomesticHotWaterConfiguration.OFF: "domestic_hot_water_configuration_off",
+    DomesticHotWaterConfiguration.DIVERTER_VALVE: (
+        "domestic_hot_water_configuration_diverter_valve"
+    ),
+    DomesticHotWaterConfiguration.PUMP: "domestic_hot_water_configuration_pump",
+}
+
+DHW_PUSH_OPTIONS: dict[int, str] = {
+    0: "domestic_hot_water_push_off",
+    **{minutes: f"domestic_hot_water_push_{minutes}" for minutes in range(5, 245, 5)},
+}
 
 DOMESTIC_HOT_WATER_ENTITIES: tuple[EntityDescription, ...] = (
     SensorDescription(
@@ -24,7 +37,7 @@ DOMESTIC_HOT_WATER_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SelectDescription(
         key="configuration",
-        enum=DomesticHotWaterConfiguration,
+        options=DHW_CONFIGURATION_OPTIONS,
         report_name="domestic_hot_water",
         value_fn=lambda device: device.domestic_hot_water_config.configuration,
         set_value_fn=lambda device, value: device.domestic_hot_water_config.write(
@@ -34,7 +47,7 @@ DOMESTIC_HOT_WATER_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     SelectDescription(
         key="push",
-        enum=DomesticHotWaterPush,
+        options=DHW_PUSH_OPTIONS,
         report_name="domestic_hot_water",
         value_fn=lambda device: device.domestic_hot_water_config.push,
         set_value_fn=lambda device, value: device.domestic_hot_water_config.write(

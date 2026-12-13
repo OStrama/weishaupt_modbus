@@ -31,6 +31,7 @@ class WeishauptEntity(CoordinatorEntity[WeishauptCoordinator]):
     """Base entity for Weishaupt devices."""
 
     description: EntityDescription
+    _component_suffix: str
 
     def __init__(
         self,
@@ -55,9 +56,10 @@ class WeishauptEntity(CoordinatorEntity[WeishauptCoordinator]):
     @override
     def available(self) -> bool:
         """Return whether the entity is available."""
+        component_name = f"{self.description.report_name}_{self._component_suffix}"
         return (
             super().available
-            and self.description.report_name in self.coordinator.data.updated
+            and component_name in self.coordinator.data.updated
         )
 
     @property
@@ -81,6 +83,7 @@ class WeishauptSensor(WeishauptEntity, SensorEntity):
     """Representation of a Weishaupt sensor."""
 
     description: SensorDescription
+    _component_suffix = "input"
 
     def __init__(
         self,
@@ -127,6 +130,7 @@ class WeishauptNumber(WeishauptEntity, NumberEntity):
     """Representation of a Weishaupt number."""
 
     description: NumberDescription
+    _component_suffix = "config"
 
     def __init__(
         self,
@@ -191,6 +195,7 @@ class WeishauptSelect(WeishauptEntity, SelectEntity):
     """Representation of a Weishaupt select."""
 
     description: SelectDescription
+    _component_suffix = "config"
 
     def __init__(
         self,
@@ -201,9 +206,13 @@ class WeishauptSelect(WeishauptEntity, SelectEntity):
         """Initialize the select."""
         super().__init__(coordinator, description, config_entry)
 
-        self._enum = description.enum
-
-        self._attr_options = [member.name for member in self._enum]
+        self._value_to_option: dict[int, str] = {
+            int(value): option for value, option in description.options.items()
+        }
+        self._option_to_value: dict[str, int] = {
+            option: int(value) for value, option in description.options.items()
+        }
+        self._attr_options = list(description.options.values())
 
     @property
     @override
@@ -214,15 +223,12 @@ class WeishauptSelect(WeishauptEntity, SelectEntity):
         if value is None:
             return None
 
-        try:
-            return self._enum(value).name
-        except ValueError:
-            return None
+        return self._value_to_option.get(int(value))
 
     @override
     async def async_select_option(self, option: str) -> None:
         """Set the selected option."""
-        value = self._enum[option].value
+        value = self._option_to_value[option]
 
         try:
             await self.description.set_value_fn(

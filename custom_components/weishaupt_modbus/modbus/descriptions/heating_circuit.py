@@ -1,16 +1,15 @@
 """Weishaupt heating circuit entity descriptions."""
 
+from ..weishaupt_modbus_client.model.enums import (
+    HeatingCircuitConfiguration,
+    HeatingCircuitDemand,
+    HeatingCircuitOperation,
+)
 from .description import (
     EntityDescription,
     NumberDescription,
     SelectDescription,
     SensorDescription,
-)
-from .myenums import (
-    HeatingCircuitDemand,
-    HeatingCircuitOperation,
-    HeatingCircuitPartyPause,
-    HeatingCircuitWaterConfiguration,
 )
 from .params import (
     EMPTY,
@@ -25,6 +24,48 @@ from .params import (
 )
 
 
+def _half_hour_label(half_hours: int) -> str:
+    hours, half = divmod(half_hours, 2)
+    return f"{hours}_5" if half else str(hours)
+
+
+WATER_CONFIGURATION_OPTIONS: dict[int, str] = {
+    HeatingCircuitConfiguration.OFF: "heating_circuit_water_configuration_off",
+    HeatingCircuitConfiguration.PUMP_CIRCUIT: (
+        "heating_circuit_water_configuration_pump"
+    ),
+    HeatingCircuitConfiguration.MIXING_CIRCUIT: (
+        "heating_circuit_water_configuration_diverter_valve"
+    ),
+    HeatingCircuitConfiguration.PUMP_SETPOINT: (
+        "heating_circuit_water_configuration_setpoint_pump_m1"
+    ),
+}
+
+DEMAND_OPTIONS: dict[int, str] = {
+    HeatingCircuitDemand.OFF: "heating_circuit_demand_off",
+    HeatingCircuitDemand.WEATHER_CONTROLLED: (
+        "heating_circuit_demand_weather_compensated"
+    ),
+    HeatingCircuitDemand.ROOM_CONTROLLED: "heating_circuit_demand_room_control",
+    HeatingCircuitDemand.CONSTANT: "heating_circuit_demand_constant",
+}
+
+OPERATION_MODE_OPTIONS: dict[int, str] = {
+    HeatingCircuitOperation.AUTOMATIC: "heating_circuit_operation_mode_automatic",
+    HeatingCircuitOperation.COMFORT: "heating_circuit_operation_mode_comfort",
+    HeatingCircuitOperation.NORMAL: "heating_circuit_operation_mode_normal",
+    HeatingCircuitOperation.LOWERING: "heating_circuit_operation_mode_lowering",
+    HeatingCircuitOperation.STANDBY: "heating_circuit_operation_mode_standby",
+}
+
+PARTY_PAUSE_OPTIONS: dict[int, str] = {
+    **{i: f"heating_circuit_pause_{_half_hour_label(25 - i)}" for i in range(1, 25)},
+    25: "heating_circuit_party_pause_automatic",
+    **{i: f"heating_circuit_party_{_half_hour_label(i - 25)}" for i in range(26, 50)},
+}
+
+
 def _heating_circuit_entities(
     circuit: int,
     report_name: str,
@@ -37,9 +78,7 @@ def _heating_circuit_entities(
             params=TEMPERATURE,
             report_name=report_name,
             value_fn=lambda device: (
-                device.heating_circuit_inputs.heating_circuits[
-                    circuit
-                ].room_target_temperature
+                device.heating_circuit_inputs[circuit].room_target_temperature
             ),
         ),
         SensorDescription(
@@ -47,7 +86,7 @@ def _heating_circuit_entities(
             params=TEMPERATURE,
             report_name=report_name,
             value_fn=lambda device: (
-                device.heating_circuit_inputs.heating_circuits[circuit].room_temperature
+                device.heating_circuit_inputs[circuit].room_temperature
             ),
         ),
         SensorDescription(
@@ -55,7 +94,7 @@ def _heating_circuit_entities(
             params=HUMIDITY,
             report_name=report_name,
             value_fn=lambda device: (
-                device.heating_circuit_inputs.heating_circuits[circuit].room_humidity
+                device.heating_circuit_inputs[circuit].room_humidity
             ),
         ),
         SensorDescription(
@@ -63,9 +102,7 @@ def _heating_circuit_entities(
             params=TEMPERATURE,
             report_name=report_name,
             value_fn=lambda device: (
-                device.heating_circuit_inputs.heating_circuits[
-                    circuit
-                ].flow_target_temperature
+                device.heating_circuit_inputs[circuit].flow_target_temperature
             ),
         ),
         SensorDescription(
@@ -73,7 +110,7 @@ def _heating_circuit_entities(
             params=TEMPERATURE,
             report_name=report_name,
             value_fn=lambda device: (
-                device.heating_circuit_inputs.heating_circuits[circuit].flow_temperature
+                device.heating_circuit_inputs[circuit].flow_temperature
             ),
         ),
         SensorDescription(
@@ -81,18 +118,18 @@ def _heating_circuit_entities(
             params=EMPTY,
             report_name=report_name,
             value_fn=lambda device: (
-                device.heating_circuit_inputs.heating_circuits[circuit].register_31106
+                device.heating_circuit_inputs[circuit].register_31106
             ),
         ),
         SelectDescription(
             key="water_configuration",
-            enum=HeatingCircuitWaterConfiguration,
+            options=WATER_CONFIGURATION_OPTIONS,
             report_name=report_name,
             value_fn=lambda device: (
-                device.heating_circuit_configs.heating_circuits[circuit].configuration
+                device.heating_circuit_configs[circuit].configuration
             ),
             set_value_fn=lambda device, value: (
-                device.heating_circuit_configs.heating_circuits[circuit].write(
+                device.heating_circuit_configs[circuit].write(
                     "configuration",
                     value,
                 )
@@ -100,13 +137,11 @@ def _heating_circuit_entities(
         ),
         SelectDescription(
             key="demand",
-            enum=HeatingCircuitDemand,
+            options=DEMAND_OPTIONS,
             report_name=report_name,
-            value_fn=lambda device: (
-                device.heating_circuit_configs.heating_circuits[circuit].demand
-            ),
+            value_fn=lambda device: device.heating_circuit_configs[circuit].demand,
             set_value_fn=lambda device, value: (
-                device.heating_circuit_configs.heating_circuits[circuit].write(
+                device.heating_circuit_configs[circuit].write(
                     "demand",
                     value,
                 )
@@ -114,13 +149,13 @@ def _heating_circuit_entities(
         ),
         SelectDescription(
             key="operation_mode",
-            enum=HeatingCircuitOperation,
+            options=OPERATION_MODE_OPTIONS,
             report_name=report_name,
             value_fn=lambda device: (
-                device.heating_circuit_configs.heating_circuits[circuit].operation_mode
+                device.heating_circuit_configs[circuit].operation_mode
             ),
             set_value_fn=lambda device, value: (
-                device.heating_circuit_configs.heating_circuits[circuit].write(
+                device.heating_circuit_configs[circuit].write(
                     "operation_mode",
                     value,
                 )
@@ -128,13 +163,13 @@ def _heating_circuit_entities(
         ),
         SelectDescription(
             key="party_pause",
-            enum=HeatingCircuitPartyPause,
+            options=PARTY_PAUSE_OPTIONS,
             report_name=report_name,
             value_fn=lambda device: (
-                device.heating_circuit_configs.heating_circuits[circuit].party_pause
+                device.heating_circuit_configs[circuit].party_pause
             ),
             set_value_fn=lambda device, value: (
-                device.heating_circuit_configs.heating_circuits[circuit].write(
+                device.heating_circuit_configs[circuit].write(
                     "party_pause",
                     value,
                 )
@@ -145,17 +180,13 @@ def _heating_circuit_entities(
             params=ROOM_TEMP_COMFORT,
             report_name=report_name,
             value_fn=lambda device: (
-                device.heating_circuit_configs.heating_circuits[
-                    circuit
-                ].comfort_room_target_temperature
+                device.heating_circuit_configs[circuit].comfort_room_target_temperature
             ),
             min_value_fn=lambda device: (
-                device.heating_circuit_configs.heating_circuits[
-                    circuit
-                ].normal_room_target_temperature
+                device.heating_circuit_configs[circuit].normal_room_target_temperature
             ),
             set_value_fn=lambda device, value: (
-                device.heating_circuit_configs.heating_circuits[circuit].write(
+                device.heating_circuit_configs[circuit].write(
                     "comfort_room_target_temperature",
                     value,
                 )
@@ -166,22 +197,16 @@ def _heating_circuit_entities(
             params=ROOM_TEMP_NORMAL,
             report_name=report_name,
             value_fn=lambda device: (
-                device.heating_circuit_configs.heating_circuits[
-                    circuit
-                ].normal_room_target_temperature
+                device.heating_circuit_configs[circuit].normal_room_target_temperature
             ),
             min_value_fn=lambda device: (
-                device.heating_circuit_configs.heating_circuits[
-                    circuit
-                ].lowering_room_target_temperature
+                device.heating_circuit_configs[circuit].lowering_room_target_temperature
             ),
             max_value_fn=lambda device: (
-                device.heating_circuit_configs.heating_circuits[
-                    circuit
-                ].comfort_room_target_temperature
+                device.heating_circuit_configs[circuit].comfort_room_target_temperature
             ),
             set_value_fn=lambda device, value: (
-                device.heating_circuit_configs.heating_circuits[circuit].write(
+                device.heating_circuit_configs[circuit].write(
                     "normal_room_target_temperature",
                     value,
                 )
@@ -192,17 +217,13 @@ def _heating_circuit_entities(
             params=ROOM_TEMP_LOW,
             report_name=report_name,
             value_fn=lambda device: (
-                device.heating_circuit_configs.heating_circuits[
-                    circuit
-                ].lowering_room_target_temperature
+                device.heating_circuit_configs[circuit].lowering_room_target_temperature
             ),
             max_value_fn=lambda device: (
-                device.heating_circuit_configs.heating_circuits[
-                    circuit
-                ].normal_room_target_temperature
+                device.heating_circuit_configs[circuit].normal_room_target_temperature
             ),
             set_value_fn=lambda device, value: (
-                device.heating_circuit_configs.heating_circuits[circuit].write(
+                device.heating_circuit_configs[circuit].write(
                     "lowering_room_target_temperature",
                     value,
                 )
@@ -213,10 +234,10 @@ def _heating_circuit_entities(
             params=HEATING_CURVE,
             report_name=report_name,
             value_fn=lambda device: (
-                device.heating_circuit_configs.heating_circuits[circuit].heating_curve
+                device.heating_circuit_configs[circuit].heating_curve
             ),
             set_value_fn=lambda device, value: (
-                device.heating_circuit_configs.heating_circuits[circuit].write(
+                device.heating_circuit_configs[circuit].write(
                     "heating_curve",
                     value,
                 )
@@ -227,12 +248,12 @@ def _heating_circuit_entities(
             params=SUMMER_WINTER_SWITCH_TEMPERATURE,
             report_name=report_name,
             value_fn=lambda device: (
-                device.heating_circuit_configs.heating_circuits[
+                device.heating_circuit_configs[
                     circuit
                 ].summer_winter_switch_temperature
             ),
             set_value_fn=lambda device, value: (
-                device.heating_circuit_configs.heating_circuits[circuit].write(
+                device.heating_circuit_configs[circuit].write(
                     "summer_winter_switch_temperature",
                     value,
                 )
@@ -243,12 +264,10 @@ def _heating_circuit_entities(
             params=ROOM_TEMPERATURE,
             report_name=report_name,
             value_fn=lambda device: (
-                device.heating_circuit_configs.heating_circuits[
-                    circuit
-                ].constant_heating_temperature
+                device.heating_circuit_configs[circuit].constant_heating_temperature
             ),
             set_value_fn=lambda device, value: (
-                device.heating_circuit_configs.heating_circuits[circuit].write(
+                device.heating_circuit_configs[circuit].write(
                     "constant_heating_temperature",
                     value,
                 )
@@ -259,12 +278,12 @@ def _heating_circuit_entities(
             params=ROOM_TEMPERATURE,
             report_name=report_name,
             value_fn=lambda device: (
-                device.heating_circuit_configs.heating_circuits[
+                device.heating_circuit_configs[
                     circuit
                 ].constant_heating_lowering_temperature
             ),
             set_value_fn=lambda device, value: (
-                device.heating_circuit_configs.heating_circuits[circuit].write(
+                device.heating_circuit_configs[circuit].write(
                     "constant_heating_lowering_temperature",
                     value,
                 )
@@ -275,12 +294,10 @@ def _heating_circuit_entities(
             params=ROOM_TEMPERATURE,
             report_name=report_name,
             value_fn=lambda device: (
-                device.heating_circuit_configs.heating_circuits[
-                    circuit
-                ].constant_cooling_temperature
+                device.heating_circuit_configs[circuit].constant_cooling_temperature
             ),
             set_value_fn=lambda device, value: (
-                device.heating_circuit_configs.heating_circuits[circuit].write(
+                device.heating_circuit_configs[circuit].write(
                     "constant_cooling_temperature",
                     value,
                 )
