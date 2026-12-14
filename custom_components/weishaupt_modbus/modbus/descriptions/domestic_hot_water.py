@@ -1,6 +1,9 @@
 """Weishaupt domestic hot water entity descriptions."""
 
-from ..weishaupt_modbus_client.model.enums import DomesticHotWaterConfiguration
+from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.enums import (
+    DomesticHotWaterConfiguration,
+)
+
 from .description import (
     EntityDescription,
     NumberDescription,

@@ -1,10 +1,11 @@
 """Weishaupt second heat source entity descriptions."""
 
-from ..weishaupt_modbus_client.model.enums import (
+from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.enums import (
     ElectricHeater1Configuration,
     ElectricHeater2Configuration,
     SecondHeatSourceConfiguration,
 )
+
 from .description import (
     EntityDescription,
     NumberDescription,
