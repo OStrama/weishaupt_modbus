@@ -68,7 +68,8 @@ async def test_hot_water_push_maximum_through_select_platform() -> None:
     ]
     assert coordinator.async_request_refresh.await_count == 2
     reads = [request.args for request in unit.read_holding_registers.await_args_list]
-    assert sum(address <= _REGISTER < address + count for address, count in reads) == 3
+    # One read from the one-time setup probe plus three regular polls.
+    assert sum(address <= _REGISTER < address + count for address, count in reads) == 4
 
 
 @pytest.mark.parametrize("language", ["de", "en", "nl"])

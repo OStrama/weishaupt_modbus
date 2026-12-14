@@ -55,7 +55,7 @@ def create_entity(updated: set[str], coordinator_available: bool = True):
 
 def test_entity_available_when_report_was_updated() -> None:
     """Test that an entity is available when its report was updated."""
-    entity = create_entity({"second_heat_source"})
+    entity = create_entity({"second_heat_source_input"})
 
     assert entity.available is True
 
@@ -70,7 +70,7 @@ def test_entity_unavailable_when_report_was_not_updated() -> None:
 def test_entity_unavailable_when_coordinator_update_failed() -> None:
     """Test that an entity is unavailable when the coordinator update failed."""
     entity = create_entity(
-        {"second_heat_source"},
+        {"second_heat_source_input"},
         coordinator_available=False,
     )
 
@@ -79,7 +79,7 @@ def test_entity_unavailable_when_coordinator_update_failed() -> None:
 
 def test_entity_device_info() -> None:
     """Test device information."""
-    entity = create_entity({"second_heat_source"})
+    entity = create_entity({"second_heat_source_input"})
 
     device_info = entity.device_info
 
@@ -342,7 +342,7 @@ def create_select_entity(value: int | None) -> WeishauptSelect:
     description = SelectDescription(
         key="test_mode",
         report_name="heat_pump",
-        enum=SelectTestEnum,
+        options={member.value: member.name for member in SelectTestEnum},
         value_fn=value_fn,
         set_value_fn=set_value_fn,
     )
@@ -465,7 +465,7 @@ def test_select_current_option_unknown_enum_value() -> None:
     desc = SelectDescription(
         key="test_select",
         report_name="Test Select",
-        enum=_DummyEnum,
+        options={member.value: member.name for member in _DummyEnum},
         value_fn=lambda _dev: 999,
         set_value_fn=AsyncMock(),
     )
