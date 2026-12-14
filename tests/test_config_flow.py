@@ -4,6 +4,7 @@ from unittest.mock import AsyncMock, patch
 
 import probatio
 import pytest
+
 from custom_components.weishaupt_modbus.config_flow import (
     ConfigFlow,
     ConnectionFailed,
@@ -11,7 +12,6 @@ from custom_components.weishaupt_modbus.config_flow import (
     check_modbus_connection,
 )
 from custom_components.weishaupt_modbus.const import CONF, CONST, MAC_PLACEHOLDER
-
 from homeassistant.config_entries import SOURCE_RECONFIGURE, SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData

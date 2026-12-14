@@ -3,6 +3,8 @@
 from enum import Enum, IntEnum
 from unittest.mock import AsyncMock, MagicMock
 
+import pytest
+
 from custom_components.weishaupt_modbus.const import CONF, CONST
 from custom_components.weishaupt_modbus.modbus.descriptions.calculated import (
     calculate_thermal_power,
@@ -27,7 +29,6 @@ from custom_components.weishaupt_modbus.modbus.entities import (
     WeishauptSelect,
     WeishauptSensor,
 )
-import pytest
 
 
 def create_entity(updated: set[str], coordinator_available: bool = True):
@@ -113,20 +114,11 @@ def create_sensor_entity(
     description = SensorDescription(
         key="test_value",
         report_name="heat_pump",
-        params=EMPTY if not is_enum else EMPTY,
+        # The entity uses params.is_enum to decide whether to format the value.
+        params=ENUM if is_enum else EMPTY,
         value_fn=value_fn,
         calculated_value_fn=calculated_value_fn,
     )
-
-    # The entity uses params.is_enum to decide whether to format the value.
-    if is_enum:
-        description = SensorDescription(
-            key="test_value",
-            report_name="heat_pump",
-            params=ENUM,
-            value_fn=value_fn,
-            calculated_value_fn=calculated_value_fn,
-        )
 
     return WeishauptSensor(coordinator, description, config_entry)
 
@@ -191,13 +183,11 @@ def create_calculated_sensor() -> WeishauptSensor:
         calculated_value_fn=calculate_thermal_power,
     )
 
-    entity = WeishauptSensor(
+    return WeishauptSensor(
         coordinator,
         description,
         config_entry,
     )
-
-    return entity
 
 
 def test_sensor_calculated_value_missing_power_request() -> None:
