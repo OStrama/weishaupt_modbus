@@ -24,6 +24,9 @@ class MyData:
     weishaupt_coordinator: WeishauptCoordinator
     webif_api: WebifConnection | None = None
     webif_coordinator: WeishauptWebifCoordinator | None = None
+    # Modbus writes are only allowed while the write-enable switch is on.
+    # Enabled by default so existing installations keep working.
+    write_enabled: bool = True
 
 
 type MyConfigEntry = ConfigEntry[MyData]
