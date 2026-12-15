@@ -81,9 +81,11 @@ The following information is required during setup:
 
 The integration can use a power-mapping file to calculate the heat output of the heat pump from the reported power demand, outside temperature and water temperature.
 
-The supplied mapping data is based on a Weishaupt WBB 12. Different heat-pump models may require a different mapping.
+Select the full model and the controller firmware in setup or **Reconfigure**. Automatic mode follows the model. A manually selected file takes priority and is kept on upgrade. Without a matching map the heat output estimate is unavailable. Measurements and controller COP still update.
 
-If no mapping file exists, the integration creates a default file based on the available WBB 12 data. This file can be used as a template and adjusted according to the performance graphs in the documentation for your heat-pump model.
+The default profile keeps the existing register layout. Explicitly selecting a WSB skips generic heat pump controls at 43101–43110 because these addresses have different meanings. WSB 8-A-RME-AI with WWP-CPU COM V5.2 R14 exposes three read-only pump setpoints (heating, cooling, hot water) at 43103–43105. Unknown revisions do not enable these readings.
+
+Register rules in [profiles.py](custom_components/weishaupt_modbus/profiles.py) match a set of exact model names and inclusive numeric firmware bounds. A two-part bound such as `(5, 3)` covers the whole release. A three-part bound also checks the revision. Please include model, firmware and observed register values when proposing a wider range.
 
 If you have a power mapping for another Weishaupt model, contributions are welcome.
 

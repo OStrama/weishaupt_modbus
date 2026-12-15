@@ -12,8 +12,10 @@ from modbus_connection.exceptions import (
 )
 from modbus_connection.model import Component, ResolvedField
 
+from custom_components.weishaupt_modbus.profiles import PumpLayout
+
 from .domestic_hot_water import DomesticHotWaterConfig, DomesticHotWaterInput
-from .heat_pump import HeatPumpConfig, HeatPumpInput
+from .heat_pump import HeatPumpConfig, HeatPumpInput, WsbPumpSettings
 from .heating_circuit import HeatingCircuitConfig, HeatingCircuitInput
 from .io import IOConfig, IOInput
 from .second_heat_source import SecondHeatSourceConfig, SecondHeatSourceInput
@@ -151,7 +153,13 @@ async def _probe_component(component: Component) -> bool:
 class Weishaupt(Device):
     """Weishaupt WBB device reached through a ModbusUnit."""
 
-    def __init__(self, unit: Any, readings: Iterable[str]) -> None:
+    def __init__(
+        self,
+        unit: Any,
+        readings: Iterable[str],
+        *,
+        pump_layout: PumpLayout = PumpLayout.STANDARD,
+    ) -> None:
         """__init__ ."""
         super().__init__(unit)
         self._readings = tuple(readings)
@@ -160,7 +168,10 @@ class Weishaupt(Device):
         self.system_config = SystemConfig(unit)
 
         self.heat_pump_input = HeatPumpInput(unit)
-        self.heat_pump_config = HeatPumpConfig(unit)
+        if pump_layout is PumpLayout.STANDARD:
+            self.heat_pump_config = HeatPumpConfig(unit)
+        elif pump_layout is PumpLayout.WSB_43103:
+            self.wsb_pump_settings = WsbPumpSettings(unit)
 
         self.heating_circuit_inputs = tuple(
             HeatingCircuitInput(unit, base_offset=i * HEATING_CIRCUIT_STRIDE)
@@ -199,6 +210,11 @@ class Weishaupt(Device):
                 raise ValueError(f"Unknown Weishaupt subsystem: {name!r}")
             input_attr, config_attr = _SUBSYSTEMS[name]
             self._input_attrs.append(input_attr)
+            if name == "heat_pump" and pump_layout is not PumpLayout.STANDARD:
+                # Never probe generic writable fields at conflicting WSB addresses.
+                if pump_layout is PumpLayout.WSB_43103:
+                    self._config_attrs.append("wsb_pump_settings")
+                continue
             if config_attr is not None:
                 self._config_attrs.append(config_attr)
 

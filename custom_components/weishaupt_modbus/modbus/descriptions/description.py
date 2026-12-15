@@ -19,6 +19,7 @@ class SensorDescription:
     key: str
     report_name: str
     params: SensorParams
+    update_report: str | None = None
     value_fn: Callable[[Weishaupt], float | str | None]
     calculated_value_fn: (
         Callable[

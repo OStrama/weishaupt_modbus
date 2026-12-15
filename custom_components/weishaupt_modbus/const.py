@@ -21,6 +21,8 @@ class ConfConstants:
     HOST: str = CONF_HOST
     PORT: str = CONF_PORT
     MAC: str = "mac"
+    MODEL: str = "heat_pump_model"
+    FIRMWARE: str = "controller_firmware"
     KENNFELD_FILE: str = "Kennfeld-File"
     HK2: str = "Heizkreis 2"
     HK3: str = "Heizkreis 3"

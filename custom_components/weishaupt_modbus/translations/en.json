@@ -12,6 +12,11 @@
         },
         "step": {
             "user": {
+                "data_description": {
+                    "heat_pump_model": "Select the full model from the nameplate to set the Modbus profile.",
+                    "controller_firmware": "Select or enter the version, e.g. V5.2 R14. Unknown versions omit revision-specific readings.",
+                    "Kennfeld-File": "A selected file takes priority. Estimated heat output is unavailable without a matching map."
+                },
                 "data": {
                     "Device-Postfix": "Device suffix",
                     "Heizkreis 2": "2nd heating circuit",
@@ -19,7 +24,9 @@
                     "Heizkreis 4": "4th heating circuit",
                     "Heizkreis 5": "5th heating circuit",
                     "Host": "Host/IP address",
-                    "Kennfeld-File": "Operation map file",
+                    "heat_pump_model": "Heat pump model",
+                    "controller_firmware": "Controller firmware",
+                    "Kennfeld-File": "Performance map (Kennfeld)",
                     "Name-Device-Prefix": "Name device prefix",
                     "Name-Topic-Prefix": "Name topic prefix",
                     "Port": "Port",
@@ -40,6 +47,11 @@
             },
             "reconfigure": {
                 "description": "Please update your Modbus configuration parameters.",
+                "data_description": {
+                    "heat_pump_model": "Select the full model from the nameplate to set the Modbus profile.",
+                    "controller_firmware": "Select or enter the version, e.g. V5.2 R14. Unknown versions omit revision-specific readings.",
+                    "Kennfeld-File": "A selected file takes priority. Estimated heat output is unavailable without a matching map."
+                },
                 "data": {
                     "Device-Postfix": "Device suffix",
                     "Heizkreis 2": "2nd heating circuit",
@@ -47,7 +59,9 @@
                     "Heizkreis 4": "4th heating circuit",
                     "Heizkreis 5": "5th heating circuit",
                     "Host": "Host/IP address",
-                    "Kennfeld-File": "Operation map file",
+                    "heat_pump_model": "Heat pump model",
+                    "controller_firmware": "Controller firmware",
+                    "Kennfeld-File": "Performance map (Kennfeld)",
                     "Name-Device-Prefix": "Name device prefix",
                     "Name-Topic-Prefix": "Name topic prefix",
                     "Port": "Port",
@@ -83,6 +97,23 @@
                     "Poll 2. Wärmeerzeuger": "Retrieve 2nd heat source?",
                     "Poll Statistik": "Retrieve statistics?"
                 }
+            }
+        }
+    },
+    "selector": {
+        "model": {
+            "options": {
+                "unknown": "Unknown (standard profile)"
+            }
+        },
+        "firmware": {
+            "options": {
+                "unknown": "Unknown"
+            }
+        },
+        "kennfeld": {
+            "options": {
+                "auto": "Automatic by model"
             }
         }
     },
@@ -1912,6 +1943,15 @@
             },
             "statistics_cooling_energy_month": {
                 "name": "Cooling energy month"
+            },
+            "heat_pump_heating_pump_power_setpoint": {
+                "name": "Pump power setpoint heating"
+            },
+            "heat_pump_cooling_pump_power_setpoint": {
+                "name": "Pump power setpoint cooling"
+            },
+            "heat_pump_hot_water_pump_power_setpoint": {
+                "name": "Pump power setpoint DHW"
             },
             "heat_pump_power_request": {
                 "name": "Power request"
