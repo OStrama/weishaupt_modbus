@@ -1,4 +1,4 @@
-"""Apply V2 pre-release fixes for constant temperature params and WebIF reconfigure."""
+"""Remove modbus_connection_device shim and pin HA 2026.12.2 / modbus-connection>=4.12.0."""
 
 from pathlib import Path
 
@@ -18,117 +18,112 @@ def main() -> None:
     root = Path(__file__).resolve().parent
     base = root / "custom_components" / "weishaupt_modbus"
 
-    # 1. Add CONST_TEMP_COOLING to params.py
-    params_path = base / "modbus" / "descriptions" / "params.py"
+    # 1. coordinator.py
+    coordinator_path = base / "modbus" / "coordinator.py"
     replace_once(
-        params_path,
-        """CONST_TEMP_HEATING = NumberParams(
-    device_class=NumberDeviceClass.TEMPERATURE,
-    native_min_value=30,
-    native_max_value=60,
-    native_step=0.5,
-    native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-)""",
-        """CONST_TEMP_HEATING = NumberParams(
-    device_class=NumberDeviceClass.TEMPERATURE,
-    native_min_value=30,
-    native_max_value=60,
-    native_step=0.5,
-    native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-)
+        coordinator_path,
+        "from typing import TYPE_CHECKING, override\n",
+        "from typing import override\n",
+    )
+    replace_once(
+        coordinator_path,
+        "from modbus_connection.exceptions import ModbusError\n",
+        "from modbus_connection.exceptions import ModbusError\n"
+        "from modbus_connection.model import UpdateReport\n",
+    )
+    replace_once(
+        coordinator_path,
+        """if TYPE_CHECKING:
+    from modbus_connection.model import UpdateReport
+else:
+    try:
+        from modbus_connection.model import UpdateReport
+    except ImportError:  # pragma: no cover
+        from .weishaupt_modbus_client.model.modbus_connection_device import UpdateReport
 
-CONST_TEMP_COOLING = NumberParams(
-    device_class=NumberDeviceClass.TEMPERATURE,
-    native_min_value=16,
-    native_max_value=28,
-    native_step=0.5,
-    native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-)""",
-    )
+        _LOGGER.debug("Using local Device/UpdateReport compatibility implementation")
 
-    # 2. Use CONST_TEMP_HEATING and CONST_TEMP_COOLING in heating_circuit.py
-    hc_path = base / "modbus" / "descriptions" / "heating_circuit.py"
-    replace_once(
-        hc_path,
-        """from .params import (
-    EMPTY,
-    HEATING_CURVE,
-    HUMIDITY,
-    ROOM_TEMP_COMFORT,
-    ROOM_TEMP_LOW,
-    ROOM_TEMP_NORMAL,
-    ROOM_TEMPERATURE,
-    SUMMER_WINTER_SWITCH_TEMPERATURE,
-    TEMPERATURE,
-)""",
-        """from .params import (
-    CONST_TEMP_COOLING,
-    CONST_TEMP_HEATING,
-    EMPTY,
-    HEATING_CURVE,
-    HUMIDITY,
-    ROOM_TEMP_COMFORT,
-    ROOM_TEMP_LOW,
-    ROOM_TEMP_NORMAL,
-    SUMMER_WINTER_SWITCH_TEMPERATURE,
-    TEMPERATURE,
-)""",
-    )
-    replace_once(
-        hc_path,
-        """        NumberDescription(
-            key="constant_heating_temperature",
-            params=ROOM_TEMPERATURE,""",
-        """        NumberDescription(
-            key="constant_heating_temperature",
-            params=CONST_TEMP_HEATING,""",
-    )
-    replace_once(
-        hc_path,
-        """        NumberDescription(
-            key="constant_heating_lowering_temperature",
-            params=ROOM_TEMPERATURE,""",
-        """        NumberDescription(
-            key="constant_heating_lowering_temperature",
-            params=CONST_TEMP_HEATING,""",
-    )
-    replace_once(
-        hc_path,
-        """        NumberDescription(
-            key="constant_cooling_temperature",
-            params=ROOM_TEMPERATURE,""",
-        """        NumberDescription(
-            key="constant_cooling_temperature",
-            params=CONST_TEMP_COOLING,""",
+
+""",
+        "",
     )
 
-    # 3. Remove dead WebIF pop loop in config_flow.py and document intent
-    cf_path = base / "config_flow.py"
+    # 2. model/device.py
+    device_path = base / "modbus" / "weishaupt_modbus_client" / "model" / "device.py"
     replace_once(
-        cf_path,
-        """                # If CB_WEBIF is false, clear any stale WebIF settings
-                # from stored data.
-                for key in [
-                    CONF.CB_WEBIF_MOCKUP_DATA,
-                    CONF.USERNAME,
-                    CONF.PASSWORD,
-                    CONF.WEBIF_TOKEN,
-                    CONF.CB_WEBIF_HK1,
-                    CONF.CB_WEBIF_HK2,
-                    CONF.CB_WEBIF_HK3,
-                    CONF.CB_WEBIF_HK4,
-                    CONF.CB_WEBIF_HK5,
-                    CONF.CB_WEBIF_WP,
-                    CONF.CB_WEBIF_2WEZ,
-                    CONF.CB_WEBIF_SATISTICS,
-                ]:
-                    self._stored_data.pop(key, None)
-
-                return self.async_update_and_abort(""",
-        """                # Keep existing WebIF settings when disabled so re-enabling
-                # WebIF later does not require re-entering credentials/options.
-                return self.async_update_and_abort(""",
+        device_path,
+        "from typing import TYPE_CHECKING, Any\n",
+        "from typing import Any\n",
     )
+    replace_once(
+        device_path,
+        "from modbus_connection.model import Component, ResolvedField\n",
+        "from modbus_connection.model import Component, Device, ResolvedField, UpdateReport\n",
+    )
+    replace_once(
+        device_path,
+        """if TYPE_CHECKING:
+    from modbus_connection.model import Device, UpdateReport
+else:
+    try:
+        from modbus_connection.model import Device, UpdateReport
+    except ImportError:  # pragma: no cover
+        from .modbus_connection_device import Device, UpdateReport
+
+        _LOGGER.warning("Using local Device/UpdateReport compatibility implementation")
+
+""",
+        "",
+    )
+
+    # 3. tests/test_coordinator.py
+    test_coord_path = root / "tests" / "test_coordinator.py"
+    replace_once(
+        test_coord_path,
+        """from modbus_connection.exceptions import ModbusError
+import pytest
+
+from custom_components.weishaupt_modbus.modbus.coordinator import WeishauptCoordinator
+from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.modbus_connection_device import (
+    UpdateReport,
+)""",
+        """from modbus_connection.exceptions import ModbusError
+from modbus_connection.model import UpdateReport
+import pytest
+
+from custom_components.weishaupt_modbus.modbus.coordinator import WeishauptCoordinator""",
+    )
+
+    # 4. Delete compatibility shim
+    shim_path = (
+        base
+        / "modbus"
+        / "weishaupt_modbus_client"
+        / "model"
+        / "modbus_connection_device.py"
+    )
+    if shim_path.exists():
+        shim_path.unlink()
+        print(f"Deleted {shim_path}")
+    else:
+        print(f"Already absent: {shim_path}")
+
+    # 5. Bump modbus-connection requirement in manifest.json
+    manifest_path = base / "manifest.json"
+    replace_once(
+        manifest_path,
+        '"modbus-connection>=4.10.1,<5"',
+        '"modbus-connection>=4.12.0,<5"',
+    )
+
+    # 6. Pin minimum HA version in hacs.json
+    hacs_path = root / "hacs.json"
+    hacs_path.write_text(
+        '{\n  "name": "Weishaupt Modbus",\n  "homeassistant": "2026.12.2"\n}\n',
+        encoding="utf-8",
+        newline="\n",
+    )
+    print(f"Updated {hacs_path}")
 
     print("Done.")
 

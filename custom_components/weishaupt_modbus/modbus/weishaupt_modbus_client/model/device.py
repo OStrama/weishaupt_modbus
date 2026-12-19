@@ -2,7 +2,7 @@
 
 from collections.abc import Iterable
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from modbus_connection import ModbusUnit
 from modbus_connection.exceptions import (
@@ -10,7 +10,7 @@ from modbus_connection.exceptions import (
     IllegalFunctionError,
     ReadBlock,
 )
-from modbus_connection.model import Component, ResolvedField
+from modbus_connection.model import Component, Device, ResolvedField, UpdateReport
 
 from .domestic_hot_water import DomesticHotWaterConfig, DomesticHotWaterInput
 from .heat_pump import HeatPumpConfig, HeatPumpInput, PumpLayout, WsbPumpSettings
@@ -21,16 +21,6 @@ from .stats import StatisticsInput
 from .system import SystemConfig, SystemStatus
 
 _LOGGER = logging.getLogger(__name__)
-
-if TYPE_CHECKING:
-    from modbus_connection.model import Device, UpdateReport
-else:
-    try:
-        from modbus_connection.model import Device, UpdateReport
-    except ImportError:  # pragma: no cover
-        from .modbus_connection_device import Device, UpdateReport
-
-        _LOGGER.warning("Using local Device/UpdateReport compatibility implementation")
 
 HEATING_CIRCUIT_COUNT = 5
 HEATING_CIRCUIT_STRIDE = 100
@@ -83,7 +73,7 @@ async def _can_read(
                 await unit.read_discrete_inputs(address, count)
             case _:
                 raise ValueError(f"Unsupported Modbus space: {space!r}")
-    except (IllegalDataAddressError, IllegalFunctionError):
+    except IllegalDataAddressError, IllegalFunctionError:
         return False
     return True
 

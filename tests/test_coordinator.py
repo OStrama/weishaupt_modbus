@@ -4,12 +4,10 @@ import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
 from modbus_connection.exceptions import ModbusError
+from modbus_connection.model import UpdateReport
 import pytest
 
 from custom_components.weishaupt_modbus.modbus.coordinator import WeishauptCoordinator
-from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.modbus_connection_device import (
-    UpdateReport,
-)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
