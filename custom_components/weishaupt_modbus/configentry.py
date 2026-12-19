@@ -2,18 +2,15 @@
 
 import asyncio
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
 
 from weishaupt_webif_api import WebifConnection
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
+from .kennfeld.kennfeld import PowerMap
 from .modbus.coordinator import WeishauptCoordinator
 from .webif.coordinator import WeishauptWebifCoordinator
-
-if TYPE_CHECKING:
-    from .kennfeld.kennfeld import PowerMap
 
 
 @dataclass

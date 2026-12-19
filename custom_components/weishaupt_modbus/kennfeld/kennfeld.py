@@ -6,14 +6,16 @@ import logging
 from math import isfinite
 from pathlib import Path
 import shutil
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import aiofiles
 
-from custom_components.weishaupt_modbus.configentry import MyConfigEntry
 from custom_components.weishaupt_modbus.const import CONST
 from custom_components.weishaupt_modbus.profiles import kennfeld_file
 from homeassistant.core import HomeAssistant
+
+if TYPE_CHECKING:
+    from custom_components.weishaupt_modbus.configentry import MyConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
