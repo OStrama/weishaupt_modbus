@@ -1,3 +1,4 @@
 {
-    "name": "Weishaupt Modbus"
+    "name": "Weishaupt Modbus",
+    "homeassistant": "2026.12.2"
   }
