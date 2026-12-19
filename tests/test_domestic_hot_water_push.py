@@ -40,6 +40,7 @@ async def test_hot_water_push_maximum_through_select_platform() -> None:
     )
     entry = MagicMock(data={CONF.MAC: "test-controller"})
     entry.runtime_data.weishaupt_coordinator = coordinator
+    entry.runtime_data.write_enabled = True
     entities = []
 
     await async_setup_entry(MagicMock(), entry, entities.extend)

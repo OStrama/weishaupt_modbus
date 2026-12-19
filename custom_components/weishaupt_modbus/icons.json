@@ -443,6 +443,14 @@
       "webif_statistics_electrical_energy_year": {
         "default": "mdi:lightning-bolt"
       }
+    },
+    "switch": {
+      "system_modbus_write_enabled": {
+        "default": "mdi:lock",
+        "state": {
+          "on": "mdi:lock-open-variant"
+        }
+      }
     }
   }
 }

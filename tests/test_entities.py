@@ -29,6 +29,7 @@ from custom_components.weishaupt_modbus.modbus.entities import (
     WeishauptSelect,
     WeishauptSensor,
 )
+from homeassistant.exceptions import ServiceValidationError
 
 
 def create_entity(updated: set[str], coordinator_available: bool = True):
@@ -260,7 +261,7 @@ def test_sensor_calculated_value() -> None:
     )
 
 
-def create_number_entity() -> WeishauptNumber:
+def create_number_entity(write_enabled: bool = True) -> WeishauptNumber:
     """Create a number with mocked callbacks."""
     coordinator = MagicMock()
     coordinator.device = MagicMock()
@@ -270,6 +271,7 @@ def create_number_entity() -> WeishauptNumber:
     config_entry.data = {
         CONF.MAC: "AA:BB:CC:DD:EE:FF",
     }
+    config_entry.runtime_data.write_enabled = write_enabled
 
     value_fn = MagicMock(return_value=20.5)
     set_value_fn = AsyncMock()
@@ -307,6 +309,18 @@ async def test_number_set_native_value() -> None:
     entity.coordinator.async_request_refresh.assert_awaited_once()
 
 
+@pytest.mark.asyncio
+async def test_number_set_native_value_rejected_when_write_disabled() -> None:
+    """Test that writes are rejected while the write-enable switch is off."""
+    entity = create_number_entity(write_enabled=False)
+
+    with pytest.raises(ServiceValidationError):
+        await entity.async_set_native_value(23.5)
+
+    entity.description.set_value_fn.assert_not_awaited()
+    entity.coordinator.async_request_refresh.assert_not_awaited()
+
+
 class SelectTestEnum(Enum):
     """Test select enum."""
 
@@ -315,7 +329,9 @@ class SelectTestEnum(Enum):
     AUTO = 2
 
 
-def create_select_entity(value: int | None) -> WeishauptSelect:
+def create_select_entity(
+    value: int | None, write_enabled: bool = True
+) -> WeishauptSelect:
     """Create a select with a controlled value."""
     coordinator = MagicMock()
     coordinator.device = MagicMock()
@@ -325,6 +341,7 @@ def create_select_entity(value: int | None) -> WeishauptSelect:
     config_entry.data = {
         CONF.MAC: "AA:BB:CC:DD:EE:FF",
     }
+    config_entry.runtime_data.write_enabled = write_enabled
 
     value_fn = MagicMock(return_value=value)
     set_value_fn = AsyncMock()
@@ -375,6 +392,18 @@ async def test_select_option() -> None:
         SelectTestEnum.AUTO.value,
     )
     entity.coordinator.async_request_refresh.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_select_option_rejected_when_write_disabled() -> None:
+    """Test that select writes are rejected while the write-enable switch is off."""
+    entity = create_select_entity(SelectTestEnum.OFF.value, write_enabled=False)
+
+    with pytest.raises(ServiceValidationError):
+        await entity.async_select_option("AUTO")
+
+    entity.description.set_value_fn.assert_not_awaited()
+    entity.coordinator.async_request_refresh.assert_not_awaited()
 
 
 @pytest.mark.parametrize(

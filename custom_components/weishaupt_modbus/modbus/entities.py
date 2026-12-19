@@ -9,7 +9,7 @@ from custom_components.weishaupt_modbus.const import CONF, CONST
 from homeassistant.components.number import NumberEntity
 from homeassistant.components.select import SelectEntity
 from homeassistant.components.sensor import SensorEntity
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -74,6 +74,14 @@ class WeishauptEntity(CoordinatorEntity[WeishauptCoordinator]):
             model="Device_model",
             manufacturer="Weishaupt",
         )
+
+    def _ensure_write_enabled(self) -> None:
+        """Raise if Modbus writes are not enabled via the write-enable switch."""
+        if self._weishaupt_config_entry.runtime_data.write_enabled is not True:
+            raise ServiceValidationError(
+                translation_domain=CONST.DOMAIN,
+                translation_key="write_disabled",
+            )
 
 
 class WeishauptSensor(WeishauptEntity, SensorEntity):
@@ -176,6 +184,7 @@ class WeishauptNumber(WeishauptEntity, NumberEntity):
     @override
     async def async_set_native_value(self, value: float) -> None:
         """Set the value."""
+        self._ensure_write_enabled()
         try:
             await self.description.set_value_fn(
                 self.coordinator.device,
@@ -227,6 +236,7 @@ class WeishauptSelect(WeishauptEntity, SelectEntity):
         """Set the selected option."""
         value = self._option_to_value[option]
 
+        self._ensure_write_enabled()
         try:
             await self.description.set_value_fn(
                 self.coordinator.device,
