@@ -1,15 +1,19 @@
 """Tests for the heating circuit feed temperature fallback."""
 
 from types import SimpleNamespace
+from typing import cast
 
 import pytest
 
+from custom_components.weishaupt_modbus.modbus.descriptions.description import (
+    SensorDescription,
+)
 from custom_components.weishaupt_modbus.modbus.descriptions.heating_circuit import (
     HEATING_CIRCUIT_ENTITIES,
     HEATING_CIRCUIT_ENTITIES2,
 )
-from custom_components.weishaupt_modbus.modbus.descriptions.description import (
-    SensorDescription,
+from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.device import (
+    Weishaupt,
 )
 from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.enums import (
     HeatingCircuitConfiguration,
@@ -33,18 +37,23 @@ def _make_device(
     operation: HeatPumpOperation | None,
     hp_flow: float | None = 38.5,
     circuit_index: int = 0,
-) -> SimpleNamespace:
+) -> Weishaupt:
     """Build a minimal fake device for feed temperature tests."""
     inputs = [SimpleNamespace(flow_temperature=99.0) for _ in range(5)]
-    configs = [SimpleNamespace(configuration=HeatingCircuitConfiguration.OFF) for _ in range(5)]
+    configs = [
+        SimpleNamespace(configuration=HeatingCircuitConfiguration.OFF) for _ in range(5)
+    ]
     inputs[circuit_index] = SimpleNamespace(flow_temperature=circuit_flow)
     configs[circuit_index] = SimpleNamespace(configuration=configuration)
-    return SimpleNamespace(
-        heating_circuit_inputs=inputs,
-        heating_circuit_configs=configs,
-        heat_pump_input=SimpleNamespace(
-            operation=operation,
-            flow_temperature=hp_flow,
+    return cast(
+        Weishaupt,
+        SimpleNamespace(
+            heating_circuit_inputs=inputs,
+            heating_circuit_configs=configs,
+            heat_pump_input=SimpleNamespace(
+                operation=operation,
+                flow_temperature=hp_flow,
+            ),
         ),
     )
 

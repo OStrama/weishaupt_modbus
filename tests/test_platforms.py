@@ -1,5 +1,6 @@
 """Tests for Weishaupt entity platforms."""
 
+from typing import TypeVar
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -15,14 +16,16 @@ from custom_components.weishaupt_modbus.select import async_setup_entry as setup
 from custom_components.weishaupt_modbus.sensor import async_setup_entry as setup_sensor
 from homeassistant.core import HomeAssistant
 
+_T = TypeVar("_T")
 
-def make_description(description_type):
+
+def make_description(description_type: type[_T]) -> _T:
     """Create a description instance without requiring constructor arguments."""
     return object.__new__(description_type)
 
 
 @pytest.mark.asyncio
-async def test_number_setup(hass: HomeAssistant):
+async def test_number_setup(hass: HomeAssistant) -> None:
     """Test number entities are added."""
     config_entry = MagicMock()
     coordinator = MagicMock()
@@ -54,7 +57,7 @@ async def test_number_setup(hass: HomeAssistant):
 
 
 @pytest.mark.asyncio
-async def test_select_setup(hass: HomeAssistant):
+async def test_select_setup(hass: HomeAssistant) -> None:
     """Test select entities are added."""
     config_entry = MagicMock()
     coordinator = MagicMock()
@@ -86,7 +89,7 @@ async def test_select_setup(hass: HomeAssistant):
 
 
 @pytest.mark.asyncio
-async def test_sensor_setup(hass: HomeAssistant):
+async def test_sensor_setup(hass: HomeAssistant) -> None:
     """Test sensor entities are added."""
     config_entry = MagicMock()
     coordinator = MagicMock()
@@ -118,7 +121,7 @@ async def test_sensor_setup(hass: HomeAssistant):
     add_entities.assert_called_once_with(["sensor_entity"])
 
 
-def test_parallel_updates():
+def test_parallel_updates() -> None:
     """Test platform parallel update settings."""
     assert number.PARALLEL_UPDATES == 1
     assert select.PARALLEL_UPDATES == 1

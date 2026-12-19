@@ -36,7 +36,7 @@ def test_no_error_value() -> None:
 def test_system_error_is_int_enum() -> None:
     """Test that system errors behave like integer values."""
     assert isinstance(SysError.NO_ERROR, int)
-    assert SysError.INVERTER_COMMUNICATION == 13
+    assert SysError.INVERTER_COMMUNICATION == 13  # type: ignore[comparison-overlap]
 
 
 def test_unknown_system_error_raises() -> None:

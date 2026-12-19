@@ -16,5 +16,5 @@ def _valid_percentage(value: int) -> int | None:
 
 
 def percentage(address: int) -> NumberField[int]:
-    """Decode an unsigned 0–100 percent reading."""
+    """Decode an unsigned 0 to 100 percent reading."""
     return NumberField(address, signed=False, convert=_valid_percentage, unit="%")

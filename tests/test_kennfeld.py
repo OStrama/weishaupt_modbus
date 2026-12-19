@@ -1,7 +1,9 @@
 """Tests for the Weishaupt power map (Kennfeld)."""
 
+from collections.abc import Callable
 import json
 from pathlib import Path
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -794,7 +796,7 @@ def test_compile_and_save_kennfeld_scipy_import_error(
 
     real_import = __import__
 
-    def import_without_scipy(name, *args, **kwargs):
+    def import_without_scipy(name: str, *args: Any, **kwargs: Any) -> Any:
         if name == "scipy.interpolate":
             raise ImportError("SciPy unavailable")
         return real_import(name, *args, **kwargs)
@@ -928,7 +930,7 @@ async def test_initialize_compiles_active_curve(tmp_path: Path) -> None:
 
     compiled_grid = {"0": [100.0, 200.0]}
 
-    async def run_executor(func, *args):
+    async def run_executor(func: Callable[..., Any], *args: Any) -> Any:
         if func == power_map._compile_and_save_kennfeld_blocking:
             return compiled_grid
         return func(*args)

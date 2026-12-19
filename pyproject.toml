@@ -545,11 +545,7 @@ combine-as-imports = true
 split-on-trailing-comma = false
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["SLF001"]  # Allow private member access in tests
-"custom_components/weishaupt_modbus/test_modbus.py" = ["ALL"]  # Ignore all rules for test_modbus.py
-
-# Temporary
-"tests/**" = ["PTH"]
+"tests/**" = ["SLF001"]  # Allow private member access in tests
 
 [tool.ruff.lint.mccabe]
 max-complexity = 25
@@ -559,9 +555,6 @@ property-decorators = ["propcache.api.cached_property"]
 
 [tool.mypy]
 python_version = "3.14"
-exclude = [
-  "custom_components/weishaupt_modbus/test_modbus.py",
-]
 
 # Path tracking rules
 mypy_path = "/usr/src/homeassistant"
@@ -570,7 +563,6 @@ explicit_package_bases = true
 # --- OFFICIAL HOME ASSISTANT CI STRICT CORE FLAGS ---
 show_error_codes = true
 follow_imports = "silent"
-ignore_missing_imports = true
 strict_equality = true
 warn_incomplete_stub = true
 warn_redundant_casts = true
@@ -591,3 +583,14 @@ warn_unreachable = true
 [[tool.mypy.overrides]]
 module = "homeassistant.*"
 ignore_errors = true
+
+[[tool.mypy.overrides]]
+module = [
+  "probatio",
+  "probatio.*",
+  "pygal",
+  "pygal.*",
+  "weishaupt_webif_api",
+  "weishaupt_webif_api.*",
+]
+ignore_missing_imports = true

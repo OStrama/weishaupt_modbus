@@ -1,5 +1,6 @@
 """Tests for the maximum duration of the hot water boost selector."""
 
+from collections.abc import Iterable
 import json
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, call
@@ -11,6 +12,8 @@ from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.dev
     Weishaupt,
 )
 from custom_components.weishaupt_modbus.select import async_setup_entry
+from homeassistant.components.select import SelectEntity
+from homeassistant.helpers.entity import Entity
 
 _REGISTER = 42102
 _OFF = "domestic_hot_water_push_off"
@@ -41,14 +44,20 @@ async def test_hot_water_push_maximum_through_select_platform() -> None:
     entry = MagicMock(data={CONF.MAC: "test-controller"})
     entry.runtime_data.weishaupt_coordinator = coordinator
     entry.runtime_data.write_enabled = True
-    entities = []
+    entities: list[Entity] = []
 
-    await async_setup_entry(MagicMock(), entry, entities.extend)
+    def add_entities(
+        new_entities: Iterable[Entity], update_before_add: bool = False
+    ) -> None:
+        entities.extend(new_entities)
+
+    await async_setup_entry(MagicMock(), entry, add_entities)
     select = next(
         entity
         for entity in entities
         if entity.translation_key == "domestic_hot_water_push"
     )
+    assert isinstance(select, SelectEntity)
     await device.async_update()
     assert select.current_option == _OFF
     assert select.options == [

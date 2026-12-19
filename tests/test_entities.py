@@ -1,6 +1,7 @@
 """Tests for Weishaupt entities."""
 
 from enum import Enum, IntEnum
+from typing import Any, cast
 from unittest.mock import AsyncMock, MagicMock
 
 from modbus_connection.exceptions import ModbusError
@@ -35,7 +36,9 @@ from homeassistant.const import EntityCategory
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
 
-def create_entity(updated: set[str], coordinator_available: bool = True):
+def create_entity(
+    updated: set[str], coordinator_available: bool = True
+) -> WeishauptSensor:
     """Create a Weishaupt sensor with mocked coordinator data."""
     coordinator = MagicMock()
     coordinator.data.updated = updated
@@ -50,6 +53,7 @@ def create_entity(updated: set[str], coordinator_available: bool = True):
     }
 
     description = SECOND_HEAT_SOURCE_ENTITIES[0]
+    assert isinstance(description, SensorDescription)
 
     return WeishauptSensor(
         coordinator,
@@ -98,11 +102,11 @@ def test_entity_device_info() -> None:
 
 
 def create_sensor_entity(
-    value,
+    value: Any,
     *,
     is_enum: bool = False,
-    calculated_value_fn=None,
-):
+    calculated_value_fn: Any = None,
+) -> WeishauptSensor:
     """Create a sensor with a controlled value function."""
     coordinator = MagicMock()
     coordinator.device = MagicMock()
@@ -132,7 +136,9 @@ def test_sensor_native_value() -> None:
     entity = create_sensor_entity(12.5)
 
     assert entity.native_value == 12.5
-    entity.description.value_fn.assert_called_once_with(entity.coordinator.device)
+    cast(MagicMock, entity.description.value_fn).assert_called_once_with(
+        entity.coordinator.device
+    )
 
 
 def test_sensor_native_value_none() -> None:
@@ -140,7 +146,9 @@ def test_sensor_native_value_none() -> None:
     entity = create_sensor_entity(None)
 
     assert entity.native_value is None
-    entity.description.value_fn.assert_called_once_with(entity.coordinator.device)
+    cast(MagicMock, entity.description.value_fn).assert_called_once_with(
+        entity.coordinator.device
+    )
 
 
 def test_sensor_native_value_enum() -> None:
@@ -148,14 +156,16 @@ def test_sensor_native_value_enum() -> None:
     entity = create_sensor_entity(3, is_enum=True)
 
     assert entity.native_value == "heat_pump_test_value_3"
-    entity.description.value_fn.assert_called_once_with(entity.coordinator.device)
+    cast(MagicMock, entity.description.value_fn).assert_called_once_with(
+        entity.coordinator.device
+    )
 
 
 def test_sensor_native_value_calculated_missing_powermap() -> None:
     """Return None when powermap has not been initialized yet."""
     calculated_value_fn = MagicMock(return_value=42.5)
     entity = create_sensor_entity(12.5, calculated_value_fn=calculated_value_fn)
-    entity._weishaupt_config_entry.runtime_data.powermap = None
+    cast(Any, entity._weishaupt_config_entry.runtime_data).powermap = None
 
     assert entity.native_value is None
     calculated_value_fn.assert_not_called()
@@ -207,6 +217,7 @@ def create_calculated_sensor() -> WeishauptSensor:
 def test_sensor_calculated_value_missing_power_request() -> None:
     """Test calculated value when power request is unavailable."""
     entity = create_calculated_sensor()
+    assert entity.coordinator.config_entry is not None
 
     entity.coordinator.device.heat_pump_input.power_request = None
     entity.coordinator.device.system_input.intake_temperature = 10.0
@@ -219,8 +230,9 @@ def test_sensor_calculated_value_missing_power_request() -> None:
 def test_sensor_calculated_value_missing_intake_temperature() -> None:
     """Test calculated value when intake temperature is unavailable."""
     entity = create_calculated_sensor()
+    assert entity.coordinator.config_entry is not None
 
-    entity.coordinator.device.heat_pump_input.power_request = 50.0
+    entity.coordinator.device.heat_pump_input.power_request = 50
     entity.coordinator.device.system_input.intake_temperature = None
     entity.coordinator.device.heat_pump_input.flow_temperature = 35.0
 
@@ -231,8 +243,9 @@ def test_sensor_calculated_value_missing_intake_temperature() -> None:
 def test_sensor_calculated_value_missing_flow_temperature() -> None:
     """Test calculated value when flow temperature is unavailable."""
     entity = create_calculated_sensor()
+    assert entity.coordinator.config_entry is not None
 
-    entity.coordinator.device.heat_pump_input.power_request = 50.0
+    entity.coordinator.device.heat_pump_input.power_request = 50
     entity.coordinator.device.system_input.intake_temperature = 10.0
     entity.coordinator.device.heat_pump_input.flow_temperature = None
 
@@ -243,8 +256,9 @@ def test_sensor_calculated_value_missing_flow_temperature() -> None:
 def test_sensor_calculated_value_no_power_map_result() -> None:
     """Test calculated value when the power map has no result."""
     entity = create_calculated_sensor()
+    assert entity.coordinator.config_entry is not None
 
-    entity.coordinator.device.heat_pump_input.power_request = 50.0
+    entity.coordinator.device.heat_pump_input.power_request = 50
     entity.coordinator.device.system_input.intake_temperature = 10.0
     entity.coordinator.device.heat_pump_input.flow_temperature = 35.0
     entity.coordinator.config_entry.runtime_data.powermap.map.return_value = None
@@ -260,8 +274,9 @@ def test_sensor_calculated_value_no_power_map_result() -> None:
 def test_sensor_calculated_value() -> None:
     """Test calculated thermal power."""
     entity = create_calculated_sensor()
+    assert entity.coordinator.config_entry is not None
 
-    entity.coordinator.device.heat_pump_input.power_request = 50.0
+    entity.coordinator.device.heat_pump_input.power_request = 50
     entity.coordinator.device.system_input.intake_temperature = 10.0
     entity.coordinator.device.heat_pump_input.flow_temperature = 35.0
     entity.coordinator.config_entry.runtime_data.powermap.map.return_value = 8.0
@@ -305,7 +320,9 @@ def test_number_native_value() -> None:
     entity = create_number_entity()
 
     assert entity.native_value == 20.5
-    entity.description.value_fn.assert_called_once_with(entity.coordinator.device)
+    cast(MagicMock, entity.description.value_fn).assert_called_once_with(
+        entity.coordinator.device
+    )
 
 
 @pytest.mark.asyncio
@@ -315,11 +332,11 @@ async def test_number_set_native_value() -> None:
 
     await entity.async_set_native_value(23.5)
 
-    entity.description.set_value_fn.assert_awaited_once_with(
+    cast(AsyncMock, entity.description.set_value_fn).assert_awaited_once_with(
         entity.coordinator.device,
         23.5,
     )
-    entity.coordinator.async_request_refresh.assert_awaited_once()
+    cast(AsyncMock, entity.coordinator.async_request_refresh).assert_awaited_once()
 
 
 @pytest.mark.asyncio
@@ -330,8 +347,8 @@ async def test_number_set_native_value_rejected_when_write_disabled() -> None:
     with pytest.raises(ServiceValidationError):
         await entity.async_set_native_value(23.5)
 
-    entity.description.set_value_fn.assert_not_awaited()
-    entity.coordinator.async_request_refresh.assert_not_awaited()
+    cast(AsyncMock, entity.description.set_value_fn).assert_not_awaited()
+    cast(AsyncMock, entity.coordinator.async_request_refresh).assert_not_awaited()
 
 
 class SelectTestEnum(Enum):
@@ -382,7 +399,9 @@ def test_select_current_option() -> None:
     entity = create_select_entity(SelectTestEnum.ON.value)
 
     assert entity.current_option == "ON"
-    entity.description.value_fn.assert_called_once_with(entity.coordinator.device)
+    cast(MagicMock, entity.description.value_fn).assert_called_once_with(
+        entity.coordinator.device
+    )
 
 
 def test_select_current_option_none() -> None:
@@ -390,7 +409,9 @@ def test_select_current_option_none() -> None:
     entity = create_select_entity(None)
 
     assert entity.current_option is None
-    entity.description.value_fn.assert_called_once_with(entity.coordinator.device)
+    cast(MagicMock, entity.description.value_fn).assert_called_once_with(
+        entity.coordinator.device
+    )
 
 
 @pytest.mark.asyncio
@@ -400,11 +421,11 @@ async def test_select_option() -> None:
 
     await entity.async_select_option("AUTO")
 
-    entity.description.set_value_fn.assert_awaited_once_with(
+    cast(AsyncMock, entity.description.set_value_fn).assert_awaited_once_with(
         entity.coordinator.device,
         SelectTestEnum.AUTO.value,
     )
-    entity.coordinator.async_request_refresh.assert_awaited_once()
+    cast(AsyncMock, entity.coordinator.async_request_refresh).assert_awaited_once()
 
 
 @pytest.mark.asyncio
@@ -415,8 +436,8 @@ async def test_select_option_rejected_when_write_disabled() -> None:
     with pytest.raises(ServiceValidationError):
         await entity.async_select_option("AUTO")
 
-    entity.description.set_value_fn.assert_not_awaited()
-    entity.coordinator.async_request_refresh.assert_not_awaited()
+    cast(AsyncMock, entity.description.set_value_fn).assert_not_awaited()
+    cast(AsyncMock, entity.coordinator.async_request_refresh).assert_not_awaited()
 
 
 @pytest.mark.parametrize(
@@ -510,28 +531,32 @@ def test_select_current_option_unknown_enum_value() -> None:
 async def test_number_set_native_value_write_error() -> None:
     """Test that Modbus write failures raise translated HomeAssistantError."""
     entity = create_number_entity()
-    entity.description.set_value_fn.side_effect = ModbusError("write failed")
+    cast(AsyncMock, entity.description.set_value_fn).side_effect = ModbusError(
+        "write failed"
+    )
 
     with pytest.raises(HomeAssistantError) as exc_info:
         await entity.async_set_native_value(23.5)
 
     assert exc_info.value.translation_domain == CONST.DOMAIN
     assert exc_info.value.translation_key == "write_failed"
-    entity.coordinator.async_request_refresh.assert_not_awaited()
+    cast(AsyncMock, entity.coordinator.async_request_refresh).assert_not_awaited()
 
 
 @pytest.mark.asyncio
 async def test_select_option_write_error() -> None:
     """Test that select Modbus write failures raise translated HomeAssistantError."""
     entity = create_select_entity(SelectTestEnum.OFF.value)
-    entity.description.set_value_fn.side_effect = ModbusError("write failed")
+    cast(AsyncMock, entity.description.set_value_fn).side_effect = ModbusError(
+        "write failed"
+    )
 
     with pytest.raises(HomeAssistantError) as exc_info:
         await entity.async_select_option("AUTO")
 
     assert exc_info.value.translation_domain == CONST.DOMAIN
     assert exc_info.value.translation_key == "write_failed"
-    entity.coordinator.async_request_refresh.assert_not_awaited()
+    cast(AsyncMock, entity.coordinator.async_request_refresh).assert_not_awaited()
 
 
 def test_enum_sensor_device_class_options_and_metadata() -> None:

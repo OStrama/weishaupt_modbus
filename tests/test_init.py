@@ -18,7 +18,7 @@ from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
 
 
 @pytest.mark.asyncio
-async def test_update_listener():
+async def test_update_listener() -> None:
     """Test that the config entry is reloaded."""
     hass = MagicMock()
     hass.config_entries.async_reload = AsyncMock()
@@ -32,7 +32,7 @@ async def test_update_listener():
 
 
 @pytest.mark.asyncio
-async def test_async_unload_entry_without_webif():
+async def test_async_unload_entry_without_webif() -> None:
     """Test unloading without WebIF."""
     hass = MagicMock()
     entry = MagicMock()
@@ -49,7 +49,7 @@ async def test_async_unload_entry_without_webif():
 
 
 @pytest.mark.asyncio
-async def test_async_unload_entry_with_webif():
+async def test_async_unload_entry_with_webif() -> None:
     """Test unloading with WebIF."""
     hass = MagicMock()
     entry = MagicMock()
@@ -71,7 +71,7 @@ async def test_async_unload_entry_with_webif():
 
 
 @pytest.mark.asyncio
-async def test_async_migrate_entry_from_version_1():
+async def test_async_migrate_entry_from_version_1() -> None:
     """Test migration of an old version 1 entry."""
     legacy_const = SimpleNamespace(
         DEF_KENNFELDFILE="weishaupt_wbb_kennfeld.json",
@@ -137,7 +137,7 @@ async def test_async_migrate_entry_from_version_1():
 
 
 @pytest.mark.asyncio
-async def test_async_migrate_entry_to_version_9():
+async def test_async_migrate_entry_to_version_9() -> None:
     """Test migration of an entry at version 8."""
     hass = MagicMock()
     config_entry = MagicMock()
@@ -423,6 +423,8 @@ async def test_async_setup_entry_with_placeholder_mac() -> None:
         "missing_mac_entry-1",
     )
     assert mock_create_issue.call_args.kwargs["is_fixable"] is True
+
+
 @pytest.mark.asyncio
 async def test_async_setup_entry_closes_webif_on_modbus_failure() -> None:
     """Test that WebIF connection is closed if Modbus setup fails."""
@@ -480,6 +482,8 @@ async def test_async_setup_entry_closes_webif_on_modbus_failure() -> None:
         await async_setup_entry(hass, entry)
 
     webif_api.close.assert_awaited_once()
+
+
 @pytest.mark.asyncio
 async def test_async_remove_config_entry_device() -> None:
     """Allow deleting stale devices while blocking deletion of active ones."""
@@ -503,9 +507,7 @@ async def test_async_remove_config_entry_device() -> None:
         identifiers={(CONST.DOMAIN, "aa:bb:cc:dd:ee:ff_webif_heat_pump")}
     )
 
-    assert (
-        await async_remove_config_entry_device(hass, entry, active_device) is False
-    )
+    assert await async_remove_config_entry_device(hass, entry, active_device) is False
     assert (
         await async_remove_config_entry_device(hass, entry, disabled_hk_device) is True
     )

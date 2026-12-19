@@ -192,7 +192,10 @@ def test_migrate_entities_devices() -> None:
         DEVICE_MIGRATIONS[4].old_device: MagicMock(id="hk2_device"),
     }
 
-    def get_device(identifiers, config_entry_id):
+    def get_device(
+        identifiers: tuple[str, str],
+        config_entry_id: str,
+    ) -> MagicMock | None:
         """Return matching test device."""
         _domain, identifier = identifiers
 
@@ -242,6 +245,8 @@ def test_migrate_entities_devices() -> None:
     )
 
     device_registry.async_remove_device.assert_called_once_with("hk2_device")
+
+
 def test_cleanup_disabled_entities_removes_disabled_hk_and_webif() -> None:
     """Remove entities and devices for disabled HK2-HK5 and WebIF subsystems."""
     config_entry = MagicMock()
@@ -310,7 +315,9 @@ def test_cleanup_disabled_entities_removes_disabled_hk_and_webif() -> None:
         "sensor.hk2",
         "sensor.webif_wp",
     ]
-    assert [call.args[0] for call in dev_registry.async_remove_device.call_args_list] == [
+    assert [
+        call.args[0] for call in dev_registry.async_remove_device.call_args_list
+    ] == [
         "dev_hk2",
         "dev_webif_wp",
     ]

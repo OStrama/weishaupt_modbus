@@ -1,5 +1,6 @@
 """Tests for entity descriptions."""
 
+from typing import Any
 from unittest.mock import MagicMock
 
 from custom_components.weishaupt_modbus.const import CONF
@@ -12,14 +13,14 @@ from custom_components.weishaupt_modbus.modbus.descriptions.heating_circuit impo
 )
 
 
-def create_entry(**data):
+def create_entry(**data: Any) -> MagicMock:
     """Create a mock config entry."""
     entry = MagicMock()
     entry.data = data
     return entry
 
 
-def test_get_entities_without_optional_heating_circuits():
+def test_get_entities_without_optional_heating_circuits() -> None:
     """Test that optional heating circuit entities are not added."""
     entities = get_entities(create_entry())
 
@@ -29,7 +30,7 @@ def test_get_entities_without_optional_heating_circuits():
     assert not any(entity in entities for entity in HEATING_CIRCUIT_ENTITIES5)
 
 
-def test_get_entities_with_all_optional_heating_circuits():
+def test_get_entities_with_all_optional_heating_circuits() -> None:
     """Test that all optional heating circuit entities are added."""
     entities = get_entities(
         create_entry(

@@ -62,7 +62,7 @@ async def test_automatic_map(
     """Check the bundled map's reference point at A0/W35."""
     data = {CONF.MODEL: model, CONF.KENNFELD_FILE: AUTO}
     assert kennfeld_file(data) == filename
-    power = PowerMap(SimpleNamespace(data=data), hass)
+    power = PowerMap(MagicMock(data=data), hass)
     await power.initialize()
     assert power.map(0, 350) == watts
 
@@ -76,7 +76,7 @@ async def test_manual_map_and_device_details(hass: HomeAssistant) -> None:
         CONF.FIRMWARE: CPU_52_R14,
         CONF.KENNFELD_FILE: "weishaupt_wsb8_kennfeld.json",
     }
-    entry = SimpleNamespace(data=data)
+    entry = MagicMock(data=data)
     power = PowerMap(entry, hass)
     await power.initialize()
     assert power.map(0, 350) == 6450
@@ -84,10 +84,15 @@ async def test_manual_map_and_device_details(hass: HomeAssistant) -> None:
     await power.initialize()
     assert power.map(0, 350) == 6500
     entry.runtime_data = SimpleNamespace(powermap=power)
-    description = next(e for e in get_entities(entry) if e.key == "thermal_power")
-    sensor = WeishauptSensor(SimpleNamespace(), description, entry)
+    description = next(
+        e
+        for e in get_entities(entry)
+        if isinstance(e, SensorDescription) and e.key == "thermal_power"
+    )
+    sensor = WeishauptSensor(MagicMock(), description, entry)
     assert sensor.device_info.model == WSB_8
     assert sensor.device_info.sw_version == CPU_52_R14
+    assert sensor.extra_state_attributes is not None
     assert (
         sensor.extra_state_attributes["kennfeld_file"]
         == "weishaupt_wsb8_armea_kennfeld.json"
@@ -100,13 +105,13 @@ async def test_manual_map_and_device_details(hass: HomeAssistant) -> None:
 )
 async def test_unmatched_model(hass: HomeAssistant, model: str) -> None:
     """Keep raw measurements and controller COP independent of the curve."""
-    entry = SimpleNamespace(data={CONF.MODEL: model, CONF.MAC: "example"})
+    entry = MagicMock(data={CONF.MODEL: model, CONF.MAC: "example"})
     power = PowerMap(entry, hass)
     await power.initialize()
     assert kennfeld_file(entry.data) is None
     assert power.map(0, 350) is None
     entry.runtime_data = SimpleNamespace(powermap=power)
-    coordinator = SimpleNamespace(
+    coordinator = MagicMock(
         last_update_success=True,
         data=SimpleNamespace(
             updated={"heat_pump_input", "system_input", "statistics_input"}
@@ -120,7 +125,8 @@ async def test_unmatched_model(hass: HomeAssistant, model: str) -> None:
     sensors = {
         item.key: WeishauptSensor(coordinator, item, entry)
         for item in get_entities(entry)
-        if (item.report_name, item.key)
+        if isinstance(item, SensorDescription)
+        and (item.report_name, item.key)
         in {
             ("heat_pump", "thermal_power"),
             ("statistics", "monthly_cop"),
@@ -236,7 +242,7 @@ async def test_manual_file_failure(
             (folder / manual).write_text, contents, "utf-8"
         )
     data = {CONF.MODEL: WSB_8, CONF.KENNFELD_FILE: manual}
-    power = PowerMap(SimpleNamespace(data=data), hass)
+    power = PowerMap(MagicMock(data=data), hass)
     await power.initialize()
     assert power.map(0, 350) is None
 
@@ -271,7 +277,7 @@ class Controller:
 )
 async def test_pump_profile(model: str, firmware: str, verified: bool) -> None:
     """Exercise actual probes, read plans, decoded values and entity availability."""
-    entry = SimpleNamespace(
+    entry = MagicMock(
         data={CONF.MODEL: model, CONF.FIRMWARE: firmware, CONF.MAC: "example"}
     )
     unit = Controller()
@@ -282,7 +288,8 @@ async def test_pump_profile(model: str, firmware: str, verified: bool) -> None:
     assert not hasattr(device, "heat_pump_config")
     descriptions = [d for d in get_entities(entry) if d.report_name == "heat_pump"]
     assert all(isinstance(d, SensorDescription) for d in descriptions)
-    pumps = [d for d in descriptions if d.update_report == "wsb_pump_settings"]
+    sensor_descriptions = [d for d in descriptions if isinstance(d, SensorDescription)]
+    pumps = [d for d in sensor_descriptions if d.update_report == "wsb_pump_settings"]
     if not verified:
         assert unit.holding == []
         assert not pumps
@@ -294,7 +301,7 @@ async def test_pump_profile(model: str, firmware: str, verified: bool) -> None:
     }
     with pytest.raises(AttributeError):
         await device.wsb_pump_settings.write("heating_pump_power_setpoint", 50)
-    coordinator = SimpleNamespace(last_update_success=True, data=report, device=device)
+    coordinator = MagicMock(last_update_success=True, data=report, device=device)
     sensors = [WeishauptSensor(coordinator, d, entry) for d in pumps]
     assert all(sensor.available for sensor in sensors)
     assert {s.description.key: s.native_value for s in sensors} == {
@@ -321,7 +328,7 @@ async def test_standard_registers_unchanged() -> None:
 async def test_estimate_from_raw_registers(hass: HomeAssistant) -> None:
     """Pass tenths through the actual decoder and back into the selected grid."""
     data = {CONF.MAC: "example", CONF.MODEL: WSB_8, CONF.KENNFELD_FILE: AUTO}
-    entry = SimpleNamespace(data=data)
+    entry = MagicMock(data=data)
     power = PowerMap(entry, hass)
     await power.initialize()
     entry.runtime_data = SimpleNamespace(powermap=power)
@@ -329,8 +336,12 @@ async def test_estimate_from_raw_registers(hass: HomeAssistant) -> None:
         Controller(), ["system", "heat_pump"], pump_layout=pump_layout(data)
     )
     report = await device.async_update()
-    coordinator = SimpleNamespace(device=device, data=report, last_update_success=True)
-    desc = next(e for e in get_entities(entry) if e.key == "thermal_power")
+    coordinator = MagicMock(device=device, data=report, last_update_success=True)
+    desc = next(
+        e
+        for e in get_entities(entry)
+        if isinstance(e, SensorDescription) and e.key == "thermal_power"
+    )
     sensor = WeishauptSensor(coordinator, desc, entry)
     assert device.system_input.intake_temperature == 7
     assert device.heat_pump_input.flow_temperature == 37
@@ -342,7 +353,7 @@ async def test_estimate_from_raw_registers(hass: HomeAssistant) -> None:
 
 def test_cleanup_heat_pump_layout_entities() -> None:
     """Switching layouts removes only entities owned by other layouts."""
-    entry = SimpleNamespace(
+    entry = MagicMock(
         entry_id="entry-1",
         data={CONF.MAC: "aa:bb:cc:dd:ee:ff"},
     )
@@ -379,7 +390,7 @@ def test_cleanup_heat_pump_layout_entities() -> None:
 
 def test_cleanup_heat_pump_layout_entities_without_mac() -> None:
     """Skip cleanup safely if the entry has no MAC address."""
-    entry = SimpleNamespace(entry_id="entry-1", data={})
+    entry = MagicMock(entry_id="entry-1", data={})
     with patch(
         "custom_components.weishaupt_modbus.migrate_helpers.er.async_get",
     ) as get_registry:

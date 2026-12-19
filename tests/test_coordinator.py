@@ -2,7 +2,6 @@
 
 import asyncio
 from datetime import timedelta
-from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 from modbus_connection.exceptions import ModbusError
@@ -19,11 +18,13 @@ from homeassistant.helpers.update_coordinator import UpdateFailed
 
 
 @pytest.mark.asyncio
-async def test_partial_update_failure_is_logged(hass: HomeAssistant, caplog):
+async def test_partial_update_failure_is_logged(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+) -> None:
     """Test that failed reports are logged."""
     device = MagicMock()
 
-    error = RuntimeError("test failure")
+    error = ModbusError("test failure")
     device.async_update = AsyncMock(
         return_value=UpdateReport(
             updated={"system"},
@@ -106,7 +107,7 @@ async def test_recovered_report_is_logged(
 
 def test_scan_interval_defaults_and_options() -> None:
     """Return the configured option interval or the default."""
-    assert scan_interval(SimpleNamespace(options={})) == CONST.SCAN_INTERVAL
+    assert scan_interval(MagicMock(options={})) == CONST.SCAN_INTERVAL
     assert scan_interval(
-        SimpleNamespace(options={CONST.OPTION_SCAN_INTERVAL: 45})
+        MagicMock(options={CONST.OPTION_SCAN_INTERVAL: 45})
     ) == timedelta(seconds=45)

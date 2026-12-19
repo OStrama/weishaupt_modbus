@@ -18,9 +18,7 @@ def create_switch(write_enabled: bool = False) -> WeishauptWriteEnableSwitch:
     config_entry = MagicMock()
     config_entry.data = {CONF.MAC: "AA:BB:CC:DD:EE:FF"}
     config_entry.runtime_data.write_enabled = write_enabled
-    switch = WeishauptWriteEnableSwitch(config_entry)
-    switch.async_write_ha_state = MagicMock()
-    return switch
+    return WeishauptWriteEnableSwitch(config_entry)
 
 
 @pytest.mark.asyncio
@@ -44,6 +42,7 @@ def test_switch_attributes() -> None:
     assert switch.unique_id == "AA:BB:CC:DD:EE:FF_system_modbus_write_enabled"
     assert switch.translation_key == "system_modbus_write_enabled"
     assert switch.entity_category == EntityCategory.CONFIG
+    assert switch.device_info is not None
     assert switch.device_info["identifiers"] == {
         (CONST.DOMAIN, "AA:BB:CC:DD:EE:FF_system")
     }
@@ -55,16 +54,23 @@ async def test_switch_turn_on_off_toggles_write_flag() -> None:
     switch = create_switch()
     runtime_data = switch._config_entry.runtime_data
 
-    assert switch.is_on is False
+    def is_on() -> bool | None:
+        return switch.is_on
 
-    await switch.async_turn_on()
-    assert runtime_data.write_enabled is True
-    assert switch.is_on is True
+    def write_enabled() -> bool:
+        return bool(runtime_data.write_enabled)
 
-    await switch.async_turn_off()
-    assert runtime_data.write_enabled is False
-    assert switch.is_on is False
-    assert switch.async_write_ha_state.call_count == 2
+    with patch.object(switch, "async_write_ha_state") as mock_write_ha_state:
+        assert is_on() is False
+
+        await switch.async_turn_on()
+        assert write_enabled() is True
+        assert is_on() is True
+
+        await switch.async_turn_off()
+        assert write_enabled() is False
+        assert is_on() is False
+        assert mock_write_ha_state.call_count == 2
 
 
 @pytest.mark.asyncio
@@ -76,7 +82,9 @@ async def test_switch_turn_on_off_toggles_write_flag() -> None:
         (SimpleNamespace(state=STATE_ON), True),
     ],
 )
-async def test_switch_restores_last_state(last_state, expected: bool) -> None:
+async def test_switch_restores_last_state(
+    last_state: SimpleNamespace | None, expected: bool
+) -> None:
     """Test restore on startup; without a stored state writes stay enabled."""
     switch = create_switch(write_enabled=not expected)
 
