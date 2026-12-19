@@ -105,11 +105,11 @@ jobs:
 
       - name: Run ruff format check
         run: |
-          ruff format --check custom_components/
+          ruff format --check custom_components/ tests/
 
       - name: Run ruff lint
         run: |
-          ruff check custom_components/
+          ruff check custom_components/ tests/
 
   mypy:
     name: Check typing with mypy
@@ -147,4 +147,4 @@ jobs:
 
       - name: Run mypy
         run: |
-          mypy custom_components/
+          mypy custom_components/ tests/
