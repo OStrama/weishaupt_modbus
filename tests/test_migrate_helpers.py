@@ -314,3 +314,40 @@ def test_cleanup_disabled_entities_removes_disabled_hk_and_webif() -> None:
         "dev_hk2",
         "dev_webif_wp",
     ]
+
+
+def test_cleanup_disabled_entities_skips_without_valid_mac() -> None:
+    """Skip cleanup when the entry has no valid MAC address."""
+    config_entry = MagicMock()
+    config_entry.data = {CONF.MAC: "CHANGEME"}
+    with patch(
+        "custom_components.weishaupt_modbus.migrate_helpers.er.async_get"
+    ) as entity_get:
+        cleanup_disabled_entities(config_entry, MagicMock())
+    entity_get.assert_not_called()
+
+
+def test_cleanup_disabled_entities_when_all_enabled() -> None:
+    """Skip registry scans when every optional subsystem is enabled."""
+    config_entry = MagicMock()
+    config_entry.data = {
+        CONF.MAC: "aa:bb:cc:dd:ee:ff",
+        CONF.HK2: True,
+        CONF.HK3: True,
+        CONF.HK4: True,
+        CONF.HK5: True,
+        CONF.CB_WEBIF: True,
+        CONF.CB_WEBIF_HK1: True,
+        CONF.CB_WEBIF_HK2: True,
+        CONF.CB_WEBIF_HK3: True,
+        CONF.CB_WEBIF_HK4: True,
+        CONF.CB_WEBIF_HK5: True,
+        CONF.CB_WEBIF_WP: True,
+        CONF.CB_WEBIF_2WEZ: True,
+        CONF.CB_WEBIF_SATISTICS: True,
+    }
+    with patch(
+        "custom_components.weishaupt_modbus.migrate_helpers.er.async_get"
+    ) as entity_get:
+        cleanup_disabled_entities(config_entry, MagicMock())
+    entity_get.assert_not_called()

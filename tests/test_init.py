@@ -513,3 +513,14 @@ async def test_async_remove_config_entry_device() -> None:
         await async_remove_config_entry_device(hass, entry, disabled_webif_device)
         is True
     )
+
+
+@pytest.mark.asyncio
+async def test_async_remove_config_entry_device_without_mac() -> None:
+    """Allow device removal when the entry has no valid MAC address."""
+    hass = MagicMock()
+    entry = MagicMock()
+    entry.data = {CONF.MAC: "CHANGEME"}
+    device = MagicMock(identifiers={(CONST.DOMAIN, "anything")})
+
+    assert await async_remove_config_entry_device(hass, entry, device) is True
