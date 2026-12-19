@@ -75,6 +75,14 @@ CONST_TEMP_HEATING = NumberParams(
     native_unit_of_measurement=UnitOfTemperature.CELSIUS,
 )
 
+CONST_TEMP_COOLING = NumberParams(
+    device_class=NumberDeviceClass.TEMPERATURE,
+    native_min_value=16,
+    native_max_value=28,
+    native_step=0.5,
+    native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+)
+
 SUMMER_WINTER_SWITCH_TEMPERATURE = NumberParams(
     device_class=NumberDeviceClass.TEMPERATURE,
     native_min_value=3,

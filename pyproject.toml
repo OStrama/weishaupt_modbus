@@ -1,37 +1,3 @@
-[project]
-name = "Weishaupt WBB"
-version = "20.0.0"
-license = "MIT"
-license-files = ["LICENSE", "LICENSE"]
-description = "HA integration lets you monitor and control your weishaupt heatpump through modbus"
-readme = "README.md"
-authors = [
-    {   name = "OStrama",  email = "none@none.com" },
-    {   name = "MadOne",   email = "none@none.com" }
-]
-keywords = ["home", "automation"]
-classifiers = [
-  "Development Status :: 5 - Production/Stable",
-  "Intended Audience :: End Users/Desktop",
-  "Intended Audience :: Developers",
-  "Operating System :: OS Independent",
-  "Programming Language :: Python :: 3.13",
-  "Topic :: Home Automation",
-]
-requires-python = ">=3.13.2"
-dependencies = [
-  "pymodbus==3.8.3",
-  "voluptuous==0.15.2",
-  "beautifulsoup4==4.13.4",
-  "weishaupt-webif-api>=0.1.3"
-]
-
-[project.urls]
-"Homepage" = "https://github.com/OStrama/weishaupt_modbus"
-"Source Code" = "https://github.com/OStrama/weishaupt_modbus"
-"Bug Reports" = "https://github.com/OStrama/weishaupt_modbus/issues"
-"Forum" = "https://github.com/OStrama/weishaupt_modbus/discussions"
-
 [tool.pylint.MAIN]
 py-version = "3.13"
 # Use a conservative default here; 2 should speed up most setups and not hurt
@@ -181,7 +147,7 @@ disable = [
   "redefined-builtin",                 # A001
   "try-except-raise",                  # TRY302
   "unused-argument",                   # ARG001, we don't use it
-  "unused-format-string-argument",     #F507
+  "unused-format-string-argument",     # F507
   "unused-format-string-key",          # F504
   "unused-import",                     # F401
   "unused-variable",                   # F841
@@ -196,7 +162,7 @@ disable = [
   "missing-final-newline",             # W292
   "missing-function-docstring",        # D103
   "missing-module-docstring",          # D100
-  "multiple-imports",                  #E401
+  "multiple-imports",                  # E401
   "singleton-comparison",              # E711, E712
   "subprocess-run-check",              # PLW1510
   "superfluous-parens",                # UP034
@@ -207,7 +173,6 @@ disable = [
   "unnecessary-pass",                  # PIE790
   "unneeded-not",                      # SIM208
   "useless-import-alias",              # PLC0414
-  "wrong-import-order",                # I001
   "wrong-import-position",             # E402
   "comparison-of-constants",           # PLR0133
   "comparison-with-itself",            # PLR0124
@@ -329,7 +294,6 @@ enable = [
   "use-symbolic-message-instead",
 ]
 
-
 [tool.pylint.REPORTS]
 score = false
 
@@ -341,6 +305,7 @@ mixin-class-rgx = ".*[Mm]ix[Ii]n"
 
 [tool.pylint.FORMAT]
 expected-line-ending-format = "LF"
+
 [tool.pylint.EXCEPTIONS]
 overgeneral-exceptions = [
   "builtins.BaseException",

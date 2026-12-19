@@ -369,24 +369,8 @@ class ConfigFlow(
                 if self._stored_data.get(CONF.CB_WEBIF):
                     return await self.async_step_webif()
 
-                # If CB_WEBIF is false, clear any stale WebIF settings
-                # from stored data.
-                for key in [
-                    CONF.CB_WEBIF_MOCKUP_DATA,
-                    CONF.USERNAME,
-                    CONF.PASSWORD,
-                    CONF.WEBIF_TOKEN,
-                    CONF.CB_WEBIF_HK1,
-                    CONF.CB_WEBIF_HK2,
-                    CONF.CB_WEBIF_HK3,
-                    CONF.CB_WEBIF_HK4,
-                    CONF.CB_WEBIF_HK5,
-                    CONF.CB_WEBIF_WP,
-                    CONF.CB_WEBIF_2WEZ,
-                    CONF.CB_WEBIF_SATISTICS,
-                ]:
-                    self._stored_data.pop(key, None)
-
+                # Keep existing WebIF settings when disabled so re-enabling
+                # WebIF later does not require re-entering credentials/options.
                 return self.async_update_and_abort(
                     entry=self._reconfigure_entry,
                     title=self._stored_data[CONF.HOST],

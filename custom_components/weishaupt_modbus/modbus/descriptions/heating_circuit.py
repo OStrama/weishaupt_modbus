@@ -13,13 +13,14 @@ from .description import (
     SensorDescription,
 )
 from .params import (
+    CONST_TEMP_COOLING,
+    CONST_TEMP_HEATING,
     EMPTY,
     HEATING_CURVE,
     HUMIDITY,
     ROOM_TEMP_COMFORT,
     ROOM_TEMP_LOW,
     ROOM_TEMP_NORMAL,
-    ROOM_TEMPERATURE,
     SUMMER_WINTER_SWITCH_TEMPERATURE,
     TEMPERATURE,
 )
@@ -258,7 +259,7 @@ def _heating_circuit_entities(
         ),
         NumberDescription(
             key="constant_heating_temperature",
-            params=ROOM_TEMPERATURE,
+            params=CONST_TEMP_HEATING,
             report_name=report_name,
             value_fn=lambda device: (
                 device.heating_circuit_configs[circuit].constant_heating_temperature
@@ -272,7 +273,7 @@ def _heating_circuit_entities(
         ),
         NumberDescription(
             key="constant_heating_lowering_temperature",
-            params=ROOM_TEMPERATURE,
+            params=CONST_TEMP_HEATING,
             report_name=report_name,
             value_fn=lambda device: (
                 device.heating_circuit_configs[
@@ -288,7 +289,7 @@ def _heating_circuit_entities(
         ),
         NumberDescription(
             key="constant_cooling_temperature",
-            params=ROOM_TEMPERATURE,
+            params=CONST_TEMP_COOLING,
             report_name=report_name,
             value_fn=lambda device: (
                 device.heating_circuit_configs[circuit].constant_cooling_temperature
