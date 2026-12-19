@@ -1,116 +1,91 @@
 #!/usr/bin/env python3
-"""Patch missing translation keys in de.json, en.json, and nl.json."""
+"""Patch async_step_webif reconfigure handling in config_flow.py."""
 
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 import sys
-from typing import Any
 
-TRANSLATIONS: dict[str, dict[str, Any]] = {
-    "de.json": {
-        "reconfigure_mac": "MAC-Adresse",
-        "heat_pump_power_consumption": {"name": "Leistungsaufnahme"},
-    },
-    "en.json": {
-        "reconfigure_mac": "MAC address",
-        "heat_pump_power_consumption": {"name": "Power consumption"},
-    },
-    "nl.json": {
-        "reconfigure_mac": "MAC-adres",
-        "heat_pump_power_consumption": {"name": "Opgenomen vermogen"},
-    },
-}
+OLD_BLOCK = """\
+            # If we are in a reconfigure flow, finalize the updates
+            if self._reconfigure_entry:
+                return self.async_update_and_abort(
+                    entry=self._reconfigure_entry,
+                    data_updates=self._stored_data,
+                )"""
+
+NEW_BLOCK = """\
+            # If we are in a reconfigure flow, finalize the updates
+            if self._reconfigure_entry:
+                return self.async_update_and_abort(
+                    entry=self._reconfigure_entry,
+                    title=self._stored_data[CONF.HOST],
+                    data_updates=self._stored_data,
+                    unique_id=self._stored_data.get(CONF.MAC)
+                    or self._reconfigure_entry.unique_id,
+                )"""
 
 
-def resolve_translations_dir(raw_path: Path) -> Path:
-    """Locate the translations directory from the repo root or integration dir."""
+def resolve_config_flow(raw_path: Path) -> Path:
+    """Locate config_flow.py from repo root, integration dir, or file path."""
     candidates = (
         raw_path,
-        raw_path / "translations",
-        raw_path / "custom_components" / "weishaupt_modbus" / "translations",
+        raw_path / "config_flow.py",
+        raw_path / "custom_components" / "weishaupt_modbus" / "config_flow.py",
     )
     for candidate in candidates:
-        if (candidate / "de.json").is_file():
+        if candidate.is_file() and candidate.name == "config_flow.py":
             return candidate
-    raise FileNotFoundError(
-        f"Could not find translations/de.json under {raw_path.resolve()}"
-    )
-
-
-def patch_file(
-    path: Path,
-    patch_data: dict[str, Any],
-    *,
-    dry_run: bool,
-) -> bool:
-    """Add missing keys to a single translation JSON file."""
-    data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
-    changes: list[str] = []
-
-    reconfigure_data = (
-        data.setdefault("config", {})
-        .setdefault("step", {})
-        .setdefault("reconfigure", {})
-        .setdefault("data", {})
-    )
-    if "mac" not in reconfigure_data:
-        reconfigure_data["mac"] = patch_data["reconfigure_mac"]
-        changes.append("config.step.reconfigure.data.mac")
-
-    sensor_entities = data.setdefault("entity", {}).setdefault("sensor", {})
-    if "heat_pump_power_consumption" not in sensor_entities:
-        sensor_entities["heat_pump_power_consumption"] = patch_data[
-            "heat_pump_power_consumption"
-        ]
-        changes.append("entity.sensor.heat_pump_power_consumption")
-
-    if not changes:
-        print(f"UNCHANGED {path}")
-        return False
-
-    rendered = json.dumps(data, indent=4, ensure_ascii=False) + "\n"
-    if dry_run:
-        print(f"WOULD UPDATE {path}: {', '.join(changes)}")
-    else:
-        path.write_text(rendered, encoding="utf-8")
-        print(f"UPDATED {path}: {', '.join(changes)}")
-    return True
+    raise FileNotFoundError(f"Could not find config_flow.py under {raw_path.resolve()}")
 
 
 def main() -> int:
-    """Run the translation patch."""
+    """Apply the patch to config_flow.py."""
     parser = argparse.ArgumentParser(
-        description="Add missing Weishaupt Modbus translation keys."
+        description="Patch async_step_webif reconfigure title/unique_id updates."
     )
     parser.add_argument(
         "path",
         nargs="?",
         default=Path(),
         type=Path,
-        help="Repository root, integration directory, or translations directory (default: .)",
+        help="Repository root, integration directory, or config_flow.py (default: .)",
     )
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Preview changes without modifying files.",
+        help="Preview changes without modifying config_flow.py.",
     )
     args = parser.parse_args()
 
     try:
-        translations_dir = resolve_translations_dir(args.path)
+        target = resolve_config_flow(args.path)
     except FileNotFoundError as err:
         print(f"Error: {err}", file=sys.stderr)
         return 1
 
-    for filename, patch_data in TRANSLATIONS.items():
-        file_path = translations_dir / filename
-        if not file_path.is_file():
-            print(f"Error: missing translation file: {file_path}", file=sys.stderr)
-            return 1
-        patch_file(file_path, patch_data, dry_run=args.dry_run)
+    content = target.read_text(encoding="utf-8")
+
+    if NEW_BLOCK in content:
+        print(f"UNCHANGED {target}")
+        return 0
+
+    count = content.count(OLD_BLOCK)
+    if count != 1:
+        print(
+            f"Error: expected 1 occurrence of target block in {target}, found {count}",
+            file=sys.stderr,
+        )
+        return 1
+
+    updated = content.replace(OLD_BLOCK, NEW_BLOCK, 1)
+
+    if args.dry_run:
+        print(f"WOULD UPDATE {target}")
+    else:
+        target.write_text(updated, encoding="utf-8")
+        print(f"UPDATED {target}")
 
     return 0
 

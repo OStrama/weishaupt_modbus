@@ -296,7 +296,10 @@ class ConfigFlow(
             if self._reconfigure_entry:
                 return self.async_update_and_abort(
                     entry=self._reconfigure_entry,
+                    title=self._stored_data[CONF.HOST],
                     data_updates=self._stored_data,
+                    unique_id=self._stored_data.get(CONF.MAC)
+                    or self._reconfigure_entry.unique_id,
                 )
 
             # Standard creation path
