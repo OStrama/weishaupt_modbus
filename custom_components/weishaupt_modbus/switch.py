@@ -26,7 +26,7 @@ async def async_setup_entry(
     async_add_entities([WeishauptWriteEnableSwitch(config_entry)])
 
 
-class WeishauptWriteEnableSwitch(SwitchEntity, RestoreEntity):
+class WeishauptWriteEnableSwitch(RestoreEntity, SwitchEntity):
     """Enable or lock writing values to the heat pump via Modbus.
 
     While off, all number and select entities reject writes.

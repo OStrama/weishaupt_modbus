@@ -12,10 +12,8 @@ from modbus_connection.exceptions import (
 )
 from modbus_connection.model import Component, ResolvedField
 
-from custom_components.weishaupt_modbus.profiles import PumpLayout
-
 from .domestic_hot_water import DomesticHotWaterConfig, DomesticHotWaterInput
-from .heat_pump import HeatPumpConfig, HeatPumpInput, WsbPumpSettings
+from .heat_pump import HeatPumpConfig, HeatPumpInput, PumpLayout, WsbPumpSettings
 from .heating_circuit import HeatingCircuitConfig, HeatingCircuitInput
 from .io import IOConfig, IOInput
 from .second_heat_source import SecondHeatSourceConfig, SecondHeatSourceInput

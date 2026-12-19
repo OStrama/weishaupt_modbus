@@ -29,8 +29,16 @@ class WebifSensor(CoordinatorEntity[WeishauptWebifCoordinator], SensorEntity):
 
         self.description = description
         self._mac = config_entry.data[CONF.MAC]
-        self._model = config_entry.data.get(CONF.MODEL)
-        self._firmware = config_entry.data.get(CONF.FIRMWARE)
+        model = config_entry.data.get(CONF.MODEL)
+        self._model = (
+            model if isinstance(model, str) and model and model != UNKNOWN else None
+        )
+        firmware = config_entry.data.get(CONF.FIRMWARE)
+        self._firmware = (
+            firmware
+            if isinstance(firmware, str) and firmware and firmware != UNKNOWN
+            else None
+        )
 
         self._attr_has_entity_name = True
         self._attr_unique_id = (
@@ -74,7 +82,7 @@ class WebifSensor(CoordinatorEntity[WeishauptWebifCoordinator], SensorEntity):
                 (CONST.DOMAIN, f"{self._mac}_webif_{report_name}"),
             },
             translation_key=f"dev_webif_{report_name}",
-            sw_version=self._firmware if self._firmware != UNKNOWN else None,
-            model=self._model if self._model != UNKNOWN else None,
+            sw_version=self._firmware,
+            model=self._model,
             manufacturer="Weishaupt",
         )

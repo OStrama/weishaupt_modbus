@@ -2,7 +2,11 @@
 
 import pytest
 
-from custom_components.weishaupt_modbus.firmware import FirmwareRule, parse_firmware
+from custom_components.weishaupt_modbus.firmware import (
+    FirmwareRule,
+    normalize_firmware,
+    parse_firmware,
+)
 from custom_components.weishaupt_modbus.profiles import WSB_8, WSB_PUMP_RULE
 
 
@@ -53,3 +57,11 @@ def test_wsb_pump_rule() -> None:
     assert not WSB_PUMP_RULE.matches("WSB 6-A-RME-AI", "V5.2 R14")
     for version in ("V5.2", "V5.2 R13", "V5.2 R15", "V5.3", "5.2 R14 test"):
         assert not WSB_PUMP_RULE.matches(WSB_8, version)
+
+
+def test_normalize_firmware_edge_cases() -> None:
+    """Handle None, unknown casing, partial versions and full revisions."""
+    assert normalize_firmware(None) == ""
+    assert normalize_firmware("  Unknown ") == "unknown"
+    assert normalize_firmware(" V5.2 ") == "V5.2"
+    assert normalize_firmware("5.2 R4") == "WWP-CPU COM V5.2 R04"

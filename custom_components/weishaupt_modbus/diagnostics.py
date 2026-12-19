@@ -8,6 +8,7 @@ from homeassistant.helpers.redact import async_redact_data
 
 from .configentry import MyData
 from .const import CONF
+from .profiles import kennfeld_file, pump_layout
 
 TO_REDACT = {
     CONF.HOST,
@@ -37,6 +38,11 @@ async def async_get_config_entry_diagnostics(
                 },
             },
         },
+        "profile": {
+            "pump_layout": pump_layout(entry.data).name,
+            "kennfeld_file": kennfeld_file(entry.data),
+        },
+        "write_enabled": runtime_data.write_enabled,
         "webif": {
             "enabled": runtime_data.webif_api is not None,
             "coordinator_available": runtime_data.webif_coordinator is not None,

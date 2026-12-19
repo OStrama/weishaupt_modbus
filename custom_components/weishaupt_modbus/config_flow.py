@@ -43,6 +43,7 @@ async def build_kennfeld_list(hass: HomeAssistant) -> list[str]:
     if not kennfelder:
         kennfelder.append("weishaupt_wbb_kennfeld.json")
 
+    kennfelder.sort()
     return kennfelder
 
 
@@ -95,6 +96,9 @@ class ConfigFlow(
     ) -> probatio.Schema:
         """Build the core configuration schema."""
         model = self._stored_data.get(CONF.MODEL, UNKNOWN)
+        models = [UNKNOWN, *MODEL_CURVES]
+        if model not in models:
+            models.append(model)
         firmware = self._stored_data.get(CONF.FIRMWARE, UNKNOWN)
         versions = [UNKNOWN, CPU_52_R14]
         if firmware not in versions:
@@ -132,7 +136,7 @@ class ConfigFlow(
                 ),
                 probatio.Optional(CONF.MODEL, default=model): SelectSelector(
                     SelectSelectorConfig(
-                        options=[UNKNOWN, *MODEL_CURVES],
+                        options=models,
                         translation_key="model",
                         mode=SelectSelectorMode.DROPDOWN,
                     )

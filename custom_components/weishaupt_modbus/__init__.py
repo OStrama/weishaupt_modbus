@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from .configentry import MyConfigEntry, MyData
 from .const import CONF, CONST
 from .kennfeld.kennfeld import PowerMap
-from .migrate_helpers import migrate_entities
+from .migrate_helpers import cleanup_heat_pump_layout_entities, migrate_entities
 from .modbus.coordinator import WeishauptCoordinator
 from .modbus.weishaupt_modbus_client.model.device import Weishaupt
 from .profiles import pump_layout
@@ -103,7 +103,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: MyConfigEntry) -> bool:
         params,
         1,
     )
-    device = Weishaupt(unit, readings, pump_layout=pump_layout(entry.data))
+    layout = pump_layout(entry.data)
+    cleanup_heat_pump_layout_entities(entry, hass, layout)
+    device = Weishaupt(unit, readings, pump_layout=layout)
     weishaupt_coordinator = WeishauptCoordinator(
         hass=hass,
         # entry=entry,

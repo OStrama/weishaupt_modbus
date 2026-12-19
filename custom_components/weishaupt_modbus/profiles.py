@@ -1,11 +1,11 @@
 """Model-specific operation maps and verified controller capabilities."""
 
 from collections.abc import Mapping
-from enum import Enum, auto
 from typing import Any
 
 from .const import CONF
 from .firmware import FirmwareRule
+from .modbus.weishaupt_modbus_client.model.heat_pump import PumpLayout
 
 UNKNOWN = "unknown"
 AUTO = "auto"
@@ -30,14 +30,6 @@ WBB_MODELS = {
 MODEL_CURVES = {**WSB_MODELS, **WBB_MODELS}
 
 
-class PumpLayout(Enum):
-    """Select the same register layout for probing, polling and HA entities."""
-
-    STANDARD = auto()
-    WSB_UNVERIFIED = auto()
-    WSB_43103 = auto()
-
-
 def pump_layout(data: Mapping[str, Any]) -> PumpLayout:
     """Keep existing entries on their original layout until explicitly configured."""
     model = data.get(CONF.MODEL, UNKNOWN)
@@ -51,6 +43,6 @@ def pump_layout(data: Mapping[str, Any]) -> PumpLayout:
 def kennfeld_file(data: Mapping[str, Any]) -> str | None:
     """Keep manual selections, including files saved by older versions."""
     choice = data.get(CONF.KENNFELD_FILE)
-    if choice and choice != AUTO:
+    if isinstance(choice, str) and choice and choice != AUTO:
         return choice
     return MODEL_CURVES.get(data.get(CONF.MODEL, UNKNOWN))

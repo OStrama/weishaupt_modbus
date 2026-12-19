@@ -2,12 +2,15 @@
 
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
 from custom_components.weishaupt_modbus.const import CONF, CONST
 from custom_components.weishaupt_modbus.kennfeld.kennfeld import PowerMap
+from custom_components.weishaupt_modbus.migrate_helpers import (
+    cleanup_heat_pump_layout_entities,
+)
 from custom_components.weishaupt_modbus.modbus.descriptions.all import get_entities
 from custom_components.weishaupt_modbus.modbus.descriptions.description import (
     SensorDescription,
@@ -206,10 +209,16 @@ async def test_reconfigure_legacy_map(
 @pytest.mark.parametrize(
     "contents", [None, "{", "[]", '{"compiled_grid":{"0":["oops",5]}}']
 )
-async def test_manual_file_failure(hass: HomeAssistant, contents: str | None) -> None:
+async def test_manual_file_failure(
+    hass: HomeAssistant,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    contents: str | None,
+) -> None:
     """Never substitute an automatic map for a missing or invalid manual choice."""
-    folder = Path(hass.config.path("custom_components", CONST.DOMAIN, "kennfeld"))
-    await hass.async_add_executor_job(folder.mkdir, 0o755, True)
+    monkeypatch.setattr(hass.config, "config_dir", str(tmp_path))
+    folder = tmp_path / "custom_components" / CONST.DOMAIN / "kennfeld"
+    await hass.async_add_executor_job(folder.mkdir, 0o755, True, True)
     manual = "custom_kennfeld.json"
     if contents is not None:
         await hass.async_add_executor_job(
@@ -317,3 +326,40 @@ async def test_estimate_from_raw_registers(hass: HomeAssistant) -> None:
     assert sensor.native_value == pytest.approx(1257.5568)
     coordinator.data = SimpleNamespace(updated={"heat_pump_input"})
     assert not sensor.available
+
+
+def test_cleanup_heat_pump_layout_entities() -> None:
+    """Switching layouts removes only entities owned by other layouts."""
+    entry = SimpleNamespace(
+        entry_id="entry-1",
+        data={CONF.MAC: "aa:bb:cc:dd:ee:ff"},
+    )
+    old_number = SimpleNamespace(
+        entity_id="number.heating_pump_power_setpoint",
+        domain="number",
+        unique_id="aa:bb:cc:dd:ee:ff_heat_pump_heating_pump_power_setpoint",
+    )
+    wsb_sensor = SimpleNamespace(
+        entity_id="sensor.heating_pump_power_setpoint",
+        domain="sensor",
+        unique_id="aa:bb:cc:dd:ee:ff_heat_pump_heating_pump_power_setpoint",
+    )
+    common_sensor = SimpleNamespace(
+        entity_id="sensor.flow_temperature",
+        domain="sensor",
+        unique_id="aa:bb:cc:dd:ee:ff_heat_pump_flow_temperature",
+    )
+    registry = MagicMock()
+    registry.entities.get_entries_for_config_entry_id.return_value = [
+        old_number,
+        wsb_sensor,
+        common_sensor,
+    ]
+
+    with patch(
+        "custom_components.weishaupt_modbus.migrate_helpers.er.async_get",
+        return_value=registry,
+    ):
+        cleanup_heat_pump_layout_entities(entry, MagicMock(), PumpLayout.WSB_43103)
+
+    registry.async_remove.assert_called_once_with(old_number.entity_id)

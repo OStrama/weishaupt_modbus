@@ -5,6 +5,17 @@ import logging
 
 from custom_components.weishaupt_modbus.configentry import MyConfigEntry
 from custom_components.weishaupt_modbus.const import CONF, CONST, DeviceConstants
+from custom_components.weishaupt_modbus.modbus.descriptions.description import (
+    EntityDescription,
+    NumberDescription,
+    SelectDescription,
+)
+from custom_components.weishaupt_modbus.modbus.descriptions.heat_pump import (
+    heat_pump_entities,
+)
+from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.heat_pump import (
+    PumpLayout,
+)
 
 # from homeassistant.components.device_tracker import config_entry
 from homeassistant.core import HomeAssistant
@@ -989,3 +1000,46 @@ def remove_heating_circuit_entities(
         deletions.extend(f"{old_name}5" for old_name, _new_key in HZ_UID_MAPPINGS)
 
     return tuple(deletions)
+
+
+def cleanup_heat_pump_layout_entities(
+    config_entry: MyConfigEntry,
+    hass: HomeAssistant,
+    layout: PumpLayout,
+) -> None:
+    """Remove heat pump entities belonging to other register layouts."""
+    mac = config_entry.data.get(CONF.MAC)
+    if not mac:
+        return
+
+    def _entity_key(description: EntityDescription) -> tuple[str, str]:
+        if isinstance(description, NumberDescription):
+            domain = "number"
+        elif isinstance(description, SelectDescription):
+            domain = "select"
+        else:
+            domain = "sensor"
+        return (domain, f"{mac}_{description.report_name}_{description.key}")
+
+    all_layout_entities = {
+        _entity_key(desc)
+        for candidate in PumpLayout
+        for desc in heat_pump_entities(candidate)
+    }
+    active_entities = {_entity_key(desc) for desc in heat_pump_entities(layout)}
+    stale_entities = all_layout_entities - active_entities
+    if not stale_entities:
+        return
+
+    entity_registry = er.async_get(hass)
+    for entity in list(
+        entity_registry.entities.get_entries_for_config_entry_id(config_entry.entry_id)
+    ):
+        if (entity.domain, entity.unique_id) in stale_entities:
+            _LOGGER.info(
+                "Removing entity not part of layout %s: %s (%s)",
+                layout.name,
+                entity.entity_id,
+                entity.unique_id,
+            )
+            entity_registry.async_remove(entity.entity_id)

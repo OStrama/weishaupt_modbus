@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from custom_components.weishaupt_modbus import number, select, sensor
+from custom_components.weishaupt_modbus import number, select, sensor, switch
 from custom_components.weishaupt_modbus.modbus.descriptions.description import (
     NumberDescription,
     SelectDescription,
@@ -123,3 +123,4 @@ def test_parallel_updates():
     assert number.PARALLEL_UPDATES == 1
     assert select.PARALLEL_UPDATES == 1
     assert sensor.PARALLEL_UPDATES == 0
+    assert switch.PARALLEL_UPDATES == 0

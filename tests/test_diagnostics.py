@@ -32,6 +32,7 @@ async def test_async_get_config_entry_diagnostics(
                 failed={"heating": RuntimeError("connection lost")},
             ),
         ),
+        write_enabled=True,
         webif_api=object(),
         webif_coordinator=object(),
     )
@@ -54,6 +55,11 @@ async def test_async_get_config_entry_diagnostics(
                 "failed": {"heating": "connection lost"},
             },
         },
+        "profile": {
+            "pump_layout": "STANDARD",
+            "kennfeld_file": None,
+        },
+        "write_enabled": True,
         "webif": {
             "enabled": True,
             "coordinator_available": True,
@@ -72,6 +78,7 @@ async def test_async_get_config_entry_diagnostics_webif_disabled(
             last_update_success=False,
             data=SimpleNamespace(updated=set(), failed={}),
         ),
+        write_enabled=False,
         webif_api=None,
         webif_coordinator=None,
     )

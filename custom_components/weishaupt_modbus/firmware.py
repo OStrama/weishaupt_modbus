@@ -20,11 +20,16 @@ def parse_firmware(value: str | None) -> Version | None:
     return release if match[3] is None else (*release, int(match[3]))
 
 
-def normalize_firmware(value: str) -> str:
+def normalize_firmware(value: str | None) -> str:
     """Preserve unrecognised controller labels without guessing a revision."""
-    version = parse_firmware(value)
+    if not isinstance(value, str):
+        return ""
+    cleaned = value.strip()
+    if cleaned.lower() == "unknown":
+        return "unknown"
+    version = parse_firmware(cleaned)
     if version is None or len(version) == 2:
-        return value.strip()
+        return cleaned
     major, minor, revision = version
     return f"WWP-CPU COM V{major}.{minor} R{revision:02d}"
 

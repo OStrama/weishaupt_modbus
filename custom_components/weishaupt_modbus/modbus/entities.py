@@ -45,8 +45,16 @@ class WeishauptEntity(CoordinatorEntity[WeishauptCoordinator]):
 
         self.description = description
         self._mac = config_entry.data[CONF.MAC]
-        self._model = config_entry.data.get(CONF.MODEL)
-        self._firmware = config_entry.data.get(CONF.FIRMWARE)
+        model = config_entry.data.get(CONF.MODEL)
+        self._model = (
+            model if isinstance(model, str) and model and model != UNKNOWN else None
+        )
+        firmware = config_entry.data.get(CONF.FIRMWARE)
+        self._firmware = (
+            firmware
+            if isinstance(firmware, str) and firmware and firmware != UNKNOWN
+            else None
+        )
         self._weishaupt_config_entry = config_entry
 
         self._attr_has_entity_name = True
@@ -61,7 +69,7 @@ class WeishauptEntity(CoordinatorEntity[WeishauptCoordinator]):
         """Return whether the entity is available."""
         component_name = f"{self.description.report_name}_{self._component_suffix}"
         if isinstance(self.description, SensorDescription):
-                    component_name = self.description.update_report or component_name
+            component_name = self.description.update_report or component_name
         return super().available and component_name in self.coordinator.data.updated
 
     @property
@@ -75,8 +83,8 @@ class WeishauptEntity(CoordinatorEntity[WeishauptCoordinator]):
                 (CONST.DOMAIN, f"{self._mac}_{report_name}"),
             },
             translation_key=f"dev_{report_name}",
-            sw_version=self._firmware if self._firmware != UNKNOWN else None,
-            model=self._model if self._model != UNKNOWN else None,
+            sw_version=self._firmware,
+            model=self._model,
             manufacturer="Weishaupt",
         )
 
@@ -257,9 +265,8 @@ class WeishauptSelect(WeishauptEntity, SelectEntity):
     @override
     async def async_select_option(self, option: str) -> None:
         """Set the selected option."""
-        value = self._option_to_value[option]
-
         self._ensure_write_enabled()
+        value = self._option_to_value[option]
         try:
             await self.description.set_value_fn(
                 self.coordinator.device,
