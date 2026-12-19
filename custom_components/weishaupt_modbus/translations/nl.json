@@ -77,7 +77,8 @@
                     "Poll 2. Wärmeerzeuger": "2e warmtebron ophalen?",
                     "Poll Statistik": "Statistieken ophalen?",
                     "host": "Host/IP-adres",
-                    "port": "Poort"
+                    "port": "Poort",
+                    "mac": "MAC-adres"
                 }
             },
             "webif": {
@@ -2304,6 +2305,9 @@
             },
             "heating_circuit5_adr31106": {
                 "name": "Adr. 311065"
+            },
+            "heat_pump_power_consumption": {
+                "name": "Opgenomen vermogen"
             }
         },
         "switch": {

@@ -77,7 +77,8 @@
                     "Poll 2. Wärmeerzeuger": "Wärmeerzeuger 2 abrufen?",
                     "Poll Statistik": "Statistik abrufen?",
                     "host": "Host/IP-Adresse",
-                    "port": "Port"
+                    "port": "Port",
+                    "mac": "MAC-Adresse"
                 }
             },
             "webif": {
@@ -2304,6 +2305,9 @@
             },
             "heating_circuit5_adr31106": {
                 "name": "Adr. 311065"
+            },
+            "heat_pump_power_consumption": {
+                "name": "Leistungsaufnahme"
             }
         },
         "switch": {
