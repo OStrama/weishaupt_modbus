@@ -136,7 +136,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          uv pip install --system -r requirements.txt "homeassistant==${{ env.HA_VERSION }}"
+          uv pip install --system -r requirements.txt pytest "homeassistant==${{ env.HA_VERSION }}"
           python -c 'import json; print("\n".join(json.load(open("custom_components/weishaupt_modbus/manifest.json"))["requirements"]))' | tr '\n' '\0' | xargs -0 -r uv pip install --system
 
       - name: Cache mypy
