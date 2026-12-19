@@ -279,7 +279,7 @@ class ConfigFlow(
 
                 except ConnectionFailed:
                     errors["base"] = "cannot_connect"
-                except Exception:  # noqa: BLE001
+                except Exception:
                     _LOGGER.exception("Unexpected error during configuration")
                     errors["base"] = "unknown"
         schema_page1 = await self._build_core_schema()
@@ -401,7 +401,7 @@ class ConfigFlow(
                 errors["base"] = "cannot_connect"
             except probatio.MacAddressInvalid:
                 errors[CONF.MAC] = "invalid_mac"
-            except Exception:  # noqa: BLE001
+            except Exception:
                 _LOGGER.exception("Unexpected error during reconfiguration")
                 errors["base"] = "unknown"
 
