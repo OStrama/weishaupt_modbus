@@ -44,3 +44,4 @@ www/local/weishaupt_modbus_powermap.svg
 
 
 patch.py
+config/patch.py
