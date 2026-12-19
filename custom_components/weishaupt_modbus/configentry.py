@@ -1,7 +1,5 @@
 """my config entry."""
 
-from __future__ import annotations  # noqa: TID251
-
 import asyncio
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
