@@ -1,9 +1,13 @@
 """Weishaupt heating circuit entity descriptions."""
 
+from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.device import (
+    Weishaupt,
+)
 from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.enums import (
     HeatingCircuitConfiguration,
     HeatingCircuitDemand,
     HeatingCircuitOperation,
+    HeatPumpOperation,
 )
 
 from .description import (
@@ -24,6 +28,42 @@ from .params import (
     SUMMER_WINTER_SWITCH_TEMPERATURE,
     TEMPERATURE,
 )
+
+_DIRECT_CIRCUIT_CONFIGS = frozenset(
+    {
+        HeatingCircuitConfiguration.PUMP_CIRCUIT,
+        HeatingCircuitConfiguration.PUMP_SETPOINT,
+    }
+)
+
+_FEED_TEMP_FALLBACK_OPERATIONS = frozenset(
+    {
+        HeatPumpOperation.MANUAL_HEATING,
+        HeatPumpOperation.MANUAL_COOLING,
+        HeatPumpOperation.ELEVATED_OPERATION,
+        HeatPumpOperation.FROST_PROTECTION,
+        HeatPumpOperation.HEATING,
+        HeatPumpOperation.COOLING,
+        HeatPumpOperation.PASSIVE_COOLING,
+        HeatPumpOperation.SCREED_PROGRAM,
+        HeatPumpOperation.LOWERING,
+        HeatPumpOperation.HEATING_SGR,
+    }
+)
+
+
+def _flow_temperature_value(device: Weishaupt, circuit: int) -> float | None:
+    """Return circuit flow temperature, or heat pump feed on unmixed circuits."""
+    circuit_flow = device.heating_circuit_inputs[circuit].flow_temperature
+    if circuit_flow is not None:
+        return circuit_flow
+    configuration = device.heating_circuit_configs[circuit].configuration
+    if configuration not in _DIRECT_CIRCUIT_CONFIGS:
+        return None
+    operation = device.heat_pump_input.operation
+    if operation is None or operation not in _FEED_TEMP_FALLBACK_OPERATIONS:
+        return None
+    return device.heat_pump_input.flow_temperature
 
 
 def _half_hour_label(half_hours: int) -> str:
@@ -111,9 +151,7 @@ def _heating_circuit_entities(
             key="flow_temperature",
             params=TEMPERATURE,
             report_name=report_name,
-            value_fn=lambda device: (
-                device.heating_circuit_inputs[circuit].flow_temperature
-            ),
+            value_fn=lambda device: _flow_temperature_value(device, circuit),
         ),
         SensorDescription(
             key="adr31106",
