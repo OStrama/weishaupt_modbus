@@ -217,10 +217,11 @@ class PowerMap:
             except ImportError:
                 use_scipy = False
 
-        splines = []
+        splines: list[Any] = []
         for r_idx in range(len(known_t)):
+            spline: Any
             if use_scipy and CubicSpline is not None:
-                f = CubicSpline(known_x, known_y[r_idx], bc_type="natural")
+                spline = CubicSpline(known_x, known_y[r_idx], bc_type="natural")
             else:
                 _LOGGER.warning(
                     "SciPy fallback: Using Chebyshev interpolation for: %s",
@@ -228,8 +229,8 @@ class PowerMap:
                 )
                 from numpy.polynomial import Chebyshev  # noqa: PLC0415
 
-                f = Chebyshev.fit(known_x, known_y[r_idx], deg=8)
-            splines.append(f)
+                spline = Chebyshev.fit(known_x, known_y[r_idx], deg=8)
+            splines.append(spline)
 
         compiled_grid = {}
         for out_val_raw in raw_range:
@@ -254,8 +255,8 @@ class PowerMap:
         lines.append("}")
 
         try:
-            with filepath.open("w", encoding="utf-8") as f:
-                f.write("\n".join(lines))
+            with filepath.open("w", encoding="utf-8") as file:
+                file.write("\n".join(lines))
             _LOGGER.info(
                 "Injected and saved compact compiled grid back to: %s", filepath.name
             )

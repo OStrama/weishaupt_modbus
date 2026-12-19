@@ -41,3 +41,6 @@ Dockerfile.dev
 scripts/
 .ha_run.lock
 www/local/weishaupt_modbus_powermap.svg
+
+
+patch.py
