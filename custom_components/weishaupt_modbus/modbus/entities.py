@@ -6,6 +6,7 @@ from modbus_connection.exceptions import ModbusError
 
 from custom_components.weishaupt_modbus.configentry import MyConfigEntry
 from custom_components.weishaupt_modbus.const import CONF, CONST
+from custom_components.weishaupt_modbus.profiles import UNKNOWN, kennfeld_file
 from homeassistant.components.number import NumberEntity
 from homeassistant.components.select import SelectEntity
 from homeassistant.components.sensor import SensorEntity
@@ -44,6 +45,8 @@ class WeishauptEntity(CoordinatorEntity[WeishauptCoordinator]):
 
         self.description = description
         self._mac = config_entry.data[CONF.MAC]
+        self._model = config_entry.data.get(CONF.MODEL)
+        self._firmware = config_entry.data.get(CONF.FIRMWARE)
         self._weishaupt_config_entry = config_entry
 
         self._attr_has_entity_name = True
@@ -57,6 +60,8 @@ class WeishauptEntity(CoordinatorEntity[WeishauptCoordinator]):
     def available(self) -> bool:
         """Return whether the entity is available."""
         component_name = f"{self.description.report_name}_{self._component_suffix}"
+        if isinstance(self.description, SensorDescription):
+                    component_name = self.description.update_report or component_name
         return super().available and component_name in self.coordinator.data.updated
 
     @property
@@ -70,8 +75,8 @@ class WeishauptEntity(CoordinatorEntity[WeishauptCoordinator]):
                 (CONST.DOMAIN, f"{self._mac}_{report_name}"),
             },
             translation_key=f"dev_{report_name}",
-            sw_version="Device_SW_Version",
-            model="Device_model",
+            sw_version=self._firmware if self._firmware != UNKNOWN else None,
+            model=self._model if self._model != UNKNOWN else None,
             manufacturer="Weishaupt",
         )
 
@@ -106,6 +111,24 @@ class WeishauptSensor(WeishauptEntity, SensorEntity):
         )
         self._attr_suggested_display_precision = (
             description.params.suggested_display_precision
+        )
+
+        if description.key == "thermal_power":
+            self._attr_extra_state_attributes = {
+                "kennfeld_file": kennfeld_file(config_entry.data)
+            }
+
+    @property
+    @override
+    def available(self) -> bool:
+        """Keep estimates unavailable until both input reports and the map are ready."""
+        if not super().available:
+            return False
+        if self.description.calculated_value_fn is None:
+            return True
+        return (
+            "system_input" in self.coordinator.data.updated
+            and self.native_value is not None
         )
 
     @property

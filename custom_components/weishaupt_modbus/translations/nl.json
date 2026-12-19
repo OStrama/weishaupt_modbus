@@ -12,6 +12,11 @@
         },
         "step": {
             "user": {
+                "data_description": {
+                    "heat_pump_model": "Kies het volledige model op het typeplaatje voor het Modbus-profiel.",
+                    "controller_firmware": "Kies of voer de versie in, bijv. V5.2 R14. Bij onbekende versies vervallen versiegebonden meetwaarden.",
+                    "Kennfeld-File": "Een gekozen bestand heeft voorrang. Zonder passende kaart is het geschatte verwarmingsvermogen niet beschikbaar."
+                },
                 "data": {
                     "Device-Postfix": "Apparaat-achtervoegsel",
                     "Heizkreis 2": "2e verwarmingscircuit",
@@ -19,7 +24,9 @@
                     "Heizkreis 4": "4e verwarmingscircuit",
                     "Heizkreis 5": "5e verwarmingscircuit",
                     "Host": "Host/IP-adres",
-                    "Kennfeld-File": "Bestandsnaam werkingsschema",
+                    "heat_pump_model": "Warmtepompmodel",
+                    "controller_firmware": "Firmware van de regelaar",
+                    "Kennfeld-File": "Vermogenskaart (Kennfeld)",
                     "Name-Device-Prefix": "Naam apparaat-prefix",
                     "Name-Topic-Prefix": "Naam topic-prefix",
                     "Port": "Poort",
@@ -40,6 +47,11 @@
             },
             "reconfigure": {
                 "description": "Werk uw Modbus-configuratieparameters bij.",
+                "data_description": {
+                    "heat_pump_model": "Kies het volledige model op het typeplaatje voor het Modbus-profiel.",
+                    "controller_firmware": "Kies of voer de versie in, bijv. V5.2 R14. Bij onbekende versies vervallen versiegebonden meetwaarden.",
+                    "Kennfeld-File": "Een gekozen bestand heeft voorrang. Zonder passende kaart is het geschatte verwarmingsvermogen niet beschikbaar."
+                },
                 "data": {
                     "Device-Postfix": "Apparaat-achtervoegsel",
                     "Heizkreis 2": "2e verwarmingscircuit",
@@ -47,7 +59,9 @@
                     "Heizkreis 4": "4e verwarmingscircuit",
                     "Heizkreis 5": "5e verwarmingscircuit",
                     "Host": "Host/IP-adres",
-                    "Kennfeld-File": "Bestandsnaam werkingsschema",
+                    "heat_pump_model": "Warmtepompmodel",
+                    "controller_firmware": "Firmware van de regelaar",
+                    "Kennfeld-File": "Vermogenskaart (Kennfeld)",
                     "Name-Device-Prefix": "Naam apparaat-prefix",
                     "Name-Topic-Prefix": "Naam topic-prefix",
                     "Port": "Poort",
@@ -83,6 +97,23 @@
                     "Poll 2. Wärmeerzeuger": "2e warmtebron ophalen?",
                     "Poll Statistik": "Statistieken ophalen?"
                 }
+            }
+        }
+    },
+    "selector": {
+        "model": {
+            "options": {
+                "unknown": "Onbekend (standaardprofiel)"
+            }
+        },
+        "firmware": {
+            "options": {
+                "unknown": "Onbekend"
+            }
+        },
+        "kennfeld": {
+            "options": {
+                "auto": "Automatisch op basis van model"
             }
         }
     },
@@ -1912,6 +1943,15 @@
             },
             "statistics_cooling_energy_month": {
                 "name": "Koelenergie maand"
+            },
+            "heat_pump_heating_pump_power_setpoint": {
+                "name": "Streefwaarde pompvermogen verwarmen"
+            },
+            "heat_pump_cooling_pump_power_setpoint": {
+                "name": "Streefwaarde pompvermogen koelen"
+            },
+            "heat_pump_hot_water_pump_power_setpoint": {
+                "name": "Streefwaarde pompvermogen warm water"
             },
             "heat_pump_power_request": {
                 "name": "Vermogensvraag"

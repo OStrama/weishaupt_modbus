@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import logging
+from math import isfinite
 from pathlib import Path
 import shutil
 from typing import Any
@@ -10,7 +11,8 @@ from typing import Any
 import aiofiles
 
 from custom_components.weishaupt_modbus.configentry import MyConfigEntry
-from custom_components.weishaupt_modbus.const import CONF, CONST
+from custom_components.weishaupt_modbus.const import CONST
+from custom_components.weishaupt_modbus.profiles import kennfeld_file
 from homeassistant.core import HomeAssistant
 
 _LOGGER = logging.getLogger(__name__)
@@ -45,6 +47,29 @@ if not PYGAL_AVAILABLE:  # pragma: no cover
     )
 
 
+def _validate_map(data: dict[str, Any]) -> None:
+    """Reject malformed curves before they can affect sensor updates."""
+    if not isinstance(data, dict):
+        raise TypeError("Expected a power map object")
+    temperatures = data.get("known_t", [35, 55])
+    if (
+        len(temperatures) < 2
+        or len(set(temperatures)) != len(temperatures)
+        or not all(isfinite(t) for t in temperatures)
+    ):
+        raise ValueError("Expected distinct flow temperatures")
+    if not all(isfinite(x) for x in data.get("known_x", [])):
+        raise ValueError("Invalid outside temperatures")
+    grid = data.get("compiled_grid", {})
+    if not isinstance(grid, dict) or any(
+        not isinstance(row, list)
+        or len(row) != len(temperatures)
+        or not all(isfinite(value) for value in row)
+        for row in grid.values()
+    ):
+        raise ValueError("Invalid compiled grid")
+
+
 class PowerMap:
     """PowerMap class that loads pre-compiled grids and renders dynamic Pygal SVG graphs."""
 
@@ -58,9 +83,11 @@ class PowerMap:
 
     async def initialize(self) -> None:
         """Load the JSON. Auto-compiles and writes back once if compiled_grid is missing."""
-        filepath = Path(
-            get_filepath(self.hass) / self._config_entry.data[CONF.KENNFELD_FILE]
-        )
+        self._compiled_grid = {}
+        filename = kennfeld_file(self._config_entry.data)
+        if not filename:
+            return
+        filepath = get_filepath(self.hass) / filename
 
         # 1. Optionally compile all missing grids in the folder first (non-blocking)
         if COMPILE_ALL_MISSING:
@@ -79,6 +106,7 @@ class PowerMap:
             async with aiofiles.open(filepath, encoding="utf-8") as openfile:
                 raw_block = await openfile.read()
                 data = json.loads(raw_block)
+                _validate_map(data)
 
                 # Track boundaries
                 self._known_t = sorted(data.get("known_t", [35, 55]))
@@ -132,7 +160,8 @@ class PowerMap:
                     self._copy_powermap_plot, filepath, www_dir
                 )
 
-        except OSError as err:
+        except (OSError, ValueError, KeyError, TypeError, IndexError) as err:
+            self._compiled_grid = {}
             _LOGGER.error("Failed to load power map file %s: %s", filepath, err)
 
     def _compile_all_missing_blocking(self) -> None:
@@ -409,7 +438,7 @@ class PowerMap:
     def map(self, outside_temp_raw: float, flow_temp_raw: float) -> float | None:
         """Map raw temperature values using 1D flow temperature interpolation on the compact grid."""
         if not self._compiled_grid:
-            return 0.0
+            return None
 
         # Convert flow temp to actual °C for fractional interpolation
         flow_temp = flow_temp_raw / 10
@@ -426,7 +455,7 @@ class PowerMap:
         # 1. Direct O(1) outside temperature key lookup
         vals = self._compiled_grid.get(str(outside_raw))
         if not vals:
-            return 0.0
+            return None
 
         # 2. Find surrounding Flow Temp curve interval in known_t
         y0_idx = 0

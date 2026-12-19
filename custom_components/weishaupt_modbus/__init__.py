@@ -13,6 +13,7 @@ from .kennfeld.kennfeld import PowerMap
 from .migrate_helpers import migrate_entities
 from .modbus.coordinator import WeishauptCoordinator
 from .modbus.weishaupt_modbus_client.model.device import Weishaupt
+from .profiles import pump_layout
 from .webif.coordinator import WeishauptWebifCoordinator
 from .webif.description.description import WebifConnection
 
@@ -102,7 +103,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: MyConfigEntry) -> bool:
         params,
         1,
     )
-    device = Weishaupt(unit, readings)
+    device = Weishaupt(unit, readings, pump_layout=pump_layout(entry.data))
     weishaupt_coordinator = WeishauptCoordinator(
         hass=hass,
         # entry=entry,

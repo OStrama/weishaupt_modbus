@@ -23,7 +23,9 @@ from homeassistant.helpers.selector import (
 )
 
 from .const import CONF, CONST, MAC_PLACEHOLDER
+from .firmware import normalize_firmware
 from .kennfeld.kennfeld import get_filepath
+from .profiles import AUTO, CPU_52_R14, MODEL_CURVES, UNKNOWN
 
 
 async def build_kennfeld_list(hass: HomeAssistant) -> list[str]:
@@ -33,7 +35,7 @@ async def build_kennfeld_list(hass: HomeAssistant) -> list[str]:
     try:
         dir_iterator = await scandir(get_filepath(hass))
         kennfelder.extend(
-            item.name for item in dir_iterator if "kennfeld.json" in item.name
+            item.name for item in dir_iterator if item.name.endswith("kennfeld.json")
         )
     except OSError:
         pass
@@ -58,6 +60,11 @@ def validate_input(
     validated_data = {
         CONF.HOST: host,
     }
+
+    if CONF.FIRMWARE in data:
+        validated_data[CONF.FIRMWARE] = (
+            normalize_firmware(data[CONF.FIRMWARE]) or UNKNOWN
+        )
 
     if validate_mac:
         mac = str(data.get(CONF.MAC, "")).strip()
@@ -87,6 +94,16 @@ class ConfigFlow(
         include_mac: bool = True,
     ) -> probatio.Schema:
         """Build the core configuration schema."""
+        model = self._stored_data.get(CONF.MODEL, UNKNOWN)
+        firmware = self._stored_data.get(CONF.FIRMWARE, UNKNOWN)
+        versions = [UNKNOWN, CPU_52_R14]
+        if firmware not in versions:
+            versions.append(firmware)
+        curve = self._stored_data.get(CONF.KENNFELD_FILE) or AUTO
+        curves = [AUTO, *await build_kennfeld_list(self.hass)]
+        if curve not in curves:
+            curves.append(curve)
+
         return probatio.Schema(
             schema={
                 probatio.Required(
@@ -113,15 +130,25 @@ class ConfigFlow(
                         mode=NumberSelectorMode.BOX,
                     )
                 ),
-                probatio.Optional(
-                    schema=CONF.KENNFELD_FILE,
-                    default=self._stored_data.get(
-                        CONF.KENNFELD_FILE,
-                        "weishaupt_wbb_kennfeld.json",
-                    ),
-                ): SelectSelector(
+                probatio.Optional(CONF.MODEL, default=model): SelectSelector(
                     SelectSelectorConfig(
-                        options=await build_kennfeld_list(self.hass),
+                        options=[UNKNOWN, *MODEL_CURVES],
+                        translation_key="model",
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                ),
+                probatio.Optional(CONF.FIRMWARE, default=firmware): SelectSelector(
+                    SelectSelectorConfig(
+                        options=versions,
+                        custom_value=True,
+                        translation_key="firmware",
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                ),
+                probatio.Optional(CONF.KENNFELD_FILE, default=curve): SelectSelector(
+                    SelectSelectorConfig(
+                        options=curves,
+                        translation_key="kennfeld",
                         mode=SelectSelectorMode.DROPDOWN,
                     )
                 ),

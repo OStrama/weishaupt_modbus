@@ -12,6 +12,11 @@
         },
         "step": {
             "user": {
+                "data_description": {
+                    "heat_pump_model": "Die vollständige Bezeichnung auf dem Typenschild bestimmt das Modbus-Profil.",
+                    "controller_firmware": "Version wählen oder eingeben, z. B. V5.2 R14. Bei unbekannter Version entfallen revisionsabhängige Werte.",
+                    "Kennfeld-File": "Eine gewählte Datei hat Vorrang. Fehlt ein passendes Kennfeld, bleibt die geschätzte Wärmeleistung unverfügbar."
+                },
                 "data": {
                     "Device-Postfix": "Geräte-Postfix",
                     "Heizkreis 2": "2. Heizkreis",
@@ -19,7 +24,9 @@
                     "Heizkreis 4": "4. Heizkreis",
                     "Heizkreis 5": "5. Heizkreis",
                     "Host": "Host/IP-Adresse",
-                    "Kennfeld-File": "Kennfeld Dateiname",
+                    "heat_pump_model": "Wärmepumpenmodell",
+                    "controller_firmware": "Regler-Firmware",
+                    "Kennfeld-File": "Kennfeld",
                     "Name-Device-Prefix": "Name Geräte-Prefix",
                     "Name-Topic-Prefix": "Name Topic-Prefix",
                     "Port": "Port",
@@ -40,6 +47,11 @@
             },
             "reconfigure": {
                 "description": "Bitte aktualisieren Sie Ihre Modbus-Konfigurationsparameter.",
+                "data_description": {
+                    "heat_pump_model": "Die vollständige Bezeichnung auf dem Typenschild bestimmt das Modbus-Profil.",
+                    "controller_firmware": "Version wählen oder eingeben, z. B. V5.2 R14. Bei unbekannter Version entfallen revisionsabhängige Werte.",
+                    "Kennfeld-File": "Eine gewählte Datei hat Vorrang. Fehlt ein passendes Kennfeld, bleibt die geschätzte Wärmeleistung unverfügbar."
+                },
                 "data": {
                     "Device-Postfix": "Geräte-Postfix",
                     "Heizkreis 2": "2. Heizkreis",
@@ -47,7 +59,9 @@
                     "Heizkreis 4": "4. Heizkreis",
                     "Heizkreis 5": "5. Heizkreis",
                     "Host": "Host/IP-Adresse",
-                    "Kennfeld-File": "Kennfeld Dateiname",
+                    "heat_pump_model": "Wärmepumpenmodell",
+                    "controller_firmware": "Regler-Firmware",
+                    "Kennfeld-File": "Kennfeld",
                     "Name-Device-Prefix": "Name Geräte-Prefix",
                     "Name-Topic-Prefix": "Name Topic-Prefix",
                     "Port": "Port",
@@ -83,6 +97,23 @@
                     "Poll 2. Wärmeerzeuger": "Wärmeerzeuger 2 abrufen?",
                     "Poll Statistik": "Statistik abrufen?"
                 }
+            }
+        }
+    },
+    "selector": {
+        "model": {
+            "options": {
+                "unknown": "Unbekannt (Standardprofil)"
+            }
+        },
+        "firmware": {
+            "options": {
+                "unknown": "Unbekannt"
+            }
+        },
+        "kennfeld": {
+            "options": {
+                "auto": "Automatisch nach Modell"
             }
         }
     },
@@ -1912,6 +1943,15 @@
             },
             "statistics_cooling_energy_month": {
                 "name": "Kühlen Energie Monat"
+            },
+            "heat_pump_heating_pump_power_setpoint": {
+                "name": "Sollwert Pumpe Leistung Heizen"
+            },
+            "heat_pump_cooling_pump_power_setpoint": {
+                "name": "Sollwert Pumpe Leistung Kühlen"
+            },
+            "heat_pump_hot_water_pump_power_setpoint": {
+                "name": "Sollwert Pumpe Leistung Warmwasser"
             },
             "heat_pump_power_request": {
                 "name": "Leistungsanforderung"

@@ -2,10 +2,11 @@
 
 from custom_components.weishaupt_modbus.configentry import MyConfigEntry
 from custom_components.weishaupt_modbus.const import CONF
+from custom_components.weishaupt_modbus.profiles import pump_layout
 
 from .calculated import CALCULATERD_ENTITIES
 from .domestic_hot_water import DOMESTIC_HOT_WATER_ENTITIES
-from .heat_pump import HEAT_PUMP_ENTITIES
+from .heat_pump import heat_pump_entities
 from .heating_circuit import (
     HEATING_CIRCUIT_ENTITIES,
     HEATING_CIRCUIT_ENTITIES2,
@@ -24,7 +25,7 @@ def get_entities(entry: MyConfigEntry) -> tuple:
 
     readings = (
         SYSTEM_ENTITIES
-        + HEAT_PUMP_ENTITIES
+        + heat_pump_entities(pump_layout(entry.data))
         + HEATING_CIRCUIT_ENTITIES
         + DOMESTIC_HOT_WATER_ENTITIES
         + SECOND_HEAT_SOURCE_ENTITIES

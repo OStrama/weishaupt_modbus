@@ -1,9 +1,12 @@
 """Weishaupt heat pump entity descriptions."""
 
+from operator import attrgetter
+
 from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.enums import (
     HeatPumpConfiguration,
     HeatPumpRestMode,
 )
+from custom_components.weishaupt_modbus.profiles import PumpLayout
 
 from .description import (
     EntityDescription,
@@ -272,3 +275,26 @@ HEAT_PUMP_ENTITIES: tuple[EntityDescription, ...] = (
         ),
     ),
 )
+
+
+def heat_pump_entities(layout: PumpLayout) -> tuple[EntityDescription, ...]:
+    """Keep the standard layout unless the user explicitly selected a WSB."""
+    if layout is PumpLayout.STANDARD:
+        return HEAT_PUMP_ENTITIES
+    inputs = tuple(e for e in HEAT_PUMP_ENTITIES if isinstance(e, SensorDescription))
+    if layout is PumpLayout.WSB_UNVERIFIED:
+        return inputs
+    return inputs + tuple(
+        SensorDescription(
+            key=key,
+            report_name="heat_pump",
+            update_report="wsb_pump_settings",
+            params=SENSOR_PERCENTAGE,
+            value_fn=attrgetter(f"wsb_pump_settings.{key}"),
+        )
+        for key in (
+            "heating_pump_power_setpoint",
+            "cooling_pump_power_setpoint",
+            "hot_water_pump_power_setpoint",
+        )
+    )
