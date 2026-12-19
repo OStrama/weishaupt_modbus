@@ -57,10 +57,7 @@ class WeishauptEntity(CoordinatorEntity[WeishauptCoordinator]):
     def available(self) -> bool:
         """Return whether the entity is available."""
         component_name = f"{self.description.report_name}_{self._component_suffix}"
-        return (
-            super().available
-            and component_name in self.coordinator.data.updated
-        )
+        return super().available and component_name in self.coordinator.data.updated
 
     @property
     @override

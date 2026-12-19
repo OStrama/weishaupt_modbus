@@ -1,6 +1,9 @@
 """Weishaupt system entity descriptions."""
 
-from ..weishaupt_modbus_client.model.enums import SysOperatingMode
+from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.enums import (
+    SysOperatingMode,
+)
+
 from .description import (
     EntityDescription,
     NumberDescription,

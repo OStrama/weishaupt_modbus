@@ -1,9 +1,10 @@
 """Weishaupt heat pump entity descriptions."""
 
-from ..weishaupt_modbus_client.model.enums import (
+from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.enums import (
     HeatPumpConfiguration,
     HeatPumpRestMode,
 )
+
 from .description import (
     EntityDescription,
     NumberDescription,

@@ -4,6 +4,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from custom_components.weishaupt_modbus import number, select, sensor
 from custom_components.weishaupt_modbus.modbus.descriptions.description import (
     NumberDescription,
     SelectDescription,
@@ -119,8 +120,6 @@ async def test_sensor_setup(hass: HomeAssistant):
 
 def test_parallel_updates():
     """Test platform parallel update settings."""
-    from custom_components.weishaupt_modbus import number, select, sensor
-
     assert number.PARALLEL_UPDATES == 1
     assert select.PARALLEL_UPDATES == 1
     assert sensor.PARALLEL_UPDATES == 0
