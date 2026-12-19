@@ -3,6 +3,7 @@
 from enum import Enum, IntEnum
 from unittest.mock import AsyncMock, MagicMock
 
+from modbus_connection.exceptions import ModbusError
 import pytest
 
 from custom_components.weishaupt_modbus.const import CONF, CONST
@@ -29,7 +30,7 @@ from custom_components.weishaupt_modbus.modbus.entities import (
     WeishauptSelect,
     WeishauptSensor,
 )
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
 
 def create_entity(updated: set[str], coordinator_available: bool = True):
@@ -491,3 +492,27 @@ def test_select_current_option_unknown_enum_value() -> None:
     entity = WeishauptSelect(coordinator, desc, entry)
 
     assert entity.current_option is None
+
+
+@pytest.mark.asyncio
+async def test_number_set_native_value_write_error() -> None:
+    """Test that Modbus write failures raise HomeAssistantError."""
+    entity = create_number_entity()
+    entity.description.set_value_fn.side_effect = ModbusError("write failed")
+
+    with pytest.raises(HomeAssistantError):
+        await entity.async_set_native_value(23.5)
+
+    entity.coordinator.async_request_refresh.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_select_option_write_error() -> None:
+    """Test that select Modbus write failures raise HomeAssistantError."""
+    entity = create_select_entity(SelectTestEnum.OFF.value)
+    entity.description.set_value_fn.side_effect = ModbusError("write failed")
+
+    with pytest.raises(HomeAssistantError):
+        await entity.async_select_option("AUTO")
+
+    entity.coordinator.async_request_refresh.assert_not_awaited()

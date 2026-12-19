@@ -33,6 +33,18 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
 
+@pytest.fixture
+def isolated_config_dir(
+    hass: HomeAssistant,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> Path:
+    """Keep PowerMap file writes out of tests/testing_config."""
+    monkeypatch.setattr(hass.config, "config_dir", str(tmp_path))
+    return tmp_path
+
+
+@pytest.mark.usefixtures("isolated_config_dir")
 @pytest.mark.parametrize(
     ("model", "filename", "watts"),
     [
@@ -55,6 +67,7 @@ async def test_automatic_map(
     assert power.map(0, 350) == watts
 
 
+@pytest.mark.usefixtures("isolated_config_dir")
 async def test_manual_map_and_device_details(hass: HomeAssistant) -> None:
     """Observe the saved WSB 8 choice, override it, and switch back to automatic."""
     data = {
@@ -211,13 +224,11 @@ async def test_reconfigure_legacy_map(
 )
 async def test_manual_file_failure(
     hass: HomeAssistant,
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
+    isolated_config_dir: Path,
     contents: str | None,
 ) -> None:
     """Never substitute an automatic map for a missing or invalid manual choice."""
-    monkeypatch.setattr(hass.config, "config_dir", str(tmp_path))
-    folder = tmp_path / "custom_components" / CONST.DOMAIN / "kennfeld"
+    folder = isolated_config_dir / "custom_components" / CONST.DOMAIN / "kennfeld"
     await hass.async_add_executor_job(folder.mkdir, 0o755, True, True)
     manual = "custom_kennfeld.json"
     if contents is not None:
@@ -306,6 +317,7 @@ async def test_standard_registers_unchanged() -> None:
         assert not hasattr(device, "wsb_pump_settings")
 
 
+@pytest.mark.usefixtures("isolated_config_dir")
 async def test_estimate_from_raw_registers(hass: HomeAssistant) -> None:
     """Pass tenths through the actual decoder and back into the selected grid."""
     data = {CONF.MAC: "example", CONF.MODEL: WSB_8, CONF.KENNFELD_FILE: AUTO}
@@ -363,3 +375,57 @@ def test_cleanup_heat_pump_layout_entities() -> None:
         cleanup_heat_pump_layout_entities(entry, MagicMock(), PumpLayout.WSB_43103)
 
     registry.async_remove.assert_called_once_with(old_number.entity_id)
+
+
+def test_cleanup_heat_pump_layout_entities_without_mac() -> None:
+    """Skip cleanup safely if the entry has no MAC address."""
+    entry = SimpleNamespace(entry_id="entry-1", data={})
+    with patch(
+        "custom_components.weishaupt_modbus.migrate_helpers.er.async_get",
+    ) as get_registry:
+        cleanup_heat_pump_layout_entities(entry, MagicMock(), PumpLayout.STANDARD)
+    get_registry.assert_not_called()
+
+
+async def test_reconfigure_preserves_custom_model_and_firmware(
+    hass: HomeAssistant, enable_custom_integrations: None
+) -> None:
+    """Reconfigure keeps unlisted saved model and custom firmware options."""
+    flow = hass.config_entries.flow
+    host = "heatpump.example"
+    with (
+        patch(
+            "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
+            new=AsyncMock(),
+        ),
+        patch(
+            "custom_components.weishaupt_modbus.async_setup_entry",
+            return_value=True,
+        ),
+    ):
+        form = await flow.async_init(CONST.DOMAIN, context={"source": SOURCE_USER})
+        result = await flow.async_configure(
+            form["flow_id"],
+            {CONF.HOST: host, CONF.MAC: "02:00:00:00:00:03"},
+        )
+        entry = result["result"]
+        hass.config_entries.async_update_entry(
+            entry,
+            data={
+                **entry.data,
+                CONF.MODEL: "WSB 99-Custom",
+                CONF.FIRMWARE: "V5.9",
+            },
+        )
+        form = await flow.async_init(
+            CONST.DOMAIN,
+            context={"source": SOURCE_RECONFIGURE, "entry_id": entry.entry_id},
+        )
+        assert form["type"] is FlowResultType.FORM
+        result = await flow.async_configure(
+            form["flow_id"],
+            {CONF.HOST: host},
+        )
+        assert result["reason"] == "reconfigure_successful"
+        assert entry.data[CONF.MODEL] == "WSB 99-Custom"
+        assert entry.data[CONF.FIRMWARE] == "V5.9"

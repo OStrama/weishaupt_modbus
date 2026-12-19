@@ -7,7 +7,11 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from custom_components.weishaupt_modbus.const import CONF, CONST
-from custom_components.weishaupt_modbus.kennfeld.kennfeld import PowerMap, get_filepath
+from custom_components.weishaupt_modbus.kennfeld.kennfeld import (
+    PowerMap,
+    _validate_map,
+    get_filepath,
+)
 
 
 def create_power_map() -> PowerMap:
@@ -1044,3 +1048,17 @@ def test_compile_and_save_kennfeld_generates_plot(tmp_path: Path) -> None:
 
     assert result
     generate_plot.assert_called_once_with(data, filepath)
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"known_t": [35, 35]},
+        {"known_t": [35, 55], "known_x": [float("nan")]},
+        {"known_t": [35, 55], "compiled_grid": {"0": [100.0]}},
+    ],
+)
+def test_validate_map_rejects_invalid_data(payload: dict) -> None:
+    """Reject malformed temperatures, outside axis, and grid rows."""
+    with pytest.raises(ValueError):
+        _validate_map(payload)

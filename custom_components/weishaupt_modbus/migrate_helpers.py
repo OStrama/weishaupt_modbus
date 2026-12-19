@@ -1028,8 +1028,6 @@ def cleanup_heat_pump_layout_entities(
     }
     active_entities = {_entity_key(desc) for desc in heat_pump_entities(layout)}
     stale_entities = all_layout_entities - active_entities
-    if not stale_entities:
-        return
 
     entity_registry = er.async_get(hass)
     for entity in list(
