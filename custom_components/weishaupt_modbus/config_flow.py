@@ -23,12 +23,12 @@ from homeassistant.helpers.selector import (
     TextSelector,
 )
 
-_LOGGER = logging.getLogger(__name__)
-
 from .const import CONF, CONST, MAC_PLACEHOLDER
 from .firmware import normalize_firmware
 from .kennfeld.kennfeld import get_filepath
 from .profiles import AUTO, CPU_52_R14, MODEL_CURVES, UNKNOWN
+
+_LOGGER = logging.getLogger(__name__)
 
 
 async def build_kennfeld_list(hass: HomeAssistant) -> list[str]:
@@ -61,9 +61,12 @@ def validate_input(
     if not host:
         raise InvalidHost
 
-    validated_data = {
+    validated_data: dict[str, Any] = {
         CONF.HOST: host,
     }
+
+    if (raw_port := data.get(CONF.PORT)) is not None:
+        validated_data[CONF.PORT] = int(raw_port)
 
     if CONF.FIRMWARE in data:
         validated_data[CONF.FIRMWARE] = (

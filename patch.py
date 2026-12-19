@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Patch async_step_webif reconfigure handling in config_flow.py."""
+"""Patch config_flow.py: move _LOGGER after imports and normalize CONF.PORT to int."""
 
 from __future__ import annotations
 
@@ -7,24 +7,63 @@ import argparse
 from pathlib import Path
 import sys
 
-OLD_BLOCK = """\
-            # If we are in a reconfigure flow, finalize the updates
-            if self._reconfigure_entry:
-                return self.async_update_and_abort(
-                    entry=self._reconfigure_entry,
-                    data_updates=self._stored_data,
-                )"""
+REPLACEMENTS: tuple[tuple[str, str, str], ...] = (
+    (
+        "move _LOGGER below imports (E402)",
+        """\
+_LOGGER = logging.getLogger(__name__)
 
-NEW_BLOCK = """\
-            # If we are in a reconfigure flow, finalize the updates
-            if self._reconfigure_entry:
-                return self.async_update_and_abort(
-                    entry=self._reconfigure_entry,
-                    title=self._stored_data[CONF.HOST],
-                    data_updates=self._stored_data,
-                    unique_id=self._stored_data.get(CONF.MAC)
-                    or self._reconfigure_entry.unique_id,
-                )"""
+from .const import CONF, CONST, MAC_PLACEHOLDER
+from .firmware import normalize_firmware
+from .kennfeld.kennfeld import get_filepath
+from .profiles import AUTO, CPU_52_R14, MODEL_CURVES, UNKNOWN""",
+        """\
+from .const import CONF, CONST, MAC_PLACEHOLDER
+from .firmware import normalize_firmware
+from .kennfeld.kennfeld import get_filepath
+from .profiles import AUTO, CPU_52_R14, MODEL_CURVES, UNKNOWN
+
+_LOGGER = logging.getLogger(__name__)""",
+    ),
+    (
+        "cast CONF.PORT to int in validate_input",
+        """\
+    validated_data = {
+        CONF.HOST: host,
+    }
+
+    if CONF.FIRMWARE in data:
+        validated_data[CONF.FIRMWARE] = (
+            normalize_firmware(data[CONF.FIRMWARE]) or UNKNOWN
+        )
+
+    if validate_mac:
+        mac = str(data.get(CONF.MAC, "")).strip()
+        MacAddress()(mac)
+        validated_data[CONF.MAC] = format_mac(mac)
+
+    return validated_data""",
+        """\
+    validated_data: dict[str, Any] = {
+        CONF.HOST: host,
+    }
+
+    if (raw_port := data.get(CONF.PORT)) is not None:
+        validated_data[CONF.PORT] = int(raw_port)
+
+    if CONF.FIRMWARE in data:
+        validated_data[CONF.FIRMWARE] = (
+            normalize_firmware(data[CONF.FIRMWARE]) or UNKNOWN
+        )
+
+    if validate_mac:
+        mac = str(data.get(CONF.MAC, "")).strip()
+        MacAddress()(mac)
+        validated_data[CONF.MAC] = format_mac(mac)
+
+    return validated_data""",
+    ),
+)
 
 
 def resolve_config_flow(raw_path: Path) -> Path:
@@ -41,10 +80,8 @@ def resolve_config_flow(raw_path: Path) -> Path:
 
 
 def main() -> int:
-    """Apply the patch to config_flow.py."""
-    parser = argparse.ArgumentParser(
-        description="Patch async_step_webif reconfigure title/unique_id updates."
-    )
+    """Apply patches to config_flow.py."""
+    parser = argparse.ArgumentParser(description="Patch Weishaupt config_flow.py.")
     parser.add_argument(
         "path",
         nargs="?",
@@ -66,26 +103,30 @@ def main() -> int:
         return 1
 
     content = target.read_text(encoding="utf-8")
+    applied: list[str] = []
 
-    if NEW_BLOCK in content:
+    for label, old, new in REPLACEMENTS:
+        if new in content:
+            continue
+        count = content.count(old)
+        if count != 1:
+            print(
+                f"Error [{label}]: expected 1 match in {target}, found {count}",
+                file=sys.stderr,
+            )
+            return 1
+        content = content.replace(old, new, 1)
+        applied.append(label)
+
+    if not applied:
         print(f"UNCHANGED {target}")
         return 0
 
-    count = content.count(OLD_BLOCK)
-    if count != 1:
-        print(
-            f"Error: expected 1 occurrence of target block in {target}, found {count}",
-            file=sys.stderr,
-        )
-        return 1
-
-    updated = content.replace(OLD_BLOCK, NEW_BLOCK, 1)
-
     if args.dry_run:
-        print(f"WOULD UPDATE {target}")
+        print(f"WOULD UPDATE {target}: {', '.join(applied)}")
     else:
-        target.write_text(updated, encoding="utf-8")
-        print(f"UPDATED {target}")
+        target.write_text(content, encoding="utf-8")
+        print(f"UPDATED {target}: {', '.join(applied)}")
 
     return 0
 
