@@ -21,7 +21,7 @@ def _make_flow(
     hass = MagicMock()
     hass.config_entries.async_get_entry.return_value = entry
     hass.config_entries.async_entries.return_value = [
-        *( [entry] if entry is not None else [] ),
+        *([entry] if entry is not None else []),
         *(other_entries or []),
     ]
     flow.hass = hass

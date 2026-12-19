@@ -843,3 +843,89 @@ async def test_reconfigure_missing_mac(
     assert entry.data[CONF.MAC] == "aa:bb:cc:dd:ee:ff"
     assert entry.data[CONF.HOST] == "10.10.1.226"
     assert entry.data[CONF.PORT] == 503
+
+
+async def test_options_flow_sets_poll_interval(
+    hass: HomeAssistant,
+    enable_custom_integrations: None,
+) -> None:
+    """Test setting the Modbus poll interval via the options flow."""
+    with (
+        patch(
+            "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
+            new=AsyncMock(),
+        ),
+        patch(
+            "custom_components.weishaupt_modbus.async_setup_entry",
+            new=AsyncMock(return_value=True),
+        ),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            CONST.DOMAIN,
+            context={"source": SOURCE_USER},
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {
+                CONF.HOST: "10.10.1.225",
+                CONF.MAC: "AA:BB:CC:DD:EE:FF",
+                CONF.PORT: 502,
+            },
+        )
+
+    entry = hass.config_entries.async_entries(CONST.DOMAIN)[0]
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "init"
+
+    with patch(
+        "custom_components.weishaupt_modbus.async_setup_entry",
+        new=AsyncMock(return_value=True),
+    ):
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"],
+            {CONST.OPTION_SCAN_INTERVAL: 60},
+        )
+        await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options == {CONST.OPTION_SCAN_INTERVAL: 60}
+
+
+async def test_options_flow_rejects_out_of_range_poll_interval(
+    hass: HomeAssistant,
+    enable_custom_integrations: None,
+) -> None:
+    """Test that an out-of-range poll interval is rejected."""
+    with (
+        patch(
+            "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
+            new=AsyncMock(),
+        ),
+        patch(
+            "custom_components.weishaupt_modbus.async_setup_entry",
+            new=AsyncMock(return_value=True),
+        ),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            CONST.DOMAIN,
+            context={"source": SOURCE_USER},
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {
+                CONF.HOST: "10.10.1.225",
+                CONF.MAC: "AA:BB:CC:DD:EE:FF",
+                CONF.PORT: 502,
+            },
+        )
+
+    entry = hass.config_entries.async_entries(CONST.DOMAIN)[0]
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    with pytest.raises(InvalidData):
+        await hass.config_entries.options.async_configure(
+            result["flow_id"],
+            {CONST.OPTION_SCAN_INTERVAL: 1},
+        )

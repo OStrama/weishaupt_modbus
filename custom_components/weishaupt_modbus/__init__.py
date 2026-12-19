@@ -13,7 +13,7 @@ from .configentry import MyConfigEntry, MyData
 from .const import CONF, CONST, MAC_PLACEHOLDER
 from .kennfeld.kennfeld import PowerMap
 from .migrate_helpers import cleanup_heat_pump_layout_entities, migrate_entities
-from .modbus.coordinator import WeishauptCoordinator
+from .modbus.coordinator import WeishauptCoordinator, scan_interval
 from .modbus.weishaupt_modbus_client.model.device import Weishaupt
 from .profiles import pump_layout
 from .webif.coordinator import WeishauptWebifCoordinator
@@ -130,10 +130,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: MyConfigEntry) -> bool:
     device = Weishaupt(unit, readings, pump_layout=layout)
     weishaupt_coordinator = WeishauptCoordinator(
         hass=hass,
-        # entry=entry,
         device=device,
-        # interval=timedelta(seconds=30),
         mcu_lock=mcu_lock,
+        update_interval=scan_interval(entry),
     )
     await weishaupt_coordinator.async_config_entry_first_refresh()
 

@@ -1,13 +1,19 @@
 """Tests for the Weishaupt coordinator."""
 
 import asyncio
+from datetime import timedelta
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 from modbus_connection.exceptions import ModbusError
 from modbus_connection.model import UpdateReport
 import pytest
 
-from custom_components.weishaupt_modbus.modbus.coordinator import WeishauptCoordinator
+from custom_components.weishaupt_modbus.const import CONST
+from custom_components.weishaupt_modbus.modbus.coordinator import (
+    WeishauptCoordinator,
+    scan_interval,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
@@ -96,3 +102,11 @@ async def test_recovered_report_is_logged(
         await coordinator._async_update_data()
 
     assert "Recovered Weishaupt reports: heat_pump_input" in caplog.text
+
+
+def test_scan_interval_defaults_and_options() -> None:
+    """Return the configured option interval or the default."""
+    assert scan_interval(SimpleNamespace(options={})) == CONST.SCAN_INTERVAL
+    assert scan_interval(
+        SimpleNamespace(options={CONST.OPTION_SCAN_INTERVAL: 45})
+    ) == timedelta(seconds=45)

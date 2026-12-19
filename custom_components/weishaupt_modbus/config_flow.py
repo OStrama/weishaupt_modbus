@@ -10,7 +10,7 @@ from probatio.validators import MacAddress
 
 from homeassistant import config_entries, exceptions
 from homeassistant.components.modbus.connection import ModbusConnection, ModbusTcpParams
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import format_mac
 from homeassistant.helpers.selector import (
     BooleanSelector,
@@ -89,6 +89,14 @@ class ConfigFlow(
 
     VERSION = 9
     MINOR_VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(
+        config_entry: config_entries.ConfigEntry,
+    ) -> config_entries.OptionsFlow:
+        """Return the options flow for this entry."""
+        return OptionsFlow()
 
     def __init__(self) -> None:
         """Initialize the flow."""
@@ -399,6 +407,40 @@ class ConfigFlow(
                 CONF.HOST: "myhostname",
             },
         )
+
+
+class OptionsFlow(config_entries.OptionsFlow):
+    """Runtime settings stored in entry.options."""
+
+    async def async_step_init(
+        self,
+        user_input: dict[str, Any] | None = None,
+    ) -> config_entries.ConfigFlowResult:
+        """Show and save the poll interval option."""
+        if user_input is not None:
+            interval = int(user_input[CONST.OPTION_SCAN_INTERVAL])
+            return self.async_create_entry(data={CONST.OPTION_SCAN_INTERVAL: interval})
+
+        current = self.config_entry.options.get(
+            CONST.OPTION_SCAN_INTERVAL,
+            int(CONST.SCAN_INTERVAL.total_seconds()),
+        )
+        schema = probatio.Schema(
+            {
+                probatio.Required(
+                    schema=CONST.OPTION_SCAN_INTERVAL,
+                    default=current,
+                ): NumberSelector(
+                    NumberSelectorConfig(
+                        min=CONST.SCAN_INTERVAL_MIN_SECONDS,
+                        max=CONST.SCAN_INTERVAL_MAX_SECONDS,
+                        step=1,
+                        mode=NumberSelectorMode.BOX,
+                    )
+                )
+            }
+        )
+        return self.async_show_form(step_id="init", data_schema=schema)
 
 
 async def check_modbus_connection(host: str, port: int) -> bool:

@@ -8,12 +8,23 @@ from typing import override
 from modbus_connection.exceptions import ModbusError
 from modbus_connection.model import UpdateReport
 
+from custom_components.weishaupt_modbus.const import CONST
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .weishaupt_modbus_client.model.device import Weishaupt
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def scan_interval(config_entry: ConfigEntry) -> timedelta:
+    """Return the poll interval from entry options, or the default."""
+    seconds = config_entry.options.get(
+        CONST.OPTION_SCAN_INTERVAL,
+        int(CONST.SCAN_INTERVAL.total_seconds()),
+    )
+    return timedelta(seconds=int(seconds))
 
 
 class WeishauptCoordinator(DataUpdateCoordinator[UpdateReport]):
@@ -26,13 +37,14 @@ class WeishauptCoordinator(DataUpdateCoordinator[UpdateReport]):
         hass: HomeAssistant,
         device: Weishaupt,
         mcu_lock: asyncio.Lock,
+        update_interval: timedelta = CONST.SCAN_INTERVAL,
     ) -> None:
         """Initialize the Weishaupt coordinator."""
         super().__init__(
             hass,
             _LOGGER,
             name="Weishaupt",
-            update_interval=timedelta(seconds=10),
+            update_interval=update_interval,
         )
         self.device = device
         self._mcu_lock = mcu_lock

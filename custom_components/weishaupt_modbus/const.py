@@ -56,7 +56,12 @@ class MainConstants:
     """Main constants."""
 
     DOMAIN: str = "weishaupt_modbus"
-    SCAN_INTERVAL: timedelta = timedelta(seconds=30)
+    SCAN_INTERVAL: timedelta = timedelta(seconds=10)
+    # Options-flow key and bounds for the Modbus poll interval.
+    # Below 5 seconds polls can overlap on controllers with many circuits.
+    OPTION_SCAN_INTERVAL: str = "scan_interval"
+    SCAN_INTERVAL_MIN_SECONDS: int = 5
+    SCAN_INTERVAL_MAX_SECONDS: int = 600
     UNIQUE_ID: str = "unique_id"
     APPID: int = 100
     DEF_KENNFELDFILE: str = "weishaupt_wbb_kennfeld.json"
