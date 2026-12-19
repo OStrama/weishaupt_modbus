@@ -1,6 +1,6 @@
 [project]
 name = "Weishaupt WBB"
-version = "1.0.19"
+version = "20.0.0"
 license = "MIT"
 license-files = ["LICENSE", "LICENSE"]
 description = "HA integration lets you monitor and control your weishaupt heatpump through modbus"
