@@ -348,6 +348,7 @@ exclude_lines = [
 
 [tool.ruff]
 required-version = ">=0.11.0"
+target-version = "py314"
 
 [tool.ruff.lint]
 select = [
@@ -537,6 +538,7 @@ mark-parentheses = false
 "async_timeout".msg = "use asyncio.timeout instead"
 "pytz".msg = "use zoneinfo instead"
 "tests".msg = "You should not import tests"
+"__future__.annotations".msg = "It should not be needed because Home Assistant requires Python 3.14+"
 
 [tool.ruff.lint.isort]
 force-sort-within-sections = true

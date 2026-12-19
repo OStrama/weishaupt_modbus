@@ -58,6 +58,7 @@ jobs:
               - 'tests/**'
               - 'requirements*.txt'
               - 'pyproject.toml'
+              - '.github/workflows/ci.yml'
 
       - name: Set run info
         id: info
@@ -143,7 +144,7 @@ jobs:
         uses: actions/cache@v4.2.3
         with:
           path: .mypy_cache
-          key: mypy-${{ env.MYPY_CACHE_VERSION }}-${{ env.DEFAULT_PYTHON }}-${{ env.HA_VERSION }}-${{ hashFiles('pyproject.toml', 'custom_components/weishaupt_modbus/manifest.json') }}
+          key: mypy-${{ env.MYPY_CACHE_VERSION }}-${{ env.DEFAULT_PYTHON }}-${{ env.HA_VERSION }}-${{ hashFiles('requirements*.txt', 'pyproject.toml', 'custom_components/weishaupt_modbus/manifest.json') }}
 
       - name: Run mypy
         run: |
