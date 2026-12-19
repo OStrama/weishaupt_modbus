@@ -3,7 +3,7 @@
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
-from custom_components.weishaupt_modbus.const import CONF
+from custom_components.weishaupt_modbus.const import CONF, CONST
 from custom_components.weishaupt_modbus.diagnostics import (
     async_get_config_entry_diagnostics,
 )
@@ -23,6 +23,7 @@ async def test_async_get_config_entry_diagnostics(
         CONF.WEBIF_TOKEN: "secret-token",
         "other_setting": "visible",
     }
+    entry.options = {CONST.OPTION_SCAN_INTERVAL: 30}
 
     entry.runtime_data = SimpleNamespace(
         weishaupt_coordinator=SimpleNamespace(
@@ -48,6 +49,7 @@ async def test_async_get_config_entry_diagnostics(
             CONF.WEBIF_TOKEN: "**REDACTED**",
             "other_setting": "visible",
         },
+        "options": {CONST.OPTION_SCAN_INTERVAL: 30},
         "coordinator": {
             "last_update_success": True,
             "data": {
@@ -73,6 +75,7 @@ async def test_async_get_config_entry_diagnostics_webif_disabled(
     """Test diagnostics when WebIF is disabled."""
     entry = MagicMock()
     entry.data = {}
+    entry.options = {}
     entry.runtime_data = SimpleNamespace(
         weishaupt_coordinator=SimpleNamespace(
             last_update_success=False,
@@ -85,6 +88,7 @@ async def test_async_get_config_entry_diagnostics_webif_disabled(
 
     result = await async_get_config_entry_diagnostics(hass, entry)
 
+    assert result["options"] == {}
     assert result["webif"] == {
         "enabled": False,
         "coordinator_available": False,

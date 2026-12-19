@@ -1,8 +1,10 @@
 """my config entry."""
 
+from __future__ import annotations
+
 import asyncio
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING
 
 from weishaupt_webif_api import WebifConnection
 
@@ -12,6 +14,9 @@ from homeassistant.core import HomeAssistant
 from .modbus.coordinator import WeishauptCoordinator
 from .webif.coordinator import WeishauptWebifCoordinator
 
+if TYPE_CHECKING:
+    from .kennfeld.kennfeld import PowerMap
+
 
 @dataclass
 class MyData:
@@ -19,7 +24,7 @@ class MyData:
 
     config_dir: str
     hass: HomeAssistant
-    powermap: Any
+    powermap: PowerMap | None
     mcu_lock: asyncio.Lock
     weishaupt_coordinator: WeishauptCoordinator
     webif_api: WebifConnection | None = None

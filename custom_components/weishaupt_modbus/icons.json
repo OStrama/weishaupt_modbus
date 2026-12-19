@@ -51,6 +51,117 @@
       },
       "heating_circuit5_heating_curve": {
         "default": "mdi:chart-line"
+      },
+      "system_pv_setpoint": {
+        "default": "mdi:solar-power"
+      },
+      "domestic_hot_water_sg_ready_raise": {
+        "default": "mdi:thermometer-plus"
+      },
+      "second_heat_source_limit_temperature": {
+        "default": "mdi:thermometer-alert"
+      },
+      "second_heat_source_bivalence_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "second_heat_source_bivalence_temperature_hot_water": {
+        "default": "mdi:thermometer-water"
+      },
+      "heat_pump_heating_pump_power_setpoint": {
+        "default": "mdi:pump"
+      },
+      "heat_pump_cooling_pump_power_setpoint": {
+        "default": "mdi:pump"
+      },
+      "heat_pump_hot_water_pump_power_setpoint": {
+        "default": "mdi:pump"
+      },
+      "heat_pump_defrost_pump_power_setpoint": {
+        "default": "mdi:pump"
+      },
+      "heat_pump_heating_flow_rate_setpoint": {
+        "default": "mdi:waves-arrow-right"
+      },
+      "heat_pump_cooling_flow_rate_setpoint": {
+        "default": "mdi:waves-arrow-right"
+      },
+      "heat_pump_hot_water_flow_rate_setpoint": {
+        "default": "mdi:waves-arrow-right"
+      },
+      "heating_circuit_normal_room_target_temperature": {
+        "default": "mdi:home-thermometer"
+      },
+      "heating_circuit_summer_winter_switch_temperature": {
+        "default": "mdi:sun-snowflake-variant"
+      },
+      "heating_circuit_constant_heating_temperature": {
+        "default": "mdi:thermometer-high"
+      },
+      "heating_circuit_constant_heating_lowering_temperature": {
+        "default": "mdi:thermometer-low"
+      },
+      "heating_circuit_constant_cooling_temperature": {
+        "default": "mdi:snowflake-thermometer"
+      },
+      "heating_circuit2_normal_room_target_temperature": {
+        "default": "mdi:home-thermometer"
+      },
+      "heating_circuit2_summer_winter_switch_temperature": {
+        "default": "mdi:sun-snowflake-variant"
+      },
+      "heating_circuit2_constant_heating_temperature": {
+        "default": "mdi:thermometer-high"
+      },
+      "heating_circuit2_constant_heating_lowering_temperature": {
+        "default": "mdi:thermometer-low"
+      },
+      "heating_circuit2_constant_cooling_temperature": {
+        "default": "mdi:snowflake-thermometer"
+      },
+      "heating_circuit3_normal_room_target_temperature": {
+        "default": "mdi:home-thermometer"
+      },
+      "heating_circuit3_summer_winter_switch_temperature": {
+        "default": "mdi:sun-snowflake-variant"
+      },
+      "heating_circuit3_constant_heating_temperature": {
+        "default": "mdi:thermometer-high"
+      },
+      "heating_circuit3_constant_heating_lowering_temperature": {
+        "default": "mdi:thermometer-low"
+      },
+      "heating_circuit3_constant_cooling_temperature": {
+        "default": "mdi:snowflake-thermometer"
+      },
+      "heating_circuit4_normal_room_target_temperature": {
+        "default": "mdi:home-thermometer"
+      },
+      "heating_circuit4_summer_winter_switch_temperature": {
+        "default": "mdi:sun-snowflake-variant"
+      },
+      "heating_circuit4_constant_heating_temperature": {
+        "default": "mdi:thermometer-high"
+      },
+      "heating_circuit4_constant_heating_lowering_temperature": {
+        "default": "mdi:thermometer-low"
+      },
+      "heating_circuit4_constant_cooling_temperature": {
+        "default": "mdi:snowflake-thermometer"
+      },
+      "heating_circuit5_normal_room_target_temperature": {
+        "default": "mdi:home-thermometer"
+      },
+      "heating_circuit5_summer_winter_switch_temperature": {
+        "default": "mdi:sun-snowflake-variant"
+      },
+      "heating_circuit5_constant_heating_temperature": {
+        "default": "mdi:thermometer-high"
+      },
+      "heating_circuit5_constant_heating_lowering_temperature": {
+        "default": "mdi:thermometer-low"
+      },
+      "heating_circuit5_constant_cooling_temperature": {
+        "default": "mdi:snowflake-thermometer"
       }
     },
     "select": {
@@ -74,6 +185,96 @@
       },
       "heating_circuit5_party_pause": {
         "default": "mdi:glass-cocktail"
+      },
+      "heat_pump_rest_mode": {
+        "default": "mdi:volume-low"
+      },
+      "heat_pump_pump_start_type": {
+        "default": "mdi:pump"
+      },
+      "domestic_hot_water_configuration": {
+        "default": "mdi:water-boiler"
+      },
+      "domestic_hot_water_push": {
+        "default": "mdi:timer-play"
+      },
+      "second_heat_source_configuration": {
+        "default": "mdi:heating-coil"
+      },
+      "second_heat_source_electric_heater_1_configuration": {
+        "default": "mdi:radiator"
+      },
+      "second_heat_source_electric_heater_2_configuration": {
+        "default": "mdi:radiator"
+      },
+      "io_select_sg_ready_1": {
+        "default": "mdi:electric-switch"
+      },
+      "io_select_sg_ready_2": {
+        "default": "mdi:electric-switch"
+      },
+      "io_select_output_h1_2": {
+        "default": "mdi:electric-switch"
+      },
+      "io_select_output_h1_3": {
+        "default": "mdi:electric-switch"
+      },
+      "io_select_output_h1_4": {
+        "default": "mdi:electric-switch"
+      },
+      "io_select_output_h1_5": {
+        "default": "mdi:electric-switch"
+      },
+      "io_select_input_de1": {
+        "default": "mdi:electric-switch"
+      },
+      "io_select_input_de2": {
+        "default": "mdi:electric-switch"
+      },
+      "heating_circuit_water_configuration": {
+        "default": "mdi:pipe-valve"
+      },
+      "heating_circuit_demand": {
+        "default": "mdi:thermostat"
+      },
+      "heating_circuit_operation_mode": {
+        "default": "mdi:radiator"
+      },
+      "heating_circuit2_water_configuration": {
+        "default": "mdi:pipe-valve"
+      },
+      "heating_circuit2_demand": {
+        "default": "mdi:thermostat"
+      },
+      "heating_circuit2_operation_mode": {
+        "default": "mdi:radiator"
+      },
+      "heating_circuit3_water_configuration": {
+        "default": "mdi:pipe-valve"
+      },
+      "heating_circuit3_demand": {
+        "default": "mdi:thermostat"
+      },
+      "heating_circuit3_operation_mode": {
+        "default": "mdi:radiator"
+      },
+      "heating_circuit4_water_configuration": {
+        "default": "mdi:pipe-valve"
+      },
+      "heating_circuit4_demand": {
+        "default": "mdi:thermostat"
+      },
+      "heating_circuit4_operation_mode": {
+        "default": "mdi:radiator"
+      },
+      "heating_circuit5_water_configuration": {
+        "default": "mdi:pipe-valve"
+      },
+      "heating_circuit5_demand": {
+        "default": "mdi:thermostat"
+      },
+      "heating_circuit5_operation_mode": {
+        "default": "mdi:radiator"
       }
     },
     "sensor": {
@@ -442,6 +643,219 @@
       },
       "webif_statistics_electrical_energy_year": {
         "default": "mdi:lightning-bolt"
+      },
+      "heat_pump_power_consumption": {
+        "default": "mdi:lightning-bolt"
+      },
+      "heat_pump_heating_pump_power_setpoint": {
+        "default": "mdi:pump"
+      },
+      "heat_pump_cooling_pump_power_setpoint": {
+        "default": "mdi:pump"
+      },
+      "heat_pump_hot_water_pump_power_setpoint": {
+        "default": "mdi:pump"
+      },
+      "statistics_adr36801": {
+        "default": "mdi:numeric"
+      },
+      "heating_circuit_room_target_temperature": {
+        "default": "mdi:home-thermometer"
+      },
+      "heating_circuit_room_temperature": {
+        "default": "mdi:home-thermometer-outline"
+      },
+      "heating_circuit_room_humidity": {
+        "default": "mdi:water-percent"
+      },
+      "heating_circuit_flow_target_temperature": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "heating_circuit_flow_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "heating_circuit_adr31106": {
+        "default": "mdi:numeric"
+      },
+      "heating_circuit2_room_target_temperature": {
+        "default": "mdi:home-thermometer"
+      },
+      "heating_circuit2_room_temperature": {
+        "default": "mdi:home-thermometer-outline"
+      },
+      "heating_circuit2_room_humidity": {
+        "default": "mdi:water-percent"
+      },
+      "heating_circuit2_flow_target_temperature": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "heating_circuit2_flow_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "heating_circuit2_adr31106": {
+        "default": "mdi:numeric"
+      },
+      "heating_circuit3_room_target_temperature": {
+        "default": "mdi:home-thermometer"
+      },
+      "heating_circuit3_room_temperature": {
+        "default": "mdi:home-thermometer-outline"
+      },
+      "heating_circuit3_room_humidity": {
+        "default": "mdi:water-percent"
+      },
+      "heating_circuit3_flow_target_temperature": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "heating_circuit3_flow_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "heating_circuit3_adr31106": {
+        "default": "mdi:numeric"
+      },
+      "heating_circuit4_room_target_temperature": {
+        "default": "mdi:home-thermometer"
+      },
+      "heating_circuit4_room_temperature": {
+        "default": "mdi:home-thermometer-outline"
+      },
+      "heating_circuit4_room_humidity": {
+        "default": "mdi:water-percent"
+      },
+      "heating_circuit4_flow_target_temperature": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "heating_circuit4_flow_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "heating_circuit4_adr31106": {
+        "default": "mdi:numeric"
+      },
+      "heating_circuit5_room_target_temperature": {
+        "default": "mdi:home-thermometer"
+      },
+      "heating_circuit5_room_temperature": {
+        "default": "mdi:home-thermometer-outline"
+      },
+      "heating_circuit5_room_humidity": {
+        "default": "mdi:water-percent"
+      },
+      "heating_circuit5_flow_target_temperature": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "heating_circuit5_flow_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "heating_circuit5_adr31106": {
+        "default": "mdi:numeric"
+      },
+      "statistics_total_energy_today": {
+        "default": "mdi:sigma"
+      },
+      "statistics_total_energy_2_today": {
+        "default": "mdi:sigma"
+      },
+      "statistics_heating_energy_today": {
+        "default": "mdi:radiator"
+      },
+      "statistics_hot_water_energy_today": {
+        "default": "mdi:water-boiler"
+      },
+      "statistics_cooling_energy_today": {
+        "default": "mdi:snowflake"
+      },
+      "statistics_defrost_energy_today": {
+        "default": "mdi:snowflake-melt"
+      },
+      "statistics_electric_energy_today": {
+        "default": "mdi:lightning-bolt"
+      },
+      "statistics_total_energy_yesterday": {
+        "default": "mdi:sigma"
+      },
+      "statistics_total_energy_2_yesterday": {
+        "default": "mdi:sigma"
+      },
+      "statistics_heating_energy_yesterday": {
+        "default": "mdi:radiator"
+      },
+      "statistics_hot_water_energy_yesterday": {
+        "default": "mdi:water-boiler"
+      },
+      "statistics_cooling_energy_yesterday": {
+        "default": "mdi:snowflake"
+      },
+      "statistics_defrost_energy_yesterday": {
+        "default": "mdi:snowflake-melt"
+      },
+      "statistics_electric_energy_yesterday": {
+        "default": "mdi:lightning-bolt"
+      },
+      "statistics_total_energy_month": {
+        "default": "mdi:sigma"
+      },
+      "statistics_total_energy_2_month": {
+        "default": "mdi:sigma"
+      },
+      "statistics_heating_energy_month": {
+        "default": "mdi:radiator"
+      },
+      "statistics_hot_water_energy_month": {
+        "default": "mdi:water-boiler"
+      },
+      "statistics_cooling_energy_month": {
+        "default": "mdi:snowflake"
+      },
+      "statistics_defrost_energy_month": {
+        "default": "mdi:snowflake-melt"
+      },
+      "statistics_electric_energy_month": {
+        "default": "mdi:lightning-bolt"
+      },
+      "statistics_total_energy_year": {
+        "default": "mdi:sigma"
+      },
+      "statistics_total_energy_2_year": {
+        "default": "mdi:sigma"
+      },
+      "statistics_heating_energy_year": {
+        "default": "mdi:radiator"
+      },
+      "statistics_hot_water_energy_year": {
+        "default": "mdi:water-boiler"
+      },
+      "statistics_cooling_energy_year": {
+        "default": "mdi:snowflake"
+      },
+      "statistics_defrost_energy_year": {
+        "default": "mdi:snowflake-melt"
+      },
+      "statistics_electric_energy_year": {
+        "default": "mdi:lightning-bolt"
+      },
+      "io_sensor_sg_ready_1": {
+        "default": "mdi:electric-switch"
+      },
+      "io_sensor_sg_ready_2": {
+        "default": "mdi:electric-switch"
+      },
+      "io_sensor_input_output_h1_2": {
+        "default": "mdi:electric-switch"
+      },
+      "io_sensor_output_h1_3": {
+        "default": "mdi:electric-switch"
+      },
+      "io_sensor_output_h1_4": {
+        "default": "mdi:electric-switch"
+      },
+      "io_sensor_output_h1_5": {
+        "default": "mdi:electric-switch"
+      },
+      "io_sensor_input_de1": {
+        "default": "mdi:electric-switch"
+      },
+      "io_sensor_input_de2": {
+        "default": "mdi:electric-switch"
       }
     },
     "switch": {

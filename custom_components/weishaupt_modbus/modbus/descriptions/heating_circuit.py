@@ -9,6 +9,7 @@ from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.enu
     HeatingCircuitOperation,
     HeatPumpOperation,
 )
+from homeassistant.const import EntityCategory
 
 from .description import (
     EntityDescription,
@@ -157,6 +158,8 @@ def _heating_circuit_entities(
             key="adr31106",
             params=EMPTY,
             report_name=report_name,
+            entity_category=EntityCategory.DIAGNOSTIC,
+            entity_registry_enabled_default=False,
             value_fn=lambda device: (
                 device.heating_circuit_inputs[circuit].register_31106
             ),
@@ -165,6 +168,8 @@ def _heating_circuit_entities(
             key="water_configuration",
             options=WATER_CONFIGURATION_OPTIONS,
             report_name=report_name,
+            entity_category=EntityCategory.CONFIG,
+            entity_registry_enabled_default=False,
             value_fn=lambda device: (
                 device.heating_circuit_configs[circuit].configuration
             ),
@@ -179,6 +184,8 @@ def _heating_circuit_entities(
             key="demand",
             options=DEMAND_OPTIONS,
             report_name=report_name,
+            entity_category=EntityCategory.CONFIG,
+            entity_registry_enabled_default=False,
             value_fn=lambda device: device.heating_circuit_configs[circuit].demand,
             set_value_fn=lambda device, value: device.heating_circuit_configs[
                 circuit
@@ -269,6 +276,7 @@ def _heating_circuit_entities(
         ),
         NumberDescription(
             key="heating_curve",
+            entity_category=EntityCategory.CONFIG,
             params=HEATING_CURVE,
             report_name=report_name,
             value_fn=lambda device: (
@@ -283,6 +291,7 @@ def _heating_circuit_entities(
         ),
         NumberDescription(
             key="summer_winter_switch_temperature",
+            entity_category=EntityCategory.CONFIG,
             params=SUMMER_WINTER_SWITCH_TEMPERATURE,
             report_name=report_name,
             value_fn=lambda device: (
@@ -297,6 +306,7 @@ def _heating_circuit_entities(
         ),
         NumberDescription(
             key="constant_heating_temperature",
+            entity_category=EntityCategory.CONFIG,
             params=CONST_TEMP_HEATING,
             report_name=report_name,
             value_fn=lambda device: (
@@ -311,6 +321,7 @@ def _heating_circuit_entities(
         ),
         NumberDescription(
             key="constant_heating_lowering_temperature",
+            entity_category=EntityCategory.CONFIG,
             params=CONST_TEMP_HEATING,
             report_name=report_name,
             value_fn=lambda device: (
@@ -327,6 +338,7 @@ def _heating_circuit_entities(
         ),
         NumberDescription(
             key="constant_cooling_temperature",
+            entity_category=EntityCategory.CONFIG,
             params=CONST_TEMP_COOLING,
             report_name=report_name,
             value_fn=lambda device: (

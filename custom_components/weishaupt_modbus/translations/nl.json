@@ -186,46 +186,46 @@
                 "name": "Constante verwarmingstemperatuur"
             },
             "heating_circuit2_constant_heating_temperature": {
-                "name": "Constante verwarmingstemperatuur 2"
+                "name": "Constante verwarmingstemperatuur"
             },
             "heating_circuit3_constant_heating_temperature": {
-                "name": "Constante verwarmingstemperatuur 3"
+                "name": "Constante verwarmingstemperatuur"
             },
             "heating_circuit4_constant_heating_temperature": {
-                "name": "Constante verwarmingstemperatuur 4"
+                "name": "Constante verwarmingstemperatuur"
             },
             "heating_circuit5_constant_heating_temperature": {
-                "name": "Constante verwarmingstemperatuur 5"
+                "name": "Constante verwarmingstemperatuur"
             },
             "heating_circuit_constant_heating_lowering_temperature": {
                 "name": "Constante verwarmingstemperatuur (verlaging)"
             },
             "heating_circuit2_constant_heating_lowering_temperature": {
-                "name": "Constante verwarmingstemperatuur 2 (verlaging)"
+                "name": "Constante verwarmingstemperatuur (verlaging)"
             },
             "heating_circuit3_constant_heating_lowering_temperature": {
-                "name": "Constante verwarmingstemperatuur 3 (verlaging)"
+                "name": "Constante verwarmingstemperatuur (verlaging)"
             },
             "heating_circuit4_constant_heating_lowering_temperature": {
-                "name": "Constante verwarmingstemperatuur 4 (verlaging)"
+                "name": "Constante verwarmingstemperatuur (verlaging)"
             },
             "heating_circuit5_constant_heating_lowering_temperature": {
-                "name": "Constante verwarmingstemperatuur 5 (verlaging)"
+                "name": "Constante verwarmingstemperatuur (verlaging)"
             },
             "heating_circuit_constant_cooling_temperature": {
                 "name": "Constante koeltemperatuur"
             },
             "heating_circuit2_constant_cooling_temperature": {
-                "name": "Constante koeltemperatuur 2"
+                "name": "Constante koeltemperatuur"
             },
             "heating_circuit3_constant_cooling_temperature": {
-                "name": "Constante koeltemperatuur 3"
+                "name": "Constante koeltemperatuur"
             },
             "heating_circuit4_constant_cooling_temperature": {
-                "name": "Constante koeltemperatuur 4"
+                "name": "Constante koeltemperatuur"
             },
             "heating_circuit5_constant_cooling_temperature": {
-                "name": "Constante koeltemperatuur 5"
+                "name": "Constante koeltemperatuur"
             },
             "second_heat_source_bivalence_temperature": {
                 "name": "Bivalentietemperatuur"
@@ -240,61 +240,61 @@
                 "name": "Verwarmingscurve"
             },
             "heating_circuit2_heating_curve": {
-                "name": "Verwarmingscurve 2"
+                "name": "Verwarmingscurve"
             },
             "heating_circuit3_heating_curve": {
-                "name": "Verwarmingscurve 3"
+                "name": "Verwarmingscurve"
             },
             "heating_circuit4_heating_curve": {
-                "name": "Verwarmingscurve 4"
+                "name": "Verwarmingscurve"
             },
             "heating_circuit5_heating_curve": {
-                "name": "Verwarmingscurve 5"
+                "name": "Verwarmingscurve"
             },
             "heating_circuit_lowering_room_target_temperature": {
                 "name": "Gewenste kamertemperatuur verlaging"
             },
             "heating_circuit2_lowering_room_target_temperature": {
-                "name": "Gewenste kamertemperatuur verlaging 2"
+                "name": "Gewenste kamertemperatuur verlaging"
             },
             "heating_circuit3_lowering_room_target_temperature": {
-                "name": "Gewenste kamertemperatuur verlaging 3"
+                "name": "Gewenste kamertemperatuur verlaging"
             },
             "heating_circuit4_lowering_room_target_temperature": {
-                "name": "Gewenste kamertemperatuur verlaging 4"
+                "name": "Gewenste kamertemperatuur verlaging"
             },
             "heating_circuit5_lowering_room_target_temperature": {
-                "name": "Gewenste kamertemperatuur verlaging 5"
+                "name": "Gewenste kamertemperatuur verlaging"
             },
             "heating_circuit_comfort_room_target_temperature": {
                 "name": "Gewenste kamertemperatuur comfort"
             },
             "heating_circuit2_comfort_room_target_temperature": {
-                "name": "Gewenste kamertemperatuur comfort 2"
+                "name": "Gewenste kamertemperatuur comfort"
             },
             "heating_circuit3_comfort_room_target_temperature": {
-                "name": "Gewenste kamertemperatuur comfort 3"
+                "name": "Gewenste kamertemperatuur comfort"
             },
             "heating_circuit4_comfort_room_target_temperature": {
-                "name": "Gewenste kamertemperatuur comfort 4"
+                "name": "Gewenste kamertemperatuur comfort"
             },
             "heating_circuit5_comfort_room_target_temperature": {
-                "name": "Gewenste kamertemperatuur comfort 5"
+                "name": "Gewenste kamertemperatuur comfort"
             },
             "heating_circuit_normal_room_target_temperature": {
                 "name": "Gewenste kamertemperatuur normaal"
             },
             "heating_circuit2_normal_room_target_temperature": {
-                "name": "Gewenste kamertemperatuur normaal 2"
+                "name": "Gewenste kamertemperatuur normaal"
             },
             "heating_circuit3_normal_room_target_temperature": {
-                "name": "Gewenste kamertemperatuur normaal 3"
+                "name": "Gewenste kamertemperatuur normaal"
             },
             "heating_circuit4_normal_room_target_temperature": {
-                "name": "Gewenste kamertemperatuur normaal 4"
+                "name": "Gewenste kamertemperatuur normaal"
             },
             "heating_circuit5_normal_room_target_temperature": {
-                "name": "Gewenste kamertemperatuur normaal 5"
+                "name": "Gewenste kamertemperatuur normaal"
             },
             "domestic_hot_water_sg_ready_raise": {
                 "name": "SG Ready verhoging"
@@ -303,16 +303,16 @@
                 "name": "Zomer/winter omschakeling"
             },
             "heating_circuit2_summer_winter_switch_temperature": {
-                "name": "Zomer/winter omschakeling 2"
+                "name": "Zomer/winter omschakeling"
             },
             "heating_circuit3_summer_winter_switch_temperature": {
-                "name": "Zomer/winter omschakeling 3"
+                "name": "Zomer/winter omschakeling"
             },
             "heating_circuit4_summer_winter_switch_temperature": {
-                "name": "Zomer/winter omschakeling 4"
+                "name": "Zomer/winter omschakeling"
             },
             "heating_circuit5_summer_winter_switch_temperature": {
-                "name": "Zomer/winter omschakeling 5"
+                "name": "Zomer/winter omschakeling"
             },
             "domestic_hot_water_lowering_temperature": {
                 "name": "Warm water verlaging"
@@ -357,7 +357,7 @@
                 }
             },
             "heating_circuit2_operation_mode": {
-                "name": "Bedrijfsmodus 2",
+                "name": "Bedrijfsmodus",
                 "state": {
                     "heating_circuit_operation_mode_lowering": "Verlaagd bedrijf",
                     "heating_circuit_operation_mode_automatic": "Automatisch",
@@ -367,7 +367,7 @@
                 }
             },
             "heating_circuit3_operation_mode": {
-                "name": "Bedrijfsmodus 3",
+                "name": "Bedrijfsmodus",
                 "state": {
                     "heating_circuit_operation_mode_lowering": "Verlaagd bedrijf",
                     "heating_circuit_operation_mode_automatic": "Automatisch",
@@ -377,7 +377,7 @@
                 }
             },
             "heating_circuit4_operation_mode": {
-                "name": "Bedrijfsmodus 4",
+                "name": "Bedrijfsmodus",
                 "state": {
                     "heating_circuit_operation_mode_lowering": "Verlaagd bedrijf",
                     "heating_circuit_operation_mode_automatic": "Automatisch",
@@ -387,7 +387,7 @@
                 }
             },
             "heating_circuit5_operation_mode": {
-                "name": "Bedrijfsmodus 5",
+                "name": "Bedrijfsmodus",
                 "state": {
                     "heating_circuit_operation_mode_lowering": "Verlaagd bedrijf",
                     "heating_circuit_operation_mode_automatic": "Automatisch",
@@ -451,7 +451,7 @@
                 }
             },
             "heating_circuit2_party_pause": {
-                "name": "Pauze / Party 2",
+                "name": "Pauze / Party",
                 "state": {
                     "heating_circuit_party_0_5": "Party 0.5 u",
                     "heating_circuit_party_1": "Party 1.0 u",
@@ -505,7 +505,7 @@
                 }
             },
             "heating_circuit3_party_pause": {
-                "name": "Pauze / Party 3",
+                "name": "Pauze / Party",
                 "state": {
                     "heating_circuit_party_0_5": "Party 0.5 u",
                     "heating_circuit_party_1": "Party 1.0 u",
@@ -559,7 +559,7 @@
                 }
             },
             "heating_circuit4_party_pause": {
-                "name": "Pauze / Party 4",
+                "name": "Pauze / Party",
                 "state": {
                     "heating_circuit_party_0_5": "Party 0.5 u",
                     "heating_circuit_party_1": "Party 1.0 u",
@@ -613,7 +613,7 @@
                 }
             },
             "heating_circuit5_party_pause": {
-                "name": "Pauze / Party 5",
+                "name": "Pauze / Party",
                 "state": {
                     "heating_circuit_party_0_5": "Party 0.5 u",
                     "heating_circuit_party_1": "Party 1.0 u",
@@ -749,7 +749,7 @@
                 }
             },
             "heating_circuit2_demand": {
-                "name": "Aanvraagtype 2",
+                "name": "Aanvraagtype",
                 "state": {
                     "heating_circuit_demand_off": "Uit",
                     "heating_circuit_demand_constant": "Constant",
@@ -758,7 +758,7 @@
                 }
             },
             "heating_circuit3_demand": {
-                "name": "Aanvraagtype 3",
+                "name": "Aanvraagtype",
                 "state": {
                     "heating_circuit_demand_off": "Uit",
                     "heating_circuit_demand_constant": "Constant",
@@ -767,7 +767,7 @@
                 }
             },
             "heating_circuit4_demand": {
-                "name": "Aanvraagtype 4",
+                "name": "Aanvraagtype",
                 "state": {
                     "heating_circuit_demand_off": "Uit",
                     "heating_circuit_demand_constant": "Constant",
@@ -776,7 +776,7 @@
                 }
             },
             "heating_circuit5_demand": {
-                "name": "Aanvraagtype 5",
+                "name": "Aanvraagtype",
                 "state": {
                     "heating_circuit_demand_off": "Uit",
                     "heating_circuit_demand_constant": "Constant",
@@ -813,7 +813,7 @@
                 }
             },
             "heating_circuit2_water_configuration": {
-                "name": "Verwarmingscircuit configuratie 2",
+                "name": "Verwarmingscircuit configuratie",
                 "state": {
                     "heating_circuit_water_configuration_off": "Uit",
                     "heating_circuit_water_configuration_diverter_valve": "Mengcircuit",
@@ -822,7 +822,7 @@
                 }
             },
             "heating_circuit3_water_configuration": {
-                "name": "Verwarmingscircuit configuratie 3",
+                "name": "Verwarmingscircuit configuratie",
                 "state": {
                     "heating_circuit_water_configuration_off": "Uit",
                     "heating_circuit_water_configuration_diverter_valve": "Mengcircuit",
@@ -831,7 +831,7 @@
                 }
             },
             "heating_circuit4_water_configuration": {
-                "name": "Verwarmingscircuit configuratie 4",
+                "name": "Verwarmingscircuit configuratie",
                 "state": {
                     "heating_circuit_water_configuration_off": "Uit",
                     "heating_circuit_water_configuration_diverter_valve": "Mengcircuit",
@@ -840,7 +840,7 @@
                 }
             },
             "heating_circuit5_water_configuration": {
-                "name": "Verwarmingscircuit configuratie 5",
+                "name": "Verwarmingscircuit configuratie",
                 "state": {
                     "heating_circuit_water_configuration_off": "Uit",
                     "heating_circuit_water_configuration_diverter_valve": "Mengcircuit",
@@ -1514,76 +1514,76 @@
                 "name": "Elektrische energie jaar"
             },
             "webif_heating_circuit2_outside_temperature": {
-                "name": "Buitentemperatuur 2"
+                "name": "Buitentemperatuur"
             },
             "webif_heating_circuit2_outside_temperature_average": {
-                "name": "Gemiddelde buitentemperatuur 2"
+                "name": "Gemiddelde buitentemperatuur"
             },
             "webif_heating_circuit2_outside_temperature_long_term": {
-                "name": "Langetermijn buitentemperatuur 2"
+                "name": "Langetermijn buitentemperatuur"
             },
             "webif_heating_circuit2_room_target_temperature": {
-                "name": "Gewenste kamertemperatuur 2"
+                "name": "Gewenste kamertemperatuur"
             },
             "webif_heating_circuit2_flow_target_temperature": {
-                "name": "Gewenste aanvoertemperatuur 2"
+                "name": "Gewenste aanvoertemperatuur"
             },
             "webif_heating_circuit2_flow_temperature": {
-                "name": "Aanvoertemperatuur 2"
+                "name": "Aanvoertemperatuur"
             },
             "webif_heating_circuit3_outside_temperature": {
-                "name": "Buitentemperatuur 3"
+                "name": "Buitentemperatuur"
             },
             "webif_heating_circuit3_outside_temperature_average": {
-                "name": "Gemiddelde buitentemperatuur 3"
+                "name": "Gemiddelde buitentemperatuur"
             },
             "webif_heating_circuit3_outside_temperature_long_term": {
-                "name": "Langetermijn buitentemperatuur 3"
+                "name": "Langetermijn buitentemperatuur"
             },
             "webif_heating_circuit3_room_target_temperature": {
-                "name": "Gewenste kamertemperatuur 3"
+                "name": "Gewenste kamertemperatuur"
             },
             "webif_heating_circuit3_flow_target_temperature": {
-                "name": "Gewenste aanvoertemperatuur 3"
+                "name": "Gewenste aanvoertemperatuur"
             },
             "webif_heating_circuit3_flow_temperature": {
-                "name": "Aanvoertemperatuur 3"
+                "name": "Aanvoertemperatuur"
             },
             "webif_heating_circuit4_outside_temperature": {
-                "name": "Buitentemperatuur 4"
+                "name": "Buitentemperatuur"
             },
             "webif_heating_circuit4_outside_temperature_average": {
-                "name": "Gemiddelde buitentemperatuur 4"
+                "name": "Gemiddelde buitentemperatuur"
             },
             "webif_heating_circuit4_outside_temperature_long_term": {
-                "name": "Langetermijn buitentemperatuur 4"
+                "name": "Langetermijn buitentemperatuur"
             },
             "webif_heating_circuit4_room_target_temperature": {
-                "name": "Gewenste kamertemperatuur 4"
+                "name": "Gewenste kamertemperatuur"
             },
             "webif_heating_circuit4_flow_target_temperature": {
-                "name": "Gewenste aanvoertemperatuur 4"
+                "name": "Gewenste aanvoertemperatuur"
             },
             "webif_heating_circuit4_flow_temperature": {
-                "name": "Aanvoertemperatuur 4"
+                "name": "Aanvoertemperatuur"
             },
             "webif_heating_circuit5_outside_temperature": {
-                "name": "Buitentemperatuur 5"
+                "name": "Buitentemperatuur"
             },
             "webif_heating_circuit5_outside_temperature_average": {
-                "name": "Gemiddelde buitentemperatuur 5"
+                "name": "Gemiddelde buitentemperatuur"
             },
             "webif_heating_circuit5_outside_temperature_long_term": {
-                "name": "Langetermijn buitentemperatuur 5"
+                "name": "Langetermijn buitentemperatuur"
             },
             "webif_heating_circuit5_room_target_temperature": {
-                "name": "Gewenste kamertemperatuur 5"
+                "name": "Gewenste kamertemperatuur"
             },
             "webif_heating_circuit5_flow_target_temperature": {
-                "name": "Gewenste aanvoertemperatuur 5"
+                "name": "Gewenste aanvoertemperatuur"
             },
             "webif_heating_circuit5_flow_temperature": {
-                "name": "Aanvoertemperatuur 5"
+                "name": "Aanvoertemperatuur"
             },
             "system_outside_temperature": {
                 "name": "Buitentemperatuur"
@@ -1851,87 +1851,31 @@
                 "name": "Aanvoertemperatuur"
             },
             "heating_circuit2_flow_temperature": {
-                "name": "Aanvoertemperatuur 2"
+                "name": "Aanvoertemperatuur"
             },
             "heating_circuit3_flow_temperature": {
-                "name": "Aanvoertemperatuur 3"
+                "name": "Aanvoertemperatuur"
             },
             "heating_circuit4_flow_temperature": {
-                "name": "Aanvoertemperatuur 4"
+                "name": "Aanvoertemperatuur"
             },
             "heating_circuit5_flow_temperature": {
-                "name": "Aanvoertemperatuur 5"
+                "name": "Aanvoertemperatuur"
             },
             "heating_circuit_flow_target_temperature": {
                 "name": "Gewenste aanvoertemperatuur"
             },
             "heating_circuit2_flow_target_temperature": {
-                "name": "Gewenste aanvoertemperatuur 2"
+                "name": "Gewenste aanvoertemperatuur"
             },
             "heating_circuit3_flow_target_temperature": {
-                "name": "Gewenste aanvoertemperatuur 3"
+                "name": "Gewenste aanvoertemperatuur"
             },
             "heating_circuit4_flow_target_temperature": {
-                "name": "Gewenste aanvoertemperatuur 4"
+                "name": "Gewenste aanvoertemperatuur"
             },
             "heating_circuit5_flow_target_temperature": {
-                "name": "Gewenste aanvoertemperatuur 5"
-            },
-            "sensor_input_de1": {
-                "name": "Config. ingang DE1",
-                "state": {
-                    "io_konf_in_0": "SG Ready",
-                    "io_konf_in_1": "Blokkering netbeheerder",
-                    "io_konf_in_10": "Warmtebron blokkeren VC en WW",
-                    "io_konf_in_11": "Warm water stand-by",
-                    "io_konf_in_12": "Warm water verlaging",
-                    "io_konf_in_13": "Warm water normaal",
-                    "io_konf_in_14": "Warm water PUSH",
-                    "io_konf_in_15": "Dauwpuntbewaking",
-                    "io_konf_in_16": "Verwarmingscircuit … stand-by",
-                    "io_konf_in_17": "Verwarmingscircuit … verlaging",
-                    "io_konf_in_18": "Verwarmingscircuit … normaal",
-                    "io_konf_in_19": "Verwarmingscircuit … comfort",
-                    "io_konf_in_2": "Verhoogde werking",
-                    "io_konf_in_20": "2e warmtebron",
-                    "io_konf_in_21": "Compressor blokkeren",
-                    "io_konf_in_3": "VC blokkeren",
-                    "io_konf_in_4": "Omschakeling verwarmen/koelen",
-                    "io_konf_in_5": "Stille modus",
-                    "io_konf_in_6": "Noodstop",
-                    "io_konf_in_65535": "Uit",
-                    "io_konf_in_7": "Systeem stand-by",
-                    "io_konf_in_8": "Warmtebron blokkeren VC",
-                    "io_konf_in_9": "Warmtebron blokkeren WW"
-                }
-            },
-            "io_input_de2": {
-                "name": "Config. ingang DE2",
-                "state": {
-                    "io_konf_in_0": "SG Ready",
-                    "io_konf_in_1": "Blokkering netbeheerder",
-                    "io_konf_in_10": "Warmtebron blokkeren VC en WW",
-                    "io_konf_in_11": "Warm water stand-by",
-                    "io_konf_in_12": "Warm water verlaging",
-                    "io_konf_in_13": "Warm water normaal",
-                    "io_konf_in_14": "Warm water PUSH",
-                    "io_konf_in_15": "Dauwpuntbewaking",
-                    "io_konf_in_16": "Verwarmingscircuit … stand-by",
-                    "io_konf_in_17": "Verwarmingscircuit … verlaging",
-                    "io_konf_in_18": "Verwarmingscircuit … normaal",
-                    "io_konf_in_19": "Verwarmingscircuit … comfort",
-                    "io_konf_in_2": "Verhoogde werking",
-                    "io_konf_in_20": "2e warmtebron",
-                    "io_konf_in_21": "Compressor blokkeren",
-                    "io_konf_in_3": "VC blokkeren",
-                    "io_konf_in_4": "Omschakeling verwarmen/koelen",
-                    "io_konf_in_5": "Stille modus",
-                    "io_konf_in_6": "Noodstop",
-                    "io_konf_in_65535": "Uit",
-                    "io_konf_in_7": "Systeem stand-by",
-                    "io_konf_in_8": "Warmtebron blokkeren VC",
-                    "io_konf_in_9": "Warmtebron blokkeren WW"
-                }
+                "name": "Gewenste aanvoertemperatuur"
             },
             "statistics_cooling_energy_yesterday": {
                 "name": "Koelenergie gisteren"
@@ -1967,46 +1911,46 @@
                 "name": "Ruimtevochtigheid"
             },
             "heating_circuit2_room_humidity": {
-                "name": "Ruimtevochtigheid 2"
+                "name": "Ruimtevochtigheid"
             },
             "heating_circuit3_room_humidity": {
-                "name": "Ruimtevochtigheid 3"
+                "name": "Ruimtevochtigheid"
             },
             "heating_circuit4_room_humidity": {
-                "name": "Ruimtevochtigheid 4"
+                "name": "Ruimtevochtigheid"
             },
             "heating_circuit5_room_humidity": {
-                "name": "Ruimtevochtigheid 5"
+                "name": "Ruimtevochtigheid"
             },
             "heating_circuit_room_target_temperature": {
                 "name": "Gewenste kamertemperatuur"
             },
             "heating_circuit2_room_target_temperature": {
-                "name": "Gewenste kamertemperatuur 2"
+                "name": "Gewenste kamertemperatuur"
             },
             "heating_circuit3_room_target_temperature": {
-                "name": "Gewenste kamertemperatuur 3"
+                "name": "Gewenste kamertemperatuur"
             },
             "heating_circuit4_room_target_temperature": {
-                "name": "Gewenste kamertemperatuur 4"
+                "name": "Gewenste kamertemperatuur"
             },
             "heating_circuit5_room_target_temperature": {
-                "name": "Gewenste kamertemperatuur 5"
+                "name": "Gewenste kamertemperatuur"
             },
             "heating_circuit_room_temperature": {
                 "name": "Ruimtetemperatuur"
             },
             "heating_circuit2_room_temperature": {
-                "name": "Ruimtetemperatuur 2"
+                "name": "Ruimtetemperatuur"
             },
             "heating_circuit3_room_temperature": {
-                "name": "Ruimtetemperatuur 3"
+                "name": "Ruimtetemperatuur"
             },
             "heating_circuit4_room_temperature": {
-                "name": "Ruimtetemperatuur 4"
+                "name": "Ruimtetemperatuur"
             },
             "heating_circuit5_room_temperature": {
-                "name": "Ruimtetemperatuur 5"
+                "name": "Ruimtetemperatuur"
             },
             "heat_pump_return_temperature": {
                 "name": "Retourtemperatuur"
@@ -2295,16 +2239,16 @@
                 "name": "Warmwatertemperatuur"
             },
             "heating_circuit2_adr31106": {
-                "name": "Adr. 311062"
+                "name": "Adr. 31106"
             },
             "heating_circuit3_adr31106": {
-                "name": "Adr. 311063"
+                "name": "Adr. 31106"
             },
             "heating_circuit4_adr31106": {
-                "name": "Adr. 311064"
+                "name": "Adr. 31106"
             },
             "heating_circuit5_adr31106": {
-                "name": "Adr. 311065"
+                "name": "Adr. 31106"
             },
             "heat_pump_power_consumption": {
                 "name": "Opgenomen vermogen"
@@ -2323,6 +2267,21 @@
         },
         "missing_mac": {
             "message": "MAC-adres van de warmtepomp ontbreekt. Stel dit in via Reparaties of Opnieuw configureren."
+        },
+        "write_failed": {
+            "message": "Schrijven naar {target} via Modbus mislukt: {error}"
+        },
+        "modbus_update_failed": {
+            "message": "Modbus-update mislukt: {error}"
+        },
+        "all_reports_failed": {
+            "message": "Geen enkel Weishaupt-rapport is geslaagd: {error}"
+        },
+        "webif_timeout": {
+            "message": "Time-out bij het ophalen van WebIF-categorie {category}"
+        },
+        "webif_update_failed": {
+            "message": "Fout bij het ophalen van WebIF-gegevens: {error}"
         }
     },
     "issues": {

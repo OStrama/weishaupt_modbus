@@ -8,6 +8,7 @@ from custom_components.weishaupt_modbus.migrate_helpers import (
     DEVICE_MIGRATIONS,
     HZ_UID_MAPPINGS,
     MIGRATION,
+    cleanup_disabled_entities,
     migrate_entities,
     new_unique_id,
     old_device_identifier,
@@ -241,3 +242,75 @@ def test_migrate_entities_devices() -> None:
     )
 
     device_registry.async_remove_device.assert_called_once_with("hk2_device")
+def test_cleanup_disabled_entities_removes_disabled_hk_and_webif() -> None:
+    """Remove entities and devices for disabled HK2-HK5 and WebIF subsystems."""
+    config_entry = MagicMock()
+    config_entry.entry_id = "test_entry"
+    config_entry.data = {
+        CONF.MAC: "aa:bb:cc:dd:ee:ff",
+        CONF.HK2: False,
+        CONF.HK3: True,
+        CONF.CB_WEBIF: False,
+        CONF.CB_WEBIF_HK1: True,
+        CONF.CB_WEBIF_WP: True,
+    }
+
+    hk2_entity = MagicMock(
+        entity_id="sensor.hk2",
+        unique_id="aa:bb:cc:dd:ee:ff_heating_circuit2_flow_temperature",
+    )
+    hk3_entity = MagicMock(
+        entity_id="sensor.hk3",
+        unique_id="aa:bb:cc:dd:ee:ff_heating_circuit3_flow_temperature",
+    )
+    webif_entity = MagicMock(
+        entity_id="sensor.webif_wp",
+        unique_id="aa:bb:cc:dd:ee:ff_webif_heat_pump_actual_power",
+    )
+
+    entity_registry = MagicMock()
+    entity_registry.entities.get_entries_for_config_entry_id.return_value = [
+        hk2_entity,
+        hk3_entity,
+        webif_entity,
+    ]
+
+    hk2_device = MagicMock(
+        id="dev_hk2",
+        identifiers={(CONST.DOMAIN, "aa:bb:cc:dd:ee:ff_heating_circuit2")},
+    )
+    hk3_device = MagicMock(
+        id="dev_hk3",
+        identifiers={(CONST.DOMAIN, "aa:bb:cc:dd:ee:ff_heating_circuit3")},
+    )
+    webif_device = MagicMock(
+        id="dev_webif_wp",
+        identifiers={(CONST.DOMAIN, "aa:bb:cc:dd:ee:ff_webif_heat_pump")},
+    )
+    dev_registry = MagicMock()
+    hass = MagicMock()
+
+    with (
+        patch(
+            "custom_components.weishaupt_modbus.migrate_helpers.er.async_get",
+            return_value=entity_registry,
+        ),
+        patch(
+            "custom_components.weishaupt_modbus.migrate_helpers.dr.async_get",
+            return_value=dev_registry,
+        ),
+        patch(
+            "custom_components.weishaupt_modbus.migrate_helpers.dr.async_entries_for_config_entry",
+            return_value=[hk2_device, hk3_device, webif_device],
+        ),
+    ):
+        cleanup_disabled_entities(config_entry, hass)
+
+    assert [call.args[0] for call in entity_registry.async_remove.call_args_list] == [
+        "sensor.hk2",
+        "sensor.webif_wp",
+    ]
+    assert [call.args[0] for call in dev_registry.async_remove_device.call_args_list] == [
+        "dev_hk2",
+        "dev_webif_wp",
+    ]

@@ -56,12 +56,18 @@ class WeishauptCoordinator(DataUpdateCoordinator[UpdateReport]):
             async with self._mcu_lock:
                 report = await self.device.async_update()
         except ModbusError as err:
-            raise UpdateFailed(str(err)) from err
+            raise UpdateFailed(
+                translation_domain=CONST.DOMAIN,
+                translation_key="modbus_update_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
 
         if not report.updated and report.failed:
             errors = list(report.failed.values())
             raise UpdateFailed(
-                f"No Weishaupt report succeeded: {errors[0]}"
+                translation_domain=CONST.DOMAIN,
+                translation_key="all_reports_failed",
+                translation_placeholders={"error": str(errors[0])},
             ) from ExceptionGroup("every sub-system failed", errors)
 
         newly_failed = sorted(report.failed.keys() - self._failed)

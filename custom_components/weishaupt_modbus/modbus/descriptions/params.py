@@ -220,7 +220,7 @@ SENSOR_PERCENTAGE = SensorParams(
 
 
 ENUM = SensorParams(
-    device_class=None,
+    device_class=SensorDeviceClass.ENUM,
     state_class=None,
     native_unit_of_measurement=None,
     suggested_display_precision=None,

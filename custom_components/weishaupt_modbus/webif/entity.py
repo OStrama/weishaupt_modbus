@@ -47,6 +47,10 @@ class WebifSensor(CoordinatorEntity[WeishauptWebifCoordinator], SensorEntity):
         self._attr_translation_key = (
             f"webif_{description.report_name}_{description.key}"
         )
+        self._attr_entity_category = description.entity_category
+        self._attr_entity_registry_enabled_default = (
+            description.entity_registry_enabled_default
+        )
 
         self._attr_device_class = description.params.device_class
         self._attr_state_class = description.params.state_class
@@ -57,8 +61,17 @@ class WebifSensor(CoordinatorEntity[WeishauptWebifCoordinator], SensorEntity):
             description.params.suggested_display_precision
         )
 
-    @override
     @property
+    @override
+    def available(self) -> bool:
+        """Return whether the entity is available."""
+        return (
+            super().available
+            and self.description.report_name in self.coordinator.updated_categories
+        )
+
+    @property
+    @override
     def native_value(self) -> float | str | None:
         """Return the sensor value."""
         value = self.description.value(self.coordinator.api)

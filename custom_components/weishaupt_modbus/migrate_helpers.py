@@ -4,7 +4,12 @@ from dataclasses import dataclass
 import logging
 
 from custom_components.weishaupt_modbus.configentry import MyConfigEntry
-from custom_components.weishaupt_modbus.const import CONF, CONST, DeviceConstants
+from custom_components.weishaupt_modbus.const import (
+    CONF,
+    CONST,
+    MAC_PLACEHOLDER,
+    DeviceConstants,
+)
 from custom_components.weishaupt_modbus.modbus.descriptions.description import (
     EntityDescription,
     NumberDescription,
@@ -1041,3 +1046,89 @@ def cleanup_heat_pump_layout_entities(
                 entity.unique_id,
             )
             entity_registry.async_remove(entity.entity_id)
+
+
+def active_subsystems(config_entry: MyConfigEntry) -> tuple[set[str], set[str]]:
+    """Return active and disabled subsystem suffixes for a config entry."""
+    active: set[str] = {
+        "system",
+        "heat_pump",
+        "heating_circuit",
+        "domestic_hot_water",
+        "second_heat_source",
+        "statistics",
+        "io",
+    }
+    disabled: set[str] = set()
+
+    for conf_key, subsystem in (
+        (CONF.HK2, "heating_circuit2"),
+        (CONF.HK3, "heating_circuit3"),
+        (CONF.HK4, "heating_circuit4"),
+        (CONF.HK5, "heating_circuit5"),
+    ):
+        if config_entry.data.get(conf_key, False) is True:
+            active.add(subsystem)
+        else:
+            disabled.add(subsystem)
+
+    webif_enabled = config_entry.data.get(CONF.CB_WEBIF, False) is True
+    for conf_key, subsystem in (
+        (CONF.CB_WEBIF_HK1, "webif_heating_circuit"),
+        (CONF.CB_WEBIF_HK2, "webif_heating_circuit2"),
+        (CONF.CB_WEBIF_HK3, "webif_heating_circuit3"),
+        (CONF.CB_WEBIF_HK4, "webif_heating_circuit4"),
+        (CONF.CB_WEBIF_HK5, "webif_heating_circuit5"),
+        (CONF.CB_WEBIF_WP, "webif_heat_pump"),
+        (CONF.CB_WEBIF_2WEZ, "webif_electric_heater"),
+        (CONF.CB_WEBIF_SATISTICS, "webif_statistics"),
+    ):
+        if webif_enabled and config_entry.data.get(conf_key, False) is True:
+            active.add(subsystem)
+        else:
+            disabled.add(subsystem)
+
+    return active, disabled
+
+
+def cleanup_disabled_entities(
+    config_entry: MyConfigEntry,
+    hass: HomeAssistant,
+) -> None:
+    """Remove entities and devices for disabled HK2-HK5 and WebIF subsystems."""
+    mac = config_entry.data.get(CONF.MAC)
+    if not mac or mac == MAC_PLACEHOLDER:
+        return
+
+    _, disabled = active_subsystems(config_entry)
+    if not disabled:
+        return
+
+    disabled_prefixes = tuple(f"{mac}_{subsystem}_" for subsystem in disabled)
+    disabled_identifiers = {
+        (CONST.DOMAIN, f"{mac}_{subsystem}") for subsystem in disabled
+    }
+
+    entity_registry = er.async_get(hass)
+    for entity in list(
+        entity_registry.entities.get_entries_for_config_entry_id(config_entry.entry_id)
+    ):
+        if entity.unique_id.startswith(disabled_prefixes):
+            _LOGGER.info(
+                "Removing disabled subsystem entity: %s (%s)",
+                entity.entity_id,
+                entity.unique_id,
+            )
+            entity_registry.async_remove(entity.entity_id)
+
+    dev_registry = dr.async_get(hass)
+    for device in list(
+        dr.async_entries_for_config_entry(dev_registry, config_entry.entry_id)
+    ):
+        if any(ident in disabled_identifiers for ident in device.identifiers):
+            _LOGGER.info(
+                "Removing disabled subsystem device: %s (%s)",
+                device.id,
+                device.identifiers,
+            )
+            dev_registry.async_remove_device(device.id)

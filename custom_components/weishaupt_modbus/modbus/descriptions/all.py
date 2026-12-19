@@ -5,6 +5,7 @@ from custom_components.weishaupt_modbus.const import CONF
 from custom_components.weishaupt_modbus.profiles import pump_layout
 
 from .calculated import CALCULATERD_ENTITIES
+from .description import EntityDescription
 from .domestic_hot_water import DOMESTIC_HOT_WATER_ENTITIES
 from .heat_pump import heat_pump_entities
 from .heating_circuit import (
@@ -20,7 +21,7 @@ from .stats import STATISTICS_ENTITIES
 from .system import SYSTEM_ENTITIES
 
 
-def get_entities(entry: MyConfigEntry) -> tuple:
+def get_entities(entry: MyConfigEntry) -> tuple[EntityDescription, ...]:
     """Get all entities for the given config entry."""
 
     readings = (

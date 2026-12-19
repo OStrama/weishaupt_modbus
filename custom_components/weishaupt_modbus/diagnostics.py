@@ -29,6 +29,7 @@ async def async_get_config_entry_diagnostics(
 
     return {
         "config_entry": async_redact_data(entry.data, TO_REDACT),
+        "options": dict(entry.options),
         "coordinator": {
             "last_update_success": coordinator.last_update_success,
             "data": {

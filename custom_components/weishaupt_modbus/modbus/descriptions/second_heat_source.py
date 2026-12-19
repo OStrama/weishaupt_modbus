@@ -4,7 +4,9 @@ from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.enu
     ElectricHeater1Configuration,
     ElectricHeater2Configuration,
     SecondHeatSourceConfiguration,
+    SecondHeatSourceStatus,
 )
+from homeassistant.const import EntityCategory
 
 from .description import (
     EntityDescription,
@@ -49,12 +51,15 @@ SECOND_HEAT_SOURCE_ENTITIES: tuple[EntityDescription, ...] = (
         key="status",
         params=ENUM,
         report_name="second_heat_source",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        options=SecondHeatSourceStatus,
         value_fn=lambda device: device.second_heat_source_input.status,
     ),
     SensorDescription(
         key="electric_heater_1_switch_cycles",
         params=EMPTY,
         report_name="second_heat_source",
+        entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda device: (
             device.second_heat_source_input.electric_heater_1_switch_cycles
         ),
@@ -63,6 +68,7 @@ SECOND_HEAT_SOURCE_ENTITIES: tuple[EntityDescription, ...] = (
         key="electric_heater_1_operating_hours",
         params=TIME_HOURS,
         report_name="second_heat_source",
+        entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda device: (
             device.second_heat_source_input.electric_heater_1_operating_hours
         ),
@@ -71,6 +77,8 @@ SECOND_HEAT_SOURCE_ENTITIES: tuple[EntityDescription, ...] = (
         key="electric_heater_1_status",
         params=ENUM,
         report_name="second_heat_source",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        options=SecondHeatSourceStatus,
         value_fn=lambda device: (
             device.second_heat_source_input.electric_heater_1_status
         ),
@@ -79,6 +87,8 @@ SECOND_HEAT_SOURCE_ENTITIES: tuple[EntityDescription, ...] = (
         key="electric_heater_2_status",
         params=ENUM,
         report_name="second_heat_source",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        options=SecondHeatSourceStatus,
         value_fn=lambda device: (
             device.second_heat_source_input.electric_heater_2_status
         ),
@@ -87,6 +97,7 @@ SECOND_HEAT_SOURCE_ENTITIES: tuple[EntityDescription, ...] = (
         key="electric_heater_2_switch_cycles",
         params=EMPTY,
         report_name="second_heat_source",
+        entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda device: (
             device.second_heat_source_input.electric_heater_2_switch_cycles
         ),
@@ -95,6 +106,7 @@ SECOND_HEAT_SOURCE_ENTITIES: tuple[EntityDescription, ...] = (
         key="electric_heater_2_operating_hours",
         params=TIME_HOURS,
         report_name="second_heat_source",
+        entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda device: (
             device.second_heat_source_input.electric_heater_2_operating_hours
         ),
@@ -103,6 +115,8 @@ SECOND_HEAT_SOURCE_ENTITIES: tuple[EntityDescription, ...] = (
         key="configuration",
         options=SECOND_HEAT_SOURCE_CONFIGURATION_OPTIONS,
         report_name="second_heat_source",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
         value_fn=lambda device: device.second_heat_source_config.configuration,
         set_value_fn=lambda device, value: device.second_heat_source_config.write(
             "configuration",
@@ -113,6 +127,8 @@ SECOND_HEAT_SOURCE_ENTITIES: tuple[EntityDescription, ...] = (
         key="electric_heater_1_configuration",
         options=ELECTRIC_HEATER_1_CONFIGURATION_OPTIONS,
         report_name="second_heat_source",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
         value_fn=lambda device: (
             device.second_heat_source_config.electric_heater_1_configuration
         ),
@@ -125,6 +141,8 @@ SECOND_HEAT_SOURCE_ENTITIES: tuple[EntityDescription, ...] = (
         key="electric_heater_2_configuration",
         options=ELECTRIC_HEATER_2_CONFIGURATION_OPTIONS,
         report_name="second_heat_source",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
         value_fn=lambda device: (
             device.second_heat_source_config.electric_heater_2_configuration
         ),
@@ -137,6 +155,7 @@ SECOND_HEAT_SOURCE_ENTITIES: tuple[EntityDescription, ...] = (
         key="limit_temperature",
         params=BIVALENCE_TEMPERATURE,
         report_name="second_heat_source",
+        entity_category=EntityCategory.CONFIG,
         value_fn=lambda device: device.second_heat_source_config.limit_temperature,
         set_value_fn=lambda device, value: device.second_heat_source_config.write(
             "limit_temperature",
@@ -147,6 +166,7 @@ SECOND_HEAT_SOURCE_ENTITIES: tuple[EntityDescription, ...] = (
         key="bivalence_temperature",
         params=BIVALENCE_TEMPERATURE,
         report_name="second_heat_source",
+        entity_category=EntityCategory.CONFIG,
         value_fn=lambda device: device.second_heat_source_config.bivalence_temperature,
         set_value_fn=lambda device, value: device.second_heat_source_config.write(
             "bivalence_temperature",
@@ -157,6 +177,7 @@ SECOND_HEAT_SOURCE_ENTITIES: tuple[EntityDescription, ...] = (
         key="bivalence_temperature_hot_water",
         params=BIVALENCE_TEMPERATURE,
         report_name="second_heat_source",
+        entity_category=EntityCategory.CONFIG,
         value_fn=lambda device: (
             device.second_heat_source_config.bivalence_temperature_hot_water
         ),

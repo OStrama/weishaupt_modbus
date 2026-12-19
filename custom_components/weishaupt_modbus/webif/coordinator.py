@@ -7,7 +7,7 @@ from typing import Any, override
 
 from weishaupt_webif_api import WebifConnection, WeishauptWebifError
 
-from custom_components.weishaupt_modbus.const import CONF
+from custom_components.weishaupt_modbus.const import CONF, CONST
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -41,6 +41,7 @@ class WeishauptWebifCoordinator(
         self._mcu_lock = mcu_lock
 
         self.data: dict[str, Any] = {}
+        self.updated_categories: set[str] = set()
         self._category_queue: list[str] = []
 
     @override
@@ -85,15 +86,24 @@ class WeishauptWebifCoordinator(
 
                     if isinstance(category_data, dict):
                         self.data.update(category_data)
+                        self.updated_categories.add(category_to_poll)
+                    else:
+                        self.updated_categories.discard(category_to_poll)
 
                     return self.data
 
         except TimeoutError as err:
             raise UpdateFailed(
-                f"Timeout while fetching WebIF category {category_to_poll}"
+                translation_domain=CONST.DOMAIN,
+                translation_key="webif_timeout",
+                translation_placeholders={"category": category_to_poll},
             ) from err
         except WeishauptWebifError as err:
-            raise UpdateFailed(f"Error fetching WebIF data: {err}") from err
+            raise UpdateFailed(
+                translation_domain=CONST.DOMAIN,
+                translation_key="webif_update_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
 
     def _get_categories(self) -> list[str]:
         """Return the configured WebIF categories."""

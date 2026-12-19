@@ -30,6 +30,8 @@ from custom_components.weishaupt_modbus.modbus.entities import (
     WeishauptSelect,
     WeishauptSensor,
 )
+from homeassistant.components.sensor import SensorDeviceClass
+from homeassistant.const import EntityCategory
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
 
@@ -147,6 +149,16 @@ def test_sensor_native_value_enum() -> None:
 
     assert entity.native_value == "heat_pump_test_value_3"
     entity.description.value_fn.assert_called_once_with(entity.coordinator.device)
+
+
+def test_sensor_native_value_calculated_missing_powermap() -> None:
+    """Return None when powermap has not been initialized yet."""
+    calculated_value_fn = MagicMock(return_value=42.5)
+    entity = create_sensor_entity(12.5, calculated_value_fn=calculated_value_fn)
+    entity._weishaupt_config_entry.runtime_data.powermap = None
+
+    assert entity.native_value is None
+    calculated_value_fn.assert_not_called()
 
 
 def test_sensor_native_value_calculated() -> None:
@@ -496,23 +508,61 @@ def test_select_current_option_unknown_enum_value() -> None:
 
 @pytest.mark.asyncio
 async def test_number_set_native_value_write_error() -> None:
-    """Test that Modbus write failures raise HomeAssistantError."""
+    """Test that Modbus write failures raise translated HomeAssistantError."""
     entity = create_number_entity()
     entity.description.set_value_fn.side_effect = ModbusError("write failed")
 
-    with pytest.raises(HomeAssistantError):
+    with pytest.raises(HomeAssistantError) as exc_info:
         await entity.async_set_native_value(23.5)
 
+    assert exc_info.value.translation_domain == CONST.DOMAIN
+    assert exc_info.value.translation_key == "write_failed"
     entity.coordinator.async_request_refresh.assert_not_awaited()
 
 
 @pytest.mark.asyncio
 async def test_select_option_write_error() -> None:
-    """Test that select Modbus write failures raise HomeAssistantError."""
+    """Test that select Modbus write failures raise translated HomeAssistantError."""
     entity = create_select_entity(SelectTestEnum.OFF.value)
     entity.description.set_value_fn.side_effect = ModbusError("write failed")
 
-    with pytest.raises(HomeAssistantError):
+    with pytest.raises(HomeAssistantError) as exc_info:
         await entity.async_select_option("AUTO")
 
+    assert exc_info.value.translation_domain == CONST.DOMAIN
+    assert exc_info.value.translation_key == "write_failed"
     entity.coordinator.async_request_refresh.assert_not_awaited()
+
+
+def test_enum_sensor_device_class_options_and_metadata() -> None:
+    """Test SensorDeviceClass.ENUM, options, and entity category/default flags."""
+    coordinator = _make_mock_coordinator()
+    entry = MagicMock()
+    entry.data = {CONF.MAC: "AA:BB:CC:DD:EE:FF"}
+    coordinator.config_entry = entry
+
+    desc = SensorDescription(
+        key="mode",
+        report_name="heat_pump",
+        params=ENUM,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        options=_DummyEnum,
+        value_fn=lambda _dev: _DummyEnum.ON,
+    )
+    entity = WeishauptSensor(coordinator, desc, entry)
+
+    assert entity.device_class is SensorDeviceClass.ENUM
+    assert entity.options == ["heat_pump_mode_0", "heat_pump_mode_1"]
+    assert entity.entity_category is EntityCategory.DIAGNOSTIC
+    assert entity.entity_registry_enabled_default is False
+    assert entity.native_value == "heat_pump_mode_1"
+
+    desc_unknown = SensorDescription(
+        key="mode",
+        report_name="heat_pump",
+        params=ENUM,
+        options=_DummyEnum,
+        value_fn=lambda _dev: 99,
+    )
+    assert WeishauptSensor(coordinator, desc_unknown, entry).native_value is None

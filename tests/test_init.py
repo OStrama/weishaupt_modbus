@@ -8,12 +8,13 @@ import pytest
 from custom_components.weishaupt_modbus import (
     PLATFORMS,
     async_migrate_entry,
+    async_remove_config_entry_device,
     async_setup_entry,
     async_unload_entry,
     update_listener,
 )
 from custom_components.weishaupt_modbus.const import CONF, CONST
-from homeassistant.exceptions import ConfigEntryError
+from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
 
 
 @pytest.mark.asyncio
@@ -422,3 +423,93 @@ async def test_async_setup_entry_with_placeholder_mac() -> None:
         "missing_mac_entry-1",
     )
     assert mock_create_issue.call_args.kwargs["is_fixable"] is True
+@pytest.mark.asyncio
+async def test_async_setup_entry_closes_webif_on_modbus_failure() -> None:
+    """Test that WebIF connection is closed if Modbus setup fails."""
+    hass = MagicMock()
+    hass.config.config_dir = "/config"
+    hass.states.async_all.return_value = []
+
+    entry = MagicMock()
+    entry.entry_id = "entry-1"
+    entry.data = {
+        CONF.HOST: "192.168.1.100",
+        CONF.PORT: 502,
+        CONF.MAC: "AA:BB:CC:DD:EE:FF",
+        CONF.UID_MIGRATION: True,
+        CONF.CB_WEBIF: True,
+        CONF.USERNAME: "admin",
+        CONF.PASSWORD: "secret",
+    }
+
+    webif_api = MagicMock()
+    webif_api.close = AsyncMock()
+
+    webif_coordinator = MagicMock()
+    webif_coordinator.async_config_entry_first_refresh = AsyncMock()
+
+    modbus_coordinator = MagicMock()
+    modbus_coordinator.async_config_entry_first_refresh = AsyncMock(
+        side_effect=ConfigEntryNotReady("modbus offline")
+    )
+
+    with (
+        patch("custom_components.weishaupt_modbus.ir.async_delete_issue"),
+        patch(
+            "custom_components.weishaupt_modbus.WebifConnection",
+            return_value=webif_api,
+        ),
+        patch(
+            "custom_components.weishaupt_modbus.WeishauptWebifCoordinator",
+            return_value=webif_coordinator,
+        ),
+        patch(
+            "custom_components.weishaupt_modbus.async_get_unit",
+            return_value=MagicMock(),
+        ),
+        patch(
+            "custom_components.weishaupt_modbus.Weishaupt",
+            return_value=MagicMock(),
+        ),
+        patch(
+            "custom_components.weishaupt_modbus.WeishauptCoordinator",
+            return_value=modbus_coordinator,
+        ),
+        pytest.raises(ConfigEntryNotReady),
+    ):
+        await async_setup_entry(hass, entry)
+
+    webif_api.close.assert_awaited_once()
+@pytest.mark.asyncio
+async def test_async_remove_config_entry_device() -> None:
+    """Allow deleting stale devices while blocking deletion of active ones."""
+    hass = MagicMock()
+    entry = MagicMock()
+    entry.data = {
+        CONF.MAC: "aa:bb:cc:dd:ee:ff",
+        CONF.HK2: False,
+        CONF.HK3: True,
+        CONF.CB_WEBIF: True,
+        CONF.CB_WEBIF_WP: False,
+    }
+
+    active_device = MagicMock(
+        identifiers={(CONST.DOMAIN, "aa:bb:cc:dd:ee:ff_heating_circuit3")}
+    )
+    disabled_hk_device = MagicMock(
+        identifiers={(CONST.DOMAIN, "aa:bb:cc:dd:ee:ff_heating_circuit2")}
+    )
+    disabled_webif_device = MagicMock(
+        identifiers={(CONST.DOMAIN, "aa:bb:cc:dd:ee:ff_webif_heat_pump")}
+    )
+
+    assert (
+        await async_remove_config_entry_device(hass, entry, active_device) is False
+    )
+    assert (
+        await async_remove_config_entry_device(hass, entry, disabled_hk_device) is True
+    )
+    assert (
+        await async_remove_config_entry_device(hass, entry, disabled_webif_device)
+        is True
+    )

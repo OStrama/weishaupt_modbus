@@ -87,7 +87,8 @@ class PowerMap:
         filename = kennfeld_file(self._config_entry.data)
         if not filename:
             return
-        filepath = get_filepath(self.hass) / filename
+        folder = await self.hass.async_add_executor_job(get_filepath, self.hass)
+        filepath = folder / filename
 
         # 1. Optionally compile all missing grids in the folder first (non-blocking)
         if COMPILE_ALL_MISSING:
@@ -123,15 +124,9 @@ class PowerMap:
 
                     # Generate the preview plot if missing and allowed
                     if CREATE_MISSING_PLOTS and PYGAL_AVAILABLE:
-                        svg_path = filepath.with_suffix(".svg")
-                        if not svg_path.exists():
-                            _LOGGER.warning(
-                                "Generating missing SVG plot for pre-compiled: %s",
-                                filepath.name,
-                            )
-                            await self.hass.async_add_executor_job(
-                                self._generate_plot_blocking, data, filepath
-                            )
+                        await self.hass.async_add_executor_job(
+                            self._generate_missing_plot_blocking, data, filepath
+                        )
 
                     # Safely copy the matching preview SVG to Home Assistant's local www directory
                     www_dir = Path(f"{self.hass.config.config_dir}/www/local")
@@ -268,6 +263,18 @@ class PowerMap:
             self._generate_plot_blocking(data, filepath)
 
         return compiled_grid
+
+    def _generate_missing_plot_blocking(
+        self, data: dict[str, Any], filepath: Path
+    ) -> None:
+        """Generate the SVG plot if it does not exist yet."""
+        svg_path = filepath.with_suffix(".svg")
+        if not svg_path.exists():
+            _LOGGER.warning(
+                "Generating missing SVG plot for pre-compiled: %s",
+                filepath.name,
+            )
+            self._generate_plot_blocking(data, filepath)
 
     def _generate_plot_blocking(self, data: dict[str, Any], filepath: Path) -> None:
         """Generate an SVG plot using Pygal."""

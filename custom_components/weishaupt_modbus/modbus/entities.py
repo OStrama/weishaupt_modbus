@@ -1,6 +1,7 @@
 """Entity classes used in this integration."""
 
-from typing import TYPE_CHECKING, override
+from enum import IntEnum
+from typing import override
 
 from modbus_connection.exceptions import ModbusError
 
@@ -21,11 +22,6 @@ from .descriptions.description import (
     SelectDescription,
     SensorDescription,
 )
-
-if TYPE_CHECKING:
-    import logging
-
-    _LOGGER: logging.Logger = __import__("logging").getLogger(__name__)
 
 
 class WeishauptEntity(CoordinatorEntity[WeishauptCoordinator]):
@@ -62,6 +58,10 @@ class WeishauptEntity(CoordinatorEntity[WeishauptCoordinator]):
             f"{self._mac}_{description.report_name}_{description.key}"
         )
         self._attr_translation_key = f"{description.report_name}_{description.key}"
+        self._attr_entity_category = description.entity_category
+        self._attr_entity_registry_enabled_default = (
+            description.entity_registry_enabled_default
+        )
 
     @property
     @override
@@ -121,6 +121,15 @@ class WeishauptSensor(WeishauptEntity, SensorEntity):
             description.params.suggested_display_precision
         )
 
+        self._enum_options: frozenset[str] | None = None
+        if description.options is not None:
+            options = [
+                f"{description.report_name}_{description.key}_{int(option)}"
+                for option in description.options
+            ]
+            self._attr_options = options
+            self._enum_options = frozenset(options)
+
         if description.key == "thermal_power":
             self._attr_extra_state_attributes = {
                 "kennfeld_file": kennfeld_file(config_entry.data)
@@ -146,9 +155,12 @@ class WeishauptSensor(WeishauptEntity, SensorEntity):
         value: float | str | None
 
         if self.description.calculated_value_fn is not None:
+            powermap = self._weishaupt_config_entry.runtime_data.powermap
+            if powermap is None:
+                return None
             value = self.description.calculated_value_fn(
                 self.coordinator,
-                self._weishaupt_config_entry.runtime_data.powermap,
+                powermap,
             )
         else:
             value = self.description.value_fn(self.coordinator.device)
@@ -157,7 +169,13 @@ class WeishauptSensor(WeishauptEntity, SensorEntity):
             return None
 
         if self.description.params.is_enum:
-            return f"{self.description.report_name}_{self.description.key}_{value}"
+            raw_value = value.value if isinstance(value, IntEnum) else value
+            formatted = (
+                f"{self.description.report_name}_{self.description.key}_{raw_value}"
+            )
+            if self._enum_options is not None and formatted not in self._enum_options:
+                return None
+            return formatted
 
         return value
 
@@ -223,7 +241,12 @@ class WeishauptNumber(WeishauptEntity, NumberEntity):
             )
         except (ModbusError, AttributeError, ValueError) as err:
             raise HomeAssistantError(
-                f"Failed to write {self.description.report_name}.{self.description.key}: {err}"
+                translation_domain=CONST.DOMAIN,
+                translation_key="write_failed",
+                translation_placeholders={
+                    "target": f"{self.description.report_name}.{self.description.key}",
+                    "error": str(err),
+                },
             ) from err
         await self.coordinator.async_request_refresh()
 
@@ -274,6 +297,11 @@ class WeishauptSelect(WeishauptEntity, SelectEntity):
             )
         except (ModbusError, AttributeError, ValueError) as err:
             raise HomeAssistantError(
-                f"Failed to write {self.description.report_name}.{self.description.key}: {err}"
+                translation_domain=CONST.DOMAIN,
+                translation_key="write_failed",
+                translation_placeholders={
+                    "target": f"{self.description.report_name}.{self.description.key}",
+                    "error": str(err),
+                },
             ) from err
         await self.coordinator.async_request_refresh()

@@ -2,11 +2,34 @@
 
 A Home Assistant custom integration for monitoring and controlling compatible Weishaupt heat pumps via their built-in Modbus TCP interface.
 
-The integration provides sensors and controls for values exposed by the heat pump, including heating circuits, domestic hot water, heat pump data, statistics and configurable setpoints.
+The integration provides sensors and controls for values exposed by the heat pump, including heating circuits, domestic hot water, heat pump data, statistics, and configurable setpoints.
 
-This integration is **not compatible with Weishaupt heat pumps that only provide the separate Weishaupt Modbus module/interface**. It requires the Modbus TCP interface supported by the heat pump firmware.
+This integration is **not compatible with Weishaupt heat pumps that only provide the separate Weishaupt Modbus module/interface**. It requires the built-in Modbus TCP interface supported by the heat pump firmware.
 
 For more information about Weishaupt heat pumps, see the [official Weishaupt website](https://www.weishaupt.de/).
+
+## Supported devices
+
+The following Weishaupt heat pump models are supported:
+
+| Model | Modbus Profile | Bundled Power Map (Kennfeld) | Notes |
+|---|---|---|---|
+| **WBB 12** | Standard | `weishaupt_wbb12_kennfeld.json` | Full support |
+| **WBB 20** | Standard | `weishaupt_wbb20_kennfeld.json` | Full support |
+| **WSB 6-A-RME-AI** | WSB | `weishaupt_wsb6_kennfeld.json` | Generic 43101–43110 controls skipped |
+| **WSB 8-A-RME-AI** | WSB | `weishaupt_wsb8_armea_kennfeld.json` | With firmware `WWP-CPU COM V5.2 R14`: read-only pump setpoints at 43103–43105 |
+| **WSB 10-A-RME-AI** | WSB | — | Raw sensors/controls work; estimated thermal power unavailable without custom map |
+| **WSB 12-A-RMD-AI** | WSB | `weishaupt_wsb12_kennfeld.json` | Generic 43101–43110 controls skipped |
+| **WSB 15-A-RMD-AI** | WSB | `weishaupt_wsb15_armd_kennfeld.json` | Generic 43101–43110 controls skipped |
+| **WSB 18-A-RMD-AI** | WSB | — | Raw sensors/controls work; estimated thermal power unavailable without custom map |
+| **Unknown (standard profile)** | Standard | Manual selection optional | Fallback profile for compatible WBB/WWP controllers |
+
+## Use cases
+
+- **Monitoring & diagnostics**: Track flow/return temperatures, outside/intake temperatures, operating states, error/warning codes, and refrigeration circuit values.
+- **Energy & COP tracking**: Feed daily/monthly/yearly heating, DHW, cooling, defrost, and electrical energy counters plus COP sensors into the Home Assistant Energy Dashboard.
+- **Thermal output estimation**: Estimate current heat output (`W`) from power demand, intake temperature, and flow temperature using the model's power map (Kennfeld).
+- **Automated heating & DHW control**: Adjust room setpoints, operating modes, party/pause timers, domestic hot water push, and PV surplus setpoints via automations (guarded by the `Modbus write access` safety switch).
 
 ## Installation
 
@@ -65,21 +88,30 @@ Alternatively, you can allow the complete local network if other devices also ne
 
 The integration is configured through the Home Assistant UI.
 
-The following information is required during setup:
+### Initial Setup & Reconfiguration
 
-| ModBus Parameter | Description |
-|---|---|
-| **Host** | IP address or hostname of the Weishaupt heat pump. |
-| **Port** | Modbus TCP port of the heat pump. |
-| **MAC address** | MAC address of the heat pump. This is used to uniquely identify the device. |
-| **HK2–HK5** | Enable the heating circuits that are present on the heat pump. |
-| **WebIF** | Optional **experimental** WebIF support. See the [WebIF setup guide](https://github.com/OStrama/weishaupt_modbus/wiki/Enable-Webif) for details. |
+| Parameter | Required | Default | Description |
+|---|---|---|---|
+| **Host/IP address** | Yes | — | IP address or hostname of the Weishaupt heat pump. |
+| **MAC address** | Yes | — | MAC address of the heat pump, used to uniquely identify the device (cannot be changed once configured). |
+| **Port** | No | `502` | Modbus TCP port of the heat pump. |
+| **Heat pump model** | No | `Unknown (standard profile)` | Full model name from the nameplate (e.g., `WSB 8-A-RME-AI`, `WBB 12`). Selects the Modbus register layout and automatic performance map. |
+| **Controller firmware** | No | `Unknown` | Firmware version of the controller (e.g., `WWP-CPU COM V5.2 R14`). Enables verified revision-specific registers. |
+| **Performance map (Kennfeld)** | No | `Automatic by model` | Selects automatic model-based mapping or a specific Kennfeld JSON file for thermal output estimation. |
+| **2nd–5th heating circuit** | No | `false` | Enable optional heating circuits 2 through 5 if present on the heat pump. |
+| **Enable experimental WebIf?** | No | `false` | Enables optional **experimental** WebIF support (username, password, token, mock data, and per-subsystem polling toggles). See the [WebIF setup guide](https://github.com/OStrama/weishaupt_modbus/wiki/Enable-Webif) for details. |
 
+### Options
 
+After setup, open **Settings → Devices & services → Weishaupt Modbus → Configure** to adjust runtime options:
+
+| Option | Default | Range | Description |
+|---|---|---|---|
+| **Poll interval (seconds)** | `10` | `5`–`600` | How often Modbus registers are polled. |
 
 ### Power mapping
 
-The integration can use a power-mapping file to calculate the heat output of the heat pump from the reported power demand, outside temperature and water temperature.
+The integration can use a power-mapping file to calculate the heat output of the heat pump from the reported power demand, outside temperature, and water temperature.
 
 Select the full model and the controller firmware in setup or **Reconfigure**. Automatic mode follows the model. A manually selected file takes priority and is kept on upgrade. Without a matching map the heat output estimate is unavailable. Measurements and controller COP still update.
 
@@ -88,6 +120,59 @@ The default profile keeps the existing register layout. Explicitly selecting a W
 Register rules in [profiles.py](custom_components/weishaupt_modbus/profiles.py) match a set of exact model names and inclusive numeric firmware bounds. A two-part bound such as `(5, 3)` covers the whole release. A three-part bound also checks the revision. Please include model, firmware and observed register values when proposing a wider range.
 
 If you have a power mapping for another Weishaupt model, contributions are welcome.
+
+## Data updates
+
+- **Modbus TCP**: All active Modbus subsystems (`system`, `heat_pump`, `heating_circuit`, `domestic_hot_water`, `second_heat_source`, `statistics`, `io`, and any enabled `heating_circuit2`–`5`) are polled in a single refresh cycle every **10 seconds** by default (configurable from **5 to 600 seconds** in **Options**). Reads are split into contiguous blocks of at most 5 registers per controller limits, and unsupported registers are automatically disabled after the initial setup probe.
+- **WebIF (experimental)**: When enabled, the WebIF coordinator polls **one enabled category every 10 seconds** in round-robin order to avoid overloading the heat pump's web interface. Entities for a WebIF category become available once that category has been polled.
+
+## Examples
+
+### Trigger a 30-minute DHW boost on PV surplus
+
+> **Note:** Writing to the heat pump requires the **Modbus write access** (`switch.<device>_modbus_write_access`) configuration switch to be turned on.
+
+```yaml
+alias: "Weishaupt DHW boost on PV surplus"
+mode: single
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.solar_export_power
+    above: 2500
+    for:
+      minutes: 5
+conditions:
+  - condition: state
+    entity_id: switch.system_modbus_write_access
+    state: "on"
+  - condition: numeric_state
+    entity_id: sensor.domestic_hot_water_hot_water_temperature
+    below: 48
+actions:
+  - action: select.select_option
+    target:
+      entity_id: select.domestic_hot_water_domestic_hot_water_push
+    data:
+      option: "30 min"
+```
+
+### Display the active Kennfeld SVG on a dashboard
+
+When a Kennfeld with an accompanying SVG chart is active, the integration copies it to `/config/www/local/weishaupt_modbus_powermap.svg`. You can display it with a Picture card:
+
+```yaml
+type: picture
+image: /local/local/weishaupt_modbus_powermap.svg
+```
+
+## Known limitations
+
+- **External Modbus module unsupported**: Heat pumps that only expose Modbus via the separate Weishaupt Modbus gateway/module are not compatible; the built-in Modbus TCP interface is required.
+- **Write protection lock**: All `number` and `select` write operations are blocked while the **Modbus write access** switch is `off`.
+- **2nd heat source operating hours**: The controller always reports `0` for `electric_heater_1_operating_hours` and `electric_heater_2_operating_hours` via Modbus.
+- **Unverified WSB pump registers**: On WSB models, registers `43101`–`43110` have model/firmware-specific meanings and are omitted unless matched by a verified rule (`WSB 8-A-RME-AI` with `WWP-CPU COM V5.2 R14`).
+- **Missing Kennfeld curves**: `WSB 10-A-RME-AI` and `WSB 18-A-RMD-AI` do not yet have bundled power maps, so `thermal_power` remains `unavailable` unless a manual Kennfeld file is chosen.
+- **Experimental WebIF**: WebIF support is experimental, uses round-robin polling, and does not validate credentials during the config flow.
 
 ## Troubleshooting
 
@@ -98,6 +183,7 @@ If the integration cannot connect to the heat pump, check the following:
 - The configured Modbus TCP port is correct.
 - The Home Assistant IP address is allowed by the heat pump's network configuration.
 - The heat pump and Home Assistant are reachable on the network.
+- If writes fail with a lock error, verify that the **Modbus write access** switch on the `System` device is turned **on**.
 
 ## Removal
 

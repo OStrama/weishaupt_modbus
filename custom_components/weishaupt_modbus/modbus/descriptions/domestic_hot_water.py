@@ -3,6 +3,7 @@
 from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.enums import (
     DomesticHotWaterConfiguration,
 )
+from homeassistant.const import EntityCategory
 
 from .description import (
     EntityDescription,
@@ -42,6 +43,8 @@ DOMESTIC_HOT_WATER_ENTITIES: tuple[EntityDescription, ...] = (
         key="configuration",
         options=DHW_CONFIGURATION_OPTIONS,
         report_name="domestic_hot_water",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
         value_fn=lambda device: device.domestic_hot_water_config.configuration,
         set_value_fn=lambda device, value: device.domestic_hot_water_config.write(
             "configuration",
@@ -60,6 +63,7 @@ DOMESTIC_HOT_WATER_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     NumberDescription(
         key="normal_temperature",
+        entity_category=EntityCategory.CONFIG,
         params=WW_TEMP,
         report_name="domestic_hot_water",
         value_fn=lambda device: device.domestic_hot_water_config.normal_temperature,
@@ -73,6 +77,7 @@ DOMESTIC_HOT_WATER_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     NumberDescription(
         key="lowering_temperature",
+        entity_category=EntityCategory.CONFIG,
         params=WW_TEMP,
         report_name="domestic_hot_water",
         value_fn=lambda device: device.domestic_hot_water_config.lowering_temperature,
@@ -84,6 +89,7 @@ DOMESTIC_HOT_WATER_ENTITIES: tuple[EntityDescription, ...] = (
     ),
     NumberDescription(
         key="sg_ready_raise",
+        entity_category=EntityCategory.CONFIG,
         params=SGR_RAISE,
         report_name="domestic_hot_water",
         value_fn=lambda device: device.domestic_hot_water_config.sg_ready_raise,

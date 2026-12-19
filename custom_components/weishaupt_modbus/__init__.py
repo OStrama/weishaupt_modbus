@@ -7,12 +7,17 @@ from homeassistant.components.modbus.connection import ModbusTcpParams, async_ge
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryError
-from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import device_registry as dr, issue_registry as ir
 
 from .configentry import MyConfigEntry, MyData
 from .const import CONF, CONST, MAC_PLACEHOLDER
 from .kennfeld.kennfeld import PowerMap
-from .migrate_helpers import cleanup_heat_pump_layout_entities, migrate_entities
+from .migrate_helpers import (
+    active_subsystems,
+    cleanup_disabled_entities,
+    cleanup_heat_pump_layout_entities,
+    migrate_entities,
+)
 from .modbus.coordinator import WeishauptCoordinator, scan_interval
 from .modbus.weishaupt_modbus_client.model.device import Weishaupt
 from .profiles import pump_layout
@@ -77,89 +82,95 @@ async def async_setup_entry(hass: HomeAssistant, entry: MyConfigEntry) -> bool:
 
     mcu_lock = asyncio.Lock()
 
-    webif_coordinator = None
+    webif_api: WebifConnection | None = None
+    webif_coordinator: WeishauptWebifCoordinator | None = None
 
-    if entry.data.get(CONF.CB_WEBIF):
-        webif_api = WebifConnection(
-            ip=entry.data[CONF.HOST],
-            user=entry.data[CONF.USERNAME],
-            password=entry.data[CONF.PASSWORD],
+    try:
+        if entry.data.get(CONF.CB_WEBIF):
+            webif_api = WebifConnection(
+                ip=entry.data[CONF.HOST],
+                user=entry.data[CONF.USERNAME],
+                password=entry.data[CONF.PASSWORD],
+            )
+
+            webif_coordinator = WeishauptWebifCoordinator(
+                hass=hass,
+                api=webif_api,
+                entry=entry,
+                mcu_lock=mcu_lock,
+            )
+
+            await webif_coordinator.async_config_entry_first_refresh()
+
+        readings = [
+            "system",
+            "heat_pump",
+            "heating_circuit",
+            "domestic_hot_water",
+            "second_heat_source",
+            "statistics",
+            "io",
+        ]
+        if entry.data.get(CONF.HK2, False) is True:
+            readings.append("heating_circuit2")
+        if entry.data.get(CONF.HK3, False) is True:
+            readings.append("heating_circuit3")
+        if entry.data.get(CONF.HK4, False) is True:
+            readings.append("heating_circuit4")
+        if entry.data.get(CONF.HK5, False) is True:
+            readings.append("heating_circuit5")
+
+        params = ModbusTcpParams(
+            host=entry.data[CONF.HOST],
+            port=entry.data[CONF.PORT],
         )
-
-        webif_coordinator = WeishauptWebifCoordinator(
+        # New modbus-connection based device/coordinator.
+        unit = async_get_unit(
+            hass,
+            entry,
+            params,
+            1,
+        )
+        layout = pump_layout(entry.data)
+        cleanup_heat_pump_layout_entities(entry, hass, layout)
+        cleanup_disabled_entities(entry, hass)
+        device = Weishaupt(unit, readings, pump_layout=layout)
+        weishaupt_coordinator = WeishauptCoordinator(
             hass=hass,
-            api=webif_api,
-            entry=entry,
+            device=device,
+            mcu_lock=mcu_lock,
+            update_interval=scan_interval(entry),
+        )
+        await weishaupt_coordinator.async_config_entry_first_refresh()
+
+        entry.runtime_data = MyData(
+            config_dir=hass.config.config_dir,
+            hass=hass,
+            powermap=None,
+            weishaupt_coordinator=weishaupt_coordinator,
+            webif_api=webif_api,
+            webif_coordinator=webif_coordinator,
             mcu_lock=mcu_lock,
         )
 
-        await webif_coordinator.async_config_entry_first_refresh()
-    else:
-        webif_api = None
-    readings = [
-        "system",
-        "heat_pump",
-        "heating_circuit",
-        "domestic_hot_water",
-        "second_heat_source",
-        "statistics",
-        "io",
-    ]
-    if entry.data.get(CONF.HK2, False) is True:
-        readings.append("heating_circuit2")
-    if entry.data.get(CONF.HK3, False) is True:
-        readings.append("heating_circuit3")
-    if entry.data.get(CONF.HK4, False) is True:
-        readings.append("heating_circuit4")
-    if entry.data.get(CONF.HK5, False) is True:
-        readings.append("heating_circuit5")
+        powermap = PowerMap(entry, hass)
+        await powermap.initialize()
+        entry.runtime_data.powermap = powermap
 
-    params = ModbusTcpParams(
-        host=entry.data[CONF.HOST],
-        port=entry.data[CONF.PORT],
-    )
-    # New modbus-connection based device/coordinator.
-    unit = async_get_unit(
-        hass,
-        entry,
-        params,
-        1,
-    )
-    layout = pump_layout(entry.data)
-    cleanup_heat_pump_layout_entities(entry, hass, layout)
-    device = Weishaupt(unit, readings, pump_layout=layout)
-    weishaupt_coordinator = WeishauptCoordinator(
-        hass=hass,
-        device=device,
-        mcu_lock=mcu_lock,
-        update_interval=scan_interval(entry),
-    )
-    await weishaupt_coordinator.async_config_entry_first_refresh()
+        # see https://community.home-assistant.io/t/config-flow-how-to-update-an-existing-entity/522442/8
+        entry.async_on_unload(entry.add_update_listener(update_listener))
 
-    entry.runtime_data = MyData(
-        config_dir=hass.config.config_dir,
-        hass=hass,
-        powermap=None,
-        weishaupt_coordinator=weishaupt_coordinator,
-        webif_api=webif_api,
-        webif_coordinator=webif_coordinator,
-        mcu_lock=mcu_lock,
-    )
+        # This is used to generate a strings.json file from hpconst.py
 
-    powermap = PowerMap(entry, hass)
-    await powermap.initialize()
-    entry.runtime_data.powermap = powermap
+        # update_translation()
 
-    # see https://community.home-assistant.io/t/config-flow-how-to-update-an-existing-entity/522442/8
-    entry.async_on_unload(entry.add_update_listener(update_listener))
-
-    # This is used to generate a strings.json file from hpconst.py
-
-    # update_translation()
-
-    # This creates each HA object for each platform your device requires.
-    # It's done by calling the `async_setup_entry` function in each platform module.
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+        # This creates each HA object for each platform your device requires.
+        # It's done by calling the `async_setup_entry` function in each platform module.
+        await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    except Exception:
+        if webif_api is not None:
+            await webif_api.close()
+        raise
 
     _LOGGER.info("Init done")
 
@@ -243,3 +254,17 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry,
         PLATFORMS,
     )
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant,
+    config_entry: MyConfigEntry,
+    device_entry: dr.DeviceEntry,
+) -> bool:
+    """Allow removal of devices no longer enabled for this config entry."""
+    mac = config_entry.data.get(CONF.MAC)
+    if not mac or mac == MAC_PLACEHOLDER:
+        return True
+    active, _ = active_subsystems(config_entry)
+    active_identifiers = {(CONST.DOMAIN, f"{mac}_{subsystem}") for subsystem in active}
+    return not any(ident in active_identifiers for ident in device_entry.identifiers)

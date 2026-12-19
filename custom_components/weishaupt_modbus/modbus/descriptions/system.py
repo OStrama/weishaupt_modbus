@@ -1,8 +1,11 @@
 """Weishaupt system entity descriptions."""
 
 from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.enums import (
+    SysError,
+    SysOperatingDisplay,
     SysOperatingMode,
 )
+from homeassistant.const import EntityCategory
 
 from .description import (
     EntityDescription,
@@ -38,24 +41,32 @@ SYSTEM_ENTITIES: tuple[EntityDescription, ...] = (
         key="error",
         params=ENUM,
         report_name="system",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        options=SysError,
         value_fn=lambda device: device.system_input.error,
     ),
     SensorDescription(
         key="warning",
         params=ENUM,
         report_name="system",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        options=SysError,
         value_fn=lambda device: device.system_input.warning,
     ),
     SensorDescription(
         key="error_free",
         params=ENUM,
         report_name="system",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        options=(0, 1),
         value_fn=lambda device: device.system_input.error_free,
     ),
     SensorDescription(
         key="operating_display",
         params=ENUM,
         report_name="system",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        options=SysOperatingDisplay,
         value_fn=lambda device: device.system_input.operating_display,
     ),
     SelectDescription(
@@ -72,6 +83,7 @@ SYSTEM_ENTITIES: tuple[EntityDescription, ...] = (
         key="pv_setpoint",
         params=PV_POWER,
         report_name="system",
+        entity_category=EntityCategory.CONFIG,
         value_fn=lambda device: device.system_config.pv_setpoint,
         set_value_fn=lambda device, value: device.system_config.write(
             "pv_setpoint",

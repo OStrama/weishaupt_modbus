@@ -36,7 +36,8 @@ async def build_kennfeld_list(hass: HomeAssistant) -> list[str]:
     kennfelder: list[str] = []
 
     try:
-        dir_iterator = await scandir(get_filepath(hass))
+        filepath = await hass.async_add_executor_job(get_filepath, hass)
+        dir_iterator = await scandir(filepath)
         kennfelder.extend(
             item.name for item in dir_iterator if item.name.endswith("kennfeld.json")
         )
