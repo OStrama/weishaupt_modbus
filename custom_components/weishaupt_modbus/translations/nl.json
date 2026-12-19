@@ -2320,6 +2320,32 @@
     "exceptions": {
         "write_disabled": {
             "message": "Schrijven via Modbus is vergrendeld. Zet eerst de schakelaar \"Modbus-schrijftoegang\" aan."
+        },
+        "missing_mac": {
+            "message": "MAC-adres van de warmtepomp ontbreekt. Stel dit in via Reparaties of Opnieuw configureren."
+        }
+    },
+    "issues": {
+        "missing_mac": {
+            "title": "MAC-adres ontbreekt voor {title}",
+            "fix_flow": {
+                "step": {
+                    "init": {
+                        "title": "MAC-adres invoeren",
+                        "description": "Na de upgrade naar V2 heeft \"{title}\" het MAC-adres van de warmtepomp nodig om deze uniek te identificeren.",
+                        "data": {
+                            "mac": "MAC-adres"
+                        }
+                    }
+                },
+                "error": {
+                    "invalid_mac": "Ongeldig MAC-adres",
+                    "already_configured": "Account is reeds geconfigureerd"
+                },
+                "abort": {
+                    "entry_not_found": "Configuratie-item niet gevonden"
+                }
+            }
         }
     }
 }

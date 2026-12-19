@@ -12,7 +12,8 @@ from custom_components.weishaupt_modbus import (
     async_unload_entry,
     update_listener,
 )
-from custom_components.weishaupt_modbus.const import CONF
+from custom_components.weishaupt_modbus.const import CONF, CONST
+from homeassistant.exceptions import ConfigEntryError
 
 
 @pytest.mark.asyncio
@@ -189,6 +190,9 @@ async def test_async_setup_entry_without_webif() -> None:
 
     with (
         patch(
+            "custom_components.weishaupt_modbus.ir.async_delete_issue",
+        ),
+        patch(
             "custom_components.weishaupt_modbus.async_get_unit",
             return_value=MagicMock(),
         ) as mock_get_unit,
@@ -273,6 +277,9 @@ async def test_async_setup_entry_runs_uid_migration() -> None:
 
     with (
         patch(
+            "custom_components.weishaupt_modbus.ir.async_delete_issue",
+        ),
+        patch(
             "custom_components.weishaupt_modbus.migrate_entities",
         ) as mock_migrate,
         patch(
@@ -339,6 +346,9 @@ async def test_async_setup_entry_with_webif() -> None:
 
     with (
         patch(
+            "custom_components.weishaupt_modbus.ir.async_delete_issue",
+        ),
+        patch(
             "custom_components.weishaupt_modbus.WebifConnection",
             return_value=webif_api,
         ) as mock_webif,
@@ -385,16 +395,30 @@ async def test_async_setup_entry_with_webif() -> None:
 
 
 @pytest.mark.asyncio
-async def test_async_setup_entry_with_placeholder_mac(caplog) -> None:
-    """Test that setup fails when the MAC address was not migrated/configured."""
+async def test_async_setup_entry_with_placeholder_mac() -> None:
+    """Create a fixable repair issue and fail setup when MAC is a placeholder."""
     hass = MagicMock()
 
     entry = MagicMock()
+    entry.entry_id = "entry-1"
+    entry.title = "Weishaupt Heat Pump"
     entry.data = {
         CONF.MAC: "CHANGEME",
     }
 
-    result = await async_setup_entry(hass, entry)
+    with (
+        patch(
+            "custom_components.weishaupt_modbus.ir.async_create_issue",
+        ) as mock_create_issue,
+        pytest.raises(ConfigEntryError) as exc_info,
+    ):
+        await async_setup_entry(hass, entry)
 
-    assert result is False
-    assert "MAC Address not set" in caplog.text
+    assert exc_info.value.translation_key == "missing_mac"
+    mock_create_issue.assert_called_once()
+    assert mock_create_issue.call_args.args[:3] == (
+        hass,
+        CONST.DOMAIN,
+        "missing_mac_entry-1",
+    )
+    assert mock_create_issue.call_args.kwargs["is_fixable"] is True

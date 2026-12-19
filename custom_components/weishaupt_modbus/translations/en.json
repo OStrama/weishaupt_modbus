@@ -2320,6 +2320,32 @@
     "exceptions": {
         "write_disabled": {
             "message": "Writing via Modbus is locked. Turn on the \"Modbus write access\" switch first."
+        },
+        "missing_mac": {
+            "message": "Heat pump MAC address is missing. Please set it via Repairs or Reconfigure."
+        }
+    },
+    "issues": {
+        "missing_mac": {
+            "title": "MAC address missing for {title}",
+            "fix_flow": {
+                "step": {
+                    "init": {
+                        "title": "Enter MAC address",
+                        "description": "After upgrading to V2, \"{title}\" requires the heat pump MAC address to uniquely identify it.",
+                        "data": {
+                            "mac": "MAC address"
+                        }
+                    }
+                },
+                "error": {
+                    "invalid_mac": "Invalid MAC address",
+                    "already_configured": "Account is already configured"
+                },
+                "abort": {
+                    "entry_not_found": "Configuration entry not found"
+                }
+            }
         }
     }
 }

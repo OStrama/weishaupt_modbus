@@ -6,9 +6,11 @@ import logging
 from homeassistant.components.modbus.connection import ModbusTcpParams, async_get_unit
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryError
+from homeassistant.helpers import issue_registry as ir
 
 from .configentry import MyConfigEntry, MyData
-from .const import CONF, CONST
+from .const import CONF, CONST, MAC_PLACEHOLDER
 from .kennfeld.kennfeld import PowerMap
 from .migrate_helpers import cleanup_heat_pump_layout_entities, migrate_entities
 from .modbus.coordinator import WeishauptCoordinator
@@ -26,6 +28,13 @@ PLATFORMS: list[str] = [
     "switch",
 ]
 
+MISSING_MAC_ISSUE_KEY = "missing_mac"
+
+
+def _missing_mac_issue_id(entry_id: str) -> str:
+    """Return the repair issue ID for a config entry missing its MAC address."""
+    return f"{MISSING_MAC_ISSUE_KEY}_{entry_id}"
+
 
 async def async_setup_entry(hass: HomeAssistant, entry: MyConfigEntry) -> bool:
     """Set up entry."""
@@ -35,12 +44,25 @@ async def async_setup_entry(hass: HomeAssistant, entry: MyConfigEntry) -> bool:
     #    entry.entry_id,
     # )
 
-    if entry.data.get(CONF.MAC) == "CHANGEME":
-        _LOGGER.error("MAC Address not set. Reconfigure integration and set MAC")
-        _LOGGER.error(
-            "In case you need help: https://github.com/OStrama/weishaupt_modbus"
+    issue_id = _missing_mac_issue_id(entry.entry_id)
+    if not entry.data.get(CONF.MAC) or entry.data.get(CONF.MAC) == MAC_PLACEHOLDER:
+        ir.async_create_issue(
+            hass,
+            CONST.DOMAIN,
+            issue_id,
+            is_fixable=True,
+            is_persistent=False,
+            severity=ir.IssueSeverity.ERROR,
+            translation_key=MISSING_MAC_ISSUE_KEY,
+            translation_placeholders={"title": entry.title},
+            data={"entry_id": entry.entry_id},
         )
-        return False
+        raise ConfigEntryError(
+            translation_domain=CONST.DOMAIN,
+            translation_key=MISSING_MAC_ISSUE_KEY,
+        )
+
+    ir.async_delete_issue(hass, CONST.DOMAIN, issue_id)
 
     if not entry.data.get(CONF.UID_MIGRATION, False):
         migrate_entities(entry, hass)

@@ -2320,6 +2320,32 @@
     "exceptions": {
         "write_disabled": {
             "message": "Schreiben per Modbus ist gesperrt. Bitte zuerst den Schalter „Modbus-Schreibzugriff“ einschalten."
+        },
+        "missing_mac": {
+            "message": "MAC-Adresse der Wärmepumpe fehlt. Bitte über die Reparatur oder Neukonfiguration eintragen."
+        }
+    },
+    "issues": {
+        "missing_mac": {
+            "title": "MAC-Adresse für {title} fehlt",
+            "fix_flow": {
+                "step": {
+                    "init": {
+                        "title": "MAC-Adresse eingeben",
+                        "description": "Nach dem Upgrade auf V2 benötigt „{title}“ die MAC-Adresse der Wärmepumpe, um sie eindeutig zu identifizieren.",
+                        "data": {
+                            "mac": "MAC-Adresse"
+                        }
+                    }
+                },
+                "error": {
+                    "invalid_mac": "Ungültige MAC-Adresse",
+                    "already_configured": "Konto ist bereits konfiguriert"
+                },
+                "abort": {
+                    "entry_not_found": "Konfigurationseintrag nicht gefunden"
+                }
+            }
         }
     }
 }
