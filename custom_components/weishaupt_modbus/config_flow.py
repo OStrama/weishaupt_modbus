@@ -1,5 +1,6 @@
 """Config flow."""
 
+import logging
 from typing import Any, override
 
 from aiofiles.os import scandir
@@ -9,7 +10,7 @@ from probatio.validators import MacAddress
 
 from homeassistant import config_entries, exceptions
 from homeassistant.components.modbus.connection import ModbusConnection, ModbusTcpParams
-from homeassistant.core import _LOGGER, HomeAssistant
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import format_mac
 from homeassistant.helpers.selector import (
     BooleanSelector,
@@ -21,6 +22,8 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode,
     TextSelector,
 )
+
+_LOGGER = logging.getLogger(__name__)
 
 from .const import CONF, CONST, MAC_PLACEHOLDER
 from .firmware import normalize_firmware
