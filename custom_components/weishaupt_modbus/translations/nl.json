@@ -2305,7 +2305,17 @@
             "heating_circuit5_adr31106": {
                 "name": "Adr. 311065"
             }
+        },
+        "switch": {
+            "system_modbus_write_enabled": {
+                "name": "Modbus-schrijftoegang"
+            }
         }
     },
-    "title": "Weishaupt Warmtepomp"
+    "title": "Weishaupt Warmtepomp",
+    "exceptions": {
+        "write_disabled": {
+            "message": "Schrijven via Modbus is vergrendeld. Zet eerst de schakelaar \"Modbus-schrijftoegang\" aan."
+        }
+    }
 }

@@ -2305,7 +2305,17 @@
             "heating_circuit5_adr31106": {
                 "name": "Adr. 311065"
             }
+        },
+        "switch": {
+            "system_modbus_write_enabled": {
+                "name": "Modbus-Schreibzugriff"
+            }
         }
     },
-    "title": "Weishaupt Wärmepumpe"
+    "title": "Weishaupt Wärmepumpe",
+    "exceptions": {
+        "write_disabled": {
+            "message": "Schreiben per Modbus ist gesperrt. Bitte zuerst den Schalter „Modbus-Schreibzugriff“ einschalten."
+        }
+    }
 }

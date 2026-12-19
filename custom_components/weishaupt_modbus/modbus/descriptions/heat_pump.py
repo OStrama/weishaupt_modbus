@@ -2,12 +2,12 @@
 
 from operator import attrgetter
 
-from custom_components.weishaupt_modbus.profiles import PumpLayout
-
-from ..weishaupt_modbus_client.model.enums import (
+from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.enums import (
     HeatPumpConfiguration,
     HeatPumpRestMode,
 )
+from custom_components.weishaupt_modbus.profiles import PumpLayout
+
 from .description import (
     EntityDescription,
     NumberDescription,

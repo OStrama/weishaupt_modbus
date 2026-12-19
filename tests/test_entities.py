@@ -3,6 +3,8 @@
 from enum import Enum, IntEnum
 from unittest.mock import AsyncMock, MagicMock
 
+import pytest
+
 from custom_components.weishaupt_modbus.const import CONF, CONST
 from custom_components.weishaupt_modbus.modbus.descriptions.calculated import (
     calculate_thermal_power,
@@ -27,7 +29,7 @@ from custom_components.weishaupt_modbus.modbus.entities import (
     WeishauptSelect,
     WeishauptSensor,
 )
-import pytest
+from homeassistant.exceptions import ServiceValidationError
 
 
 def create_entity(updated: set[str], coordinator_available: bool = True):
@@ -55,7 +57,7 @@ def create_entity(updated: set[str], coordinator_available: bool = True):
 
 def test_entity_available_when_report_was_updated() -> None:
     """Test that an entity is available when its report was updated."""
-    entity = create_entity({"second_heat_source"})
+    entity = create_entity({"second_heat_source_input"})
 
     assert entity.available is True
 
@@ -70,7 +72,7 @@ def test_entity_unavailable_when_report_was_not_updated() -> None:
 def test_entity_unavailable_when_coordinator_update_failed() -> None:
     """Test that an entity is unavailable when the coordinator update failed."""
     entity = create_entity(
-        {"second_heat_source"},
+        {"second_heat_source_input"},
         coordinator_available=False,
     )
 
@@ -79,7 +81,7 @@ def test_entity_unavailable_when_coordinator_update_failed() -> None:
 
 def test_entity_device_info() -> None:
     """Test device information."""
-    entity = create_entity({"second_heat_source"})
+    entity = create_entity({"second_heat_source_input"})
 
     device_info = entity.device_info
 
@@ -113,20 +115,11 @@ def create_sensor_entity(
     description = SensorDescription(
         key="test_value",
         report_name="heat_pump",
-        params=EMPTY if not is_enum else EMPTY,
+        # The entity uses params.is_enum to decide whether to format the value.
+        params=ENUM if is_enum else EMPTY,
         value_fn=value_fn,
         calculated_value_fn=calculated_value_fn,
     )
-
-    # The entity uses params.is_enum to decide whether to format the value.
-    if is_enum:
-        description = SensorDescription(
-            key="test_value",
-            report_name="heat_pump",
-            params=ENUM,
-            value_fn=value_fn,
-            calculated_value_fn=calculated_value_fn,
-        )
 
     return WeishauptSensor(coordinator, description, config_entry)
 
@@ -191,13 +184,11 @@ def create_calculated_sensor() -> WeishauptSensor:
         calculated_value_fn=calculate_thermal_power,
     )
 
-    entity = WeishauptSensor(
+    return WeishauptSensor(
         coordinator,
         description,
         config_entry,
     )
-
-    return entity
 
 
 def test_sensor_calculated_value_missing_power_request() -> None:
@@ -270,7 +261,7 @@ def test_sensor_calculated_value() -> None:
     )
 
 
-def create_number_entity() -> WeishauptNumber:
+def create_number_entity(write_enabled: bool = True) -> WeishauptNumber:
     """Create a number with mocked callbacks."""
     coordinator = MagicMock()
     coordinator.device = MagicMock()
@@ -280,6 +271,7 @@ def create_number_entity() -> WeishauptNumber:
     config_entry.data = {
         CONF.MAC: "AA:BB:CC:DD:EE:FF",
     }
+    config_entry.runtime_data.write_enabled = write_enabled
 
     value_fn = MagicMock(return_value=20.5)
     set_value_fn = AsyncMock()
@@ -317,6 +309,18 @@ async def test_number_set_native_value() -> None:
     entity.coordinator.async_request_refresh.assert_awaited_once()
 
 
+@pytest.mark.asyncio
+async def test_number_set_native_value_rejected_when_write_disabled() -> None:
+    """Test that writes are rejected while the write-enable switch is off."""
+    entity = create_number_entity(write_enabled=False)
+
+    with pytest.raises(ServiceValidationError):
+        await entity.async_set_native_value(23.5)
+
+    entity.description.set_value_fn.assert_not_awaited()
+    entity.coordinator.async_request_refresh.assert_not_awaited()
+
+
 class SelectTestEnum(Enum):
     """Test select enum."""
 
@@ -325,7 +329,9 @@ class SelectTestEnum(Enum):
     AUTO = 2
 
 
-def create_select_entity(value: int | None) -> WeishauptSelect:
+def create_select_entity(
+    value: int | None, write_enabled: bool = True
+) -> WeishauptSelect:
     """Create a select with a controlled value."""
     coordinator = MagicMock()
     coordinator.device = MagicMock()
@@ -335,6 +341,7 @@ def create_select_entity(value: int | None) -> WeishauptSelect:
     config_entry.data = {
         CONF.MAC: "AA:BB:CC:DD:EE:FF",
     }
+    config_entry.runtime_data.write_enabled = write_enabled
 
     value_fn = MagicMock(return_value=value)
     set_value_fn = AsyncMock()
@@ -342,7 +349,7 @@ def create_select_entity(value: int | None) -> WeishauptSelect:
     description = SelectDescription(
         key="test_mode",
         report_name="heat_pump",
-        enum=SelectTestEnum,
+        options={member.value: member.name for member in SelectTestEnum},
         value_fn=value_fn,
         set_value_fn=set_value_fn,
     )
@@ -385,6 +392,18 @@ async def test_select_option() -> None:
         SelectTestEnum.AUTO.value,
     )
     entity.coordinator.async_request_refresh.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_select_option_rejected_when_write_disabled() -> None:
+    """Test that select writes are rejected while the write-enable switch is off."""
+    entity = create_select_entity(SelectTestEnum.OFF.value, write_enabled=False)
+
+    with pytest.raises(ServiceValidationError):
+        await entity.async_select_option("AUTO")
+
+    entity.description.set_value_fn.assert_not_awaited()
+    entity.coordinator.async_request_refresh.assert_not_awaited()
 
 
 @pytest.mark.parametrize(
@@ -465,7 +484,7 @@ def test_select_current_option_unknown_enum_value() -> None:
     desc = SelectDescription(
         key="test_select",
         report_name="Test Select",
-        enum=_DummyEnum,
+        options={member.value: member.name for member in _DummyEnum},
         value_fn=lambda _dev: 999,
         set_value_fn=AsyncMock(),
     )

@@ -4,7 +4,8 @@ import importlib.util
 from pathlib import Path
 import sys
 
-import tests
+# The tests package is extended below with Home Assistant Core's tests package.
+import tests  # noqa: TID251
 
 _core_tests = Path(__file__).resolve().parents[2] / "tests"
 if str(_core_tests) not in tests.__path__:

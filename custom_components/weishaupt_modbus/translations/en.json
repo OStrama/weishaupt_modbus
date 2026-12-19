@@ -2305,7 +2305,17 @@
             "heating_circuit5_adr31106": {
                 "name": "Adr. 311065"
             }
+        },
+        "switch": {
+            "system_modbus_write_enabled": {
+                "name": "Modbus write access"
+            }
         }
     },
-    "title": "Weishaupt Heat Pump"
+    "title": "Weishaupt Heat Pump",
+    "exceptions": {
+        "write_disabled": {
+            "message": "Writing via Modbus is locked. Turn on the \"Modbus write access\" switch first."
+        }
+    }
 }

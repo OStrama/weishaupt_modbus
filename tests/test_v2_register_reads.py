@@ -56,11 +56,14 @@ def test_poll_every_report_with_five_register_limit() -> None:
     device = Weishaupt(unit, names)
     report = asyncio.run(device.async_update())
 
-    assert report.updated == set(names), report.failed
+    expected = {f"{name}_input" for name in names} | {
+        f"{name}_config" for name in names if name != "statistics"
+    }
+    assert report.updated == expected, report.failed
     assert not report.failed
     assert all(1 <= count <= 5 for _, _, count in unit.requests)
     assert device.heat_pump_input.power_request == 3
-    assert device.heating_circuit_input5.flow_temperature == 0.5
+    assert device.heating_circuit5_input.flow_temperature == 0.5
 
 
 def test_failed_report_recovers_without_hiding_system() -> None:
@@ -68,15 +71,27 @@ def test_failed_report_recovers_without_hiding_system() -> None:
     unit = FiveRegisterUnit()
     device = Weishaupt(unit, ("system", "domestic_hot_water"))
 
-    async def poll_twice() -> None:
+    all_components = {
+        "system_input",
+        "system_config",
+        "domestic_hot_water_input",
+        "domestic_hot_water_config",
+    }
+
+    async def poll_three_times() -> None:
+        # The first update runs the one-time setup probe with all registers present;
+        # a component rejected during setup would be disabled permanently.
+        initial = await device.async_update()
+        assert initial.updated == all_components
+
         unit.missing_hot_water = True
         failed = await device.async_update()
-        assert failed.updated == {"system"}
-        assert failed.failed.keys() == {"domestic_hot_water"}
+        assert failed.updated == all_components - {"domestic_hot_water_input"}
+        assert failed.failed.keys() == {"domestic_hot_water_input"}
 
         unit.missing_hot_water = False
         recovered = await device.async_update()
-        assert recovered.updated == {"system", "domestic_hot_water"}
+        assert recovered.updated == all_components
         assert not recovered.failed
 
-    asyncio.run(poll_twice())
+    asyncio.run(poll_three_times())
