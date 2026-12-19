@@ -3,8 +3,7 @@
 # Home Assistant and pytest are provided by the devcontainer
 # (do not pin pytest-homeassistant-custom-component==0.13.254, which downgrades HA to 2025.6.x).
 
-ruff>=0.12.0
-mypy>=1.13.0
-types-aiofiles>=24.1.0
-scipy-stubs>=1.16.0
-matplotlib==3.10.3
+ruff>=0.17.6
+mypy>=2.4.1
+types-aiofiles>=25.1.0.20261107
+scipy-stubs>=1.18.1.1
