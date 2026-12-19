@@ -1,6 +1,5 @@
-"""Add an options flow for the Modbus poll interval (V2 / probatio)."""
+"""Fall back to heat pump flow temperature on direct circuits without a sensor."""
 
-import json
 from pathlib import Path
 
 
@@ -14,346 +13,250 @@ def replace_once(path: Path, old: str, new: str) -> None:
     print(f"Patched {path}")
 
 
-OPTION_LABELS = {
-    "de.json": "Abfrageintervall (Sekunden)",
-    "en.json": "Poll interval (seconds)",
-    "nl.json": "Pollinterval (seconden)",
-}
+TEST_CODE = '''"""Tests for the heating circuit feed temperature fallback."""
+
+from types import SimpleNamespace
+
+import pytest
+
+from custom_components.weishaupt_modbus.modbus.descriptions.heating_circuit import (
+    HEATING_CIRCUIT_ENTITIES,
+    HEATING_CIRCUIT_ENTITIES2,
+)
+from custom_components.weishaupt_modbus.modbus.descriptions.description import (
+    SensorDescription,
+)
+from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.enums import (
+    HeatingCircuitConfiguration,
+    HeatPumpOperation,
+)
+
+
+def _flow_sensor(entities: tuple) -> SensorDescription:
+    """Return the flow_temperature SensorDescription from a circuit tuple."""
+    return next(
+        entity
+        for entity in entities
+        if isinstance(entity, SensorDescription) and entity.key == "flow_temperature"
+    )
+
+
+def _make_device(
+    *,
+    circuit_flow: float | None,
+    configuration: HeatingCircuitConfiguration | None,
+    operation: HeatPumpOperation | None,
+    hp_flow: float | None = 38.5,
+    circuit_index: int = 0,
+) -> SimpleNamespace:
+    """Build a minimal fake device for feed temperature tests."""
+    inputs = [SimpleNamespace(flow_temperature=99.0) for _ in range(5)]
+    configs = [SimpleNamespace(configuration=HeatingCircuitConfiguration.OFF) for _ in range(5)]
+    inputs[circuit_index] = SimpleNamespace(flow_temperature=circuit_flow)
+    configs[circuit_index] = SimpleNamespace(configuration=configuration)
+    return SimpleNamespace(
+        heating_circuit_inputs=inputs,
+        heating_circuit_configs=configs,
+        heat_pump_input=SimpleNamespace(
+            operation=operation,
+            flow_temperature=hp_flow,
+        ),
+    )
+
+
+def test_real_sensor_is_never_overridden() -> None:
+    """Keep the dedicated circuit sensor value even during DHW mode."""
+    sensor = _flow_sensor(HEATING_CIRCUIT_ENTITIES2)
+    device = _make_device(
+        circuit_flow=29.5,
+        configuration=HeatingCircuitConfiguration.MIXING_CIRCUIT,
+        operation=HeatPumpOperation.HOT_WATER,
+        hp_flow=52.0,
+        circuit_index=1,
+    )
+    assert sensor.value_fn(device) == 29.5
+
+
+@pytest.mark.parametrize(
+    "configuration",
+    [
+        HeatingCircuitConfiguration.PUMP_CIRCUIT,
+        HeatingCircuitConfiguration.PUMP_SETPOINT,
+    ],
+)
+@pytest.mark.parametrize(
+    "operation",
+    [
+        HeatPumpOperation.MANUAL_HEATING,
+        HeatPumpOperation.MANUAL_COOLING,
+        HeatPumpOperation.ELEVATED_OPERATION,
+        HeatPumpOperation.FROST_PROTECTION,
+        HeatPumpOperation.HEATING,
+        HeatPumpOperation.COOLING,
+        HeatPumpOperation.PASSIVE_COOLING,
+        HeatPumpOperation.SCREED_PROGRAM,
+        HeatPumpOperation.LOWERING,
+        HeatPumpOperation.HEATING_SGR,
+    ],
+)
+def test_direct_circuit_uses_hp_feed_in_heating_or_cooling_modes(
+    configuration: HeatingCircuitConfiguration,
+    operation: HeatPumpOperation,
+) -> None:
+    """Use heat pump feed temperature when a direct circuit lacks its own sensor."""
+    sensor = _flow_sensor(HEATING_CIRCUIT_ENTITIES)
+    device = _make_device(
+        circuit_flow=None,
+        configuration=configuration,
+        operation=operation,
+        hp_flow=34.2,
+    )
+    assert sensor.value_fn(device) == 34.2
+
+
+@pytest.mark.parametrize(
+    "operation",
+    [
+        None,
+        HeatPumpOperation.HOT_WATER,
+        HeatPumpOperation.HOT_WATER_SGR,
+        HeatPumpOperation.LEGIONELLA_PROTECTION,
+        HeatPumpOperation.DEFROST,
+        HeatPumpOperation.STANDBY,
+        HeatPumpOperation.SUMMER,
+    ],
+)
+def test_direct_circuit_hides_hp_feed_outside_heating_or_cooling(
+    operation: HeatPumpOperation | None,
+) -> None:
+    """Return None during DHW/defrost/idle so DHW spikes are not shown on HC1."""
+    sensor = _flow_sensor(HEATING_CIRCUIT_ENTITIES)
+    device = _make_device(
+        circuit_flow=None,
+        configuration=HeatingCircuitConfiguration.PUMP_CIRCUIT,
+        operation=operation,
+        hp_flow=52.0,
+    )
+    assert sensor.value_fn(device) is None
+
+
+@pytest.mark.parametrize(
+    "configuration",
+    [
+        None,
+        HeatingCircuitConfiguration.OFF,
+        HeatingCircuitConfiguration.MIXING_CIRCUIT,
+    ],
+)
+def test_non_direct_circuit_does_not_fallback(
+    configuration: HeatingCircuitConfiguration | None,
+) -> None:
+    """Do not copy the heat pump feed into OFF or mixed circuits."""
+    sensor = _flow_sensor(HEATING_CIRCUIT_ENTITIES)
+    device = _make_device(
+        circuit_flow=None,
+        configuration=configuration,
+        operation=HeatPumpOperation.HEATING,
+        hp_flow=38.5,
+    )
+    assert sensor.value_fn(device) is None
+'''
 
 
 def main() -> None:
-    """Run all patches relative to the repository root."""
+    """Patch heating_circuit.py and add regression tests."""
     root = Path(__file__).resolve().parent
-    base = root / "custom_components" / "weishaupt_modbus"
-
-    # 1. const.py
-    const_path = base / "const.py"
-    replace_once(
-        const_path,
-        """    DOMAIN: str = "weishaupt_modbus"
-    SCAN_INTERVAL: timedelta = timedelta(seconds=30)
-    UNIQUE_ID: str = "unique_id\"""",
-        """    DOMAIN: str = "weishaupt_modbus"
-    SCAN_INTERVAL: timedelta = timedelta(seconds=10)
-    # Options-flow key and bounds for the Modbus poll interval.
-    # Below 5 seconds polls can overlap on controllers with many circuits.
-    OPTION_SCAN_INTERVAL: str = "scan_interval"
-    SCAN_INTERVAL_MIN_SECONDS: int = 5
-    SCAN_INTERVAL_MAX_SECONDS: int = 600
-    UNIQUE_ID: str = "unique_id\"""",
+    hc_path = (
+        root
+        / "custom_components"
+        / "weishaupt_modbus"
+        / "modbus"
+        / "descriptions"
+        / "heating_circuit.py"
     )
 
-    # 2. modbus/coordinator.py
-    coord_path = base / "modbus" / "coordinator.py"
     replace_once(
-        coord_path,
-        """from homeassistant.core import HomeAssistant
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
-
-from .weishaupt_modbus_client.model.device import Weishaupt""",
-        """from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
-
-from ..const import CONST
-from .weishaupt_modbus_client.model.device import Weishaupt""",
-    )
-    replace_once(
-        coord_path,
-        """class WeishauptCoordinator(DataUpdateCoordinator[UpdateReport]):
-    \"\"\"Coordinate updates for a Weishaupt device.\"\"\"
-
-    _failed: frozenset[str] = frozenset()
-
-    def __init__(
-        self,
-        hass: HomeAssistant,
-        device: Weishaupt,
-        mcu_lock: asyncio.Lock,
-    ) -> None:
-        \"\"\"Initialize the Weishaupt coordinator.\"\"\"
-        super().__init__(
-            hass,
-            _LOGGER,
-            name="Weishaupt",
-            update_interval=timedelta(seconds=10),
-        )""",
-        """def scan_interval(config_entry: ConfigEntry) -> timedelta:
-    \"\"\"Return the poll interval from entry options, or the default.\"\"\"
-    seconds = config_entry.options.get(
-        CONST.OPTION_SCAN_INTERVAL,
-        int(CONST.SCAN_INTERVAL.total_seconds()),
-    )
-    return timedelta(seconds=int(seconds))
-
-
-class WeishauptCoordinator(DataUpdateCoordinator[UpdateReport]):
-    \"\"\"Coordinate updates for a Weishaupt device.\"\"\"
-
-    _failed: frozenset[str] = frozenset()
-
-    def __init__(
-        self,
-        hass: HomeAssistant,
-        device: Weishaupt,
-        mcu_lock: asyncio.Lock,
-        update_interval: timedelta = CONST.SCAN_INTERVAL,
-    ) -> None:
-        \"\"\"Initialize the Weishaupt coordinator.\"\"\"
-        super().__init__(
-            hass,
-            _LOGGER,
-            name="Weishaupt",
-            update_interval=update_interval,
-        )""",
-    )
-
-    # 3. __init__.py
-    init_path = base / "__init__.py"
-    replace_once(
-        init_path,
-        "from .modbus.coordinator import WeishauptCoordinator\n",
-        "from .modbus.coordinator import WeishauptCoordinator, scan_interval\n",
-    )
-    replace_once(
-        init_path,
-        """    weishaupt_coordinator = WeishauptCoordinator(
-        hass=hass,
-        # entry=entry,
-        device=device,
-        # interval=timedelta(seconds=30),
-        mcu_lock=mcu_lock,
-    )""",
-        """    weishaupt_coordinator = WeishauptCoordinator(
-        hass=hass,
-        device=device,
-        mcu_lock=mcu_lock,
-        update_interval=scan_interval(entry),
-    )""",
-    )
-
-    # 4. config_flow.py
-    cf_path = base / "config_flow.py"
-    replace_once(
-        cf_path,
-        "from homeassistant.core import HomeAssistant\n",
-        "from homeassistant.core import HomeAssistant, callback\n",
-    )
-    replace_once(
-        cf_path,
-        """    VERSION = 9
-    MINOR_VERSION = 1
-
-    def __init__(self) -> None:""",
-        """    VERSION = 9
-    MINOR_VERSION = 1
-
-    @staticmethod
-    @callback
-    def async_get_options_flow(
-        config_entry: config_entries.ConfigEntry,
-    ) -> config_entries.OptionsFlow:
-        \"\"\"Return the options flow for this entry.\"\"\"
-        return OptionsFlow()
-
-    def __init__(self) -> None:""",
-    )
-    replace_once(
-        cf_path,
-        "async def check_modbus_connection(host: str, port: int) -> bool:",
-        """class OptionsFlow(config_entries.OptionsFlow):
-    \"\"\"Runtime settings stored in entry.options.\"\"\"
-
-    async def async_step_init(
-        self,
-        user_input: dict[str, Any] | None = None,
-    ) -> config_entries.ConfigFlowResult:
-        \"\"\"Show and save the poll interval option.\"\"\"
-        if user_input is not None:
-            interval = int(user_input[CONST.OPTION_SCAN_INTERVAL])
-            return self.async_create_entry(
-                data={CONST.OPTION_SCAN_INTERVAL: interval}
-            )
-
-        current = self.config_entry.options.get(
-            CONST.OPTION_SCAN_INTERVAL,
-            int(CONST.SCAN_INTERVAL.total_seconds()),
-        )
-        schema = probatio.Schema(
-            {
-                probatio.Required(
-                    schema=CONST.OPTION_SCAN_INTERVAL,
-                    default=current,
-                ): NumberSelector(
-                    NumberSelectorConfig(
-                        min=CONST.SCAN_INTERVAL_MIN_SECONDS,
-                        max=CONST.SCAN_INTERVAL_MAX_SECONDS,
-                        step=1,
-                        mode=NumberSelectorMode.BOX,
-                    )
-                )
-            }
-        )
-        return self.async_show_form(step_id="init", data_schema=schema)
-
-
-async def check_modbus_connection(host: str, port: int) -> bool:""",
-    )
-
-    # 5. translations/{de,en,nl}.json
-    trans_dir = base / "translations"
-    for filename, label in OPTION_LABELS.items():
-        path = trans_dir / filename
-        data = json.loads(path.read_text(encoding="utf-8"))
-        data["options"] = {
-            "step": {
-                "init": {
-                    "data": {
-                        "scan_interval": label,
-                    }
-                }
-            }
-        }
-        path.write_text(
-            json.dumps(data, indent=4, ensure_ascii=False) + "\n",
-            encoding="utf-8",
-            newline="\n",
-        )
-        print(f"Updated {path}")
-
-    # 6. tests/test_coordinator.py
-    test_coord_path = root / "tests" / "test_coordinator.py"
-    replace_once(
-        test_coord_path,
-        """import asyncio
-from unittest.mock import AsyncMock, MagicMock
-
-from modbus_connection.exceptions import ModbusError
-from modbus_connection.model import UpdateReport
-import pytest
-
-from custom_components.weishaupt_modbus.modbus.coordinator import WeishauptCoordinator""",
-        """import asyncio
-from datetime import timedelta
-from types import SimpleNamespace
-from unittest.mock import AsyncMock, MagicMock
-
-from modbus_connection.exceptions import ModbusError
-from modbus_connection.model import UpdateReport
-import pytest
-
-from custom_components.weishaupt_modbus.const import CONST
-from custom_components.weishaupt_modbus.modbus.coordinator import (
-    WeishauptCoordinator,
-    scan_interval,
+        hc_path,
+        """from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.enums import (
+    HeatingCircuitConfiguration,
+    HeatingCircuitDemand,
+    HeatingCircuitOperation,
+)""",
+        """from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.device import (
+    Weishaupt,
+)
+from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.enums import (
+    HeatingCircuitConfiguration,
+    HeatingCircuitDemand,
+    HeatingCircuitOperation,
+    HeatPumpOperation,
 )""",
     )
-    coord_text = test_coord_path.read_text(encoding="utf-8")
-    coord_text += """
 
-def test_scan_interval_defaults_and_options() -> None:
-    \"\"\"Return the configured option interval or the default.\"\"\"
-    assert scan_interval(SimpleNamespace(options={})) == CONST.SCAN_INTERVAL
-    assert scan_interval(
-        SimpleNamespace(options={CONST.OPTION_SCAN_INTERVAL: 45})
-    ) == timedelta(seconds=45)
-"""
-    test_coord_path.write_text(coord_text, encoding="utf-8", newline="\n")
-    print(f"Patched {test_coord_path}")
+    replace_once(
+        hc_path,
+        """def _half_hour_label(half_hours: int) -> str:""",
+        """_DIRECT_CIRCUIT_CONFIGS = frozenset(
+    {
+        HeatingCircuitConfiguration.PUMP_CIRCUIT,
+        HeatingCircuitConfiguration.PUMP_SETPOINT,
+    }
+)
 
-    # 7. tests/test_config_flow.py
-    test_cf_path = root / "tests" / "test_config_flow.py"
-    cf_text = test_cf_path.read_text(encoding="utf-8")
-    cf_text += """
-
-async def test_options_flow_sets_poll_interval(
-    hass: HomeAssistant,
-    enable_custom_integrations: None,
-) -> None:
-    \"\"\"Test setting the Modbus poll interval via the options flow.\"\"\"
-    with (
-        patch(
-            "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
-            new=AsyncMock(),
-        ),
-        patch(
-            "custom_components.weishaupt_modbus.async_setup_entry",
-            new=AsyncMock(return_value=True),
-        ),
-    ):
-        result = await hass.config_entries.flow.async_init(
-            CONST.DOMAIN,
-            context={"source": SOURCE_USER},
-        )
-        result = await hass.config_entries.flow.async_configure(
-            result["flow_id"],
-            {
-                CONF.HOST: "10.10.1.225",
-                CONF.MAC: "AA:BB:CC:DD:EE:FF",
-                CONF.PORT: 502,
-            },
-        )
-
-    entry = hass.config_entries.async_entries(CONST.DOMAIN)[0]
-
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == "init"
-
-    with patch(
-        "custom_components.weishaupt_modbus.async_setup_entry",
-        new=AsyncMock(return_value=True),
-    ):
-        result = await hass.config_entries.options.async_configure(
-            result["flow_id"],
-            {CONST.OPTION_SCAN_INTERVAL: 60},
-        )
-        await hass.async_block_till_done()
-
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.options == {CONST.OPTION_SCAN_INTERVAL: 60}
+_FEED_TEMP_FALLBACK_OPERATIONS = frozenset(
+    {
+        HeatPumpOperation.MANUAL_HEATING,
+        HeatPumpOperation.MANUAL_COOLING,
+        HeatPumpOperation.ELEVATED_OPERATION,
+        HeatPumpOperation.FROST_PROTECTION,
+        HeatPumpOperation.HEATING,
+        HeatPumpOperation.COOLING,
+        HeatPumpOperation.PASSIVE_COOLING,
+        HeatPumpOperation.SCREED_PROGRAM,
+        HeatPumpOperation.LOWERING,
+        HeatPumpOperation.HEATING_SGR,
+    }
+)
 
 
-async def test_options_flow_rejects_out_of_range_poll_interval(
-    hass: HomeAssistant,
-    enable_custom_integrations: None,
-) -> None:
-    \"\"\"Test that an out-of-range poll interval is rejected.\"\"\"
-    with (
-        patch(
-            "custom_components.weishaupt_modbus.config_flow.check_modbus_connection",
-            new=AsyncMock(),
-        ),
-        patch(
-            "custom_components.weishaupt_modbus.async_setup_entry",
-            new=AsyncMock(return_value=True),
-        ),
-    ):
-        result = await hass.config_entries.flow.async_init(
-            CONST.DOMAIN,
-            context={"source": SOURCE_USER},
-        )
-        result = await hass.config_entries.flow.async_configure(
-            result["flow_id"],
-            {
-                CONF.HOST: "10.10.1.225",
-                CONF.MAC: "AA:BB:CC:DD:EE:FF",
-                CONF.PORT: 502,
-            },
-        )
+def _flow_temperature_value(device: Weishaupt, circuit: int) -> float | None:
+    \"\"\"Return circuit flow temperature, or heat pump feed on unmixed circuits.\"\"\"
+    circuit_flow = device.heating_circuit_inputs[circuit].flow_temperature
+    if circuit_flow is not None:
+        return circuit_flow
+    configuration = device.heating_circuit_configs[circuit].configuration
+    if configuration not in _DIRECT_CIRCUIT_CONFIGS:
+        return None
+    operation = device.heat_pump_input.operation
+    if operation is None or operation not in _FEED_TEMP_FALLBACK_OPERATIONS:
+        return None
+    return device.heat_pump_input.flow_temperature
 
-    entry = hass.config_entries.async_entries(CONST.DOMAIN)[0]
 
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    with pytest.raises(InvalidData):
-        await hass.config_entries.options.async_configure(
-            result["flow_id"],
-            {CONST.OPTION_SCAN_INTERVAL: 1},
-        )
-"""
-    test_cf_path.write_text(cf_text, encoding="utf-8", newline="\n")
-    print(f"Patched {test_cf_path}")
+def _half_hour_label(half_hours: int) -> str:""",
+    )
 
+    replace_once(
+        hc_path,
+        """        SensorDescription(
+            key="flow_temperature",
+            params=TEMPERATURE,
+            report_name=report_name,
+            value_fn=lambda device: (
+                device.heating_circuit_inputs[circuit].flow_temperature
+            ),
+        ),""",
+        """        SensorDescription(
+            key="flow_temperature",
+            params=TEMPERATURE,
+            report_name=report_name,
+            value_fn=lambda device: _flow_temperature_value(device, circuit),
+        ),""",
+    )
+
+    test_path = root / "tests" / "test_feed_temperature_fallback.py"
+    test_path.write_text(TEST_CODE, encoding="utf-8", newline="\n")
+    print(f"Wrote {test_path}")
     print("Done.")
 
 
