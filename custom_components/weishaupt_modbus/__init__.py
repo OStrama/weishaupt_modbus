@@ -22,8 +22,8 @@ from .migrate_helpers import (
 )
 from .modbus.coordinator import WeishauptCoordinator, scan_interval
 from .profiles import pump_layout
+from .webif.connection import PollingWebifConnection as WebifConnection
 from .webif.coordinator import WeishauptWebifCoordinator
-from .webif.description.description import WebifConnection
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -101,7 +101,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: MyConfigEntry) -> bool:
                 mcu_lock=mcu_lock,
             )
 
-            await webif_coordinator.async_config_entry_first_refresh()
+            # An optional WebIF outage must not prevent Modbus setup.
+            await webif_coordinator.async_refresh()
 
         readings = [
             "system",

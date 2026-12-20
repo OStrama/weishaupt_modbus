@@ -124,7 +124,7 @@ If you have a power mapping for another Weishaupt model, contributions are welco
 ## Data updates
 
 - **Modbus TCP**: All active Modbus subsystems (`system`, `heat_pump`, `heating_circuit`, `domestic_hot_water`, `second_heat_source`, `statistics`, `io`, and any enabled `heating_circuit2`–`5`) are polled in a single refresh cycle every **10 seconds** by default (configurable from **5 to 600 seconds** in **Options**). Reads are split into contiguous blocks of at most 5 registers per controller limits, and unsupported registers are automatically disabled after the initial setup probe.
-- **WebIF (experimental)**: When enabled, the WebIF coordinator polls **one enabled category every 10 seconds** in round-robin order to avoid overloading the heat pump's web interface. Entities for a WebIF category become available once that category has been polled.
+- **WebIF (experimental)**: When enabled, the WebIF coordinator polls **one enabled category every 10 seconds** in round-robin order to avoid overloading the heat pump's web interface. Each field becomes available after its first valid reading. A missing or invalid field keeps its previous value with `wem_stale: true` and `wem_last_verified` (UTC) until confirmed again. Check freshness before using values in automations. Held values can enter statistics. The cache lasts until reload or restart. Each poll allows at most seven HTTP requests including login and redirects.
 
 ## Examples
 

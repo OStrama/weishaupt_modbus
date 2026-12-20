@@ -9,7 +9,7 @@ from homeassistant.components.sensor import SensorEntity
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .coordinator import WeishauptWebifCoordinator
+from .coordinator import Reading, WeishauptWebifCoordinator
 from .description.description import WebifSensorDescription
 
 
@@ -62,23 +62,35 @@ class WebifSensor(CoordinatorEntity[WeishauptWebifCoordinator], SensorEntity):
         )
 
     @property
-    @override
-    def available(self) -> bool:
-        """Return whether the entity is available."""
-        return (
-            super().available
-            and self.description.report_name in self.coordinator.updated_categories
+    def _reading(self) -> Reading | None:
+        return self.coordinator.data.get(
+            (self.description.report_name, self.description.key)
         )
 
     @property
     @override
-    def native_value(self) -> float | str | None:
-        """Return the sensor value."""
-        value = self.description.value(self.coordinator.api)
+    def available(self) -> bool:
+        """Do not make other categories unavailable when one request fails."""
+        return self._reading is not None
 
-        if value is None:
+    @property
+    @override
+    def extra_state_attributes(self) -> dict[str, bool | str] | None:
+        """Expose timestamps only while stale to avoid needless Recorder writes."""
+        if (reading := self._reading) is None:
             return None
+        keys = self.coordinator.fresh_keys.get(self.description.report_name, set())
+        if self.description.key in keys:
+            return {"wem_stale": False}
+        return {"wem_stale": True, "wem_last_verified": reading.verified_at}
 
+    @property
+    @override
+    def native_value(self) -> float | str | None:
+        """Return the last confirmed value for this field."""
+        if (reading := self._reading) is None:
+            return None
+        value = reading.value
         if self.description.params.is_enum:
             return f"{self.description.report_name}_{self.description.key}_{value}"
 

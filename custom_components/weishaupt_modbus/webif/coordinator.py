@@ -1,29 +1,45 @@
 """WebIF update coordinator."""
 
 import asyncio
+from dataclasses import dataclass
 from datetime import timedelta
 import logging
-from typing import Any, override
+from typing import override
 
-from weishaupt_webif_api import WebifConnection, WeishauptWebifError
+from weishaupt_webif_api import WeishauptWebifError
 
 from custom_components.weishaupt_modbus.const import CONF, CONST
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
+
+from .connection import PollingWebifConnection
+from .description.all import get_webif_entities
 
 _LOGGER = logging.getLogger(__name__)
 
 
+@dataclass(frozen=True)
+class Reading:
+    """One confirmed field and its reception time."""
+
+    value: float | str
+    verified_at: str
+
+
+type Readings = dict[tuple[str, str], Reading]
+
+
 class WeishauptWebifCoordinator(
-    DataUpdateCoordinator[dict[str, Any]],
+    DataUpdateCoordinator[Readings],
 ):
     """Coordinator for Weishaupt WebIF."""
 
     def __init__(
         self,
         hass: HomeAssistant,
-        api: WebifConnection,
+        api: PollingWebifConnection,
         entry: config_entries.ConfigEntry,
         mcu_lock: asyncio.Lock,
     ) -> None:
@@ -34,18 +50,21 @@ class WeishauptWebifCoordinator(
             name="Weishaupt WebIF",
             update_interval=timedelta(seconds=10),
             always_update=True,
+            config_entry=entry,
         )
 
         self.api = api
         self.entry = entry
         self._mcu_lock = mcu_lock
 
-        self.data: dict[str, Any] = {}
+        self.data: Readings = {}
+        self._fields = get_webif_entities(entry)
+        self.fresh_keys: dict[str, set[str]] = {}
         self.updated_categories: set[str] = set()
         self._category_queue: list[str] = []
 
     @override
-    async def _async_update_data(self) -> dict[str, Any]:
+    async def _async_update_data(self) -> Readings:
         """Fetch data from the WebIF endpoint."""
         active_categories = self._get_categories()
 
@@ -63,6 +82,9 @@ class WeishauptWebifCoordinator(
 
         category_to_poll = self._category_queue.pop(0)
 
+        # Only this category is due. Leave other categories untouched.
+        self.updated_categories.discard(category_to_poll)
+        self.fresh_keys[category_to_poll] = set()
         delay = getattr(self.api, "request_delay", 5.0)
         timeout_budget = delay + 15.0
 
@@ -82,28 +104,38 @@ class WeishauptWebifCoordinator(
                     else:
                         result = await self.api.update_all([category_to_poll])
 
-                    category_data = result.get(category_to_poll)
-
-                    if isinstance(category_data, dict):
-                        self.data.update(category_data)
-                        self.updated_categories.add(category_to_poll)
-                    else:
-                        self.updated_categories.discard(category_to_poll)
-
+                    self._record_page(category_to_poll, result.get(category_to_poll))
                     return self.data
 
-        except TimeoutError as err:
+        except (TimeoutError, WeishauptWebifError) as err:
+            # HA skips listeners on consecutive failures. In round-robin mode
+            # a second timeout can affect a different set of entities.
+            if not self.last_update_success and self.data:
+                self.async_update_listeners()
+            if isinstance(err, WeishauptWebifError):
+                raise UpdateFailed(
+                    translation_domain=CONST.DOMAIN,
+                    translation_key="webif_update_failed",
+                    translation_placeholders={"error": str(err)},
+                ) from err
             raise UpdateFailed(
                 translation_domain=CONST.DOMAIN,
                 translation_key="webif_timeout",
                 translation_placeholders={"category": category_to_poll},
             ) from err
-        except WeishauptWebifError as err:
-            raise UpdateFailed(
-                translation_domain=CONST.DOMAIN,
-                translation_key="webif_update_failed",
-                translation_placeholders={"error": str(err)},
-            ) from err
+
+    def _record_page(self, category: str, page: dict[str, str] | None) -> None:
+        """Refresh only fields present in the current page, including zero."""
+        if not page:
+            return
+        received_at = dt_util.utcnow().isoformat()
+        for field in self._fields:
+            if field.report_name != category:
+                continue
+            if (value := field.value(page)) is not None:
+                self.data[category, field.key] = Reading(value, received_at)
+                self.fresh_keys[category].add(field.key)
+                self.updated_categories.add(category)
 
     def _get_categories(self) -> list[str]:
         """Return the configured WebIF categories."""
