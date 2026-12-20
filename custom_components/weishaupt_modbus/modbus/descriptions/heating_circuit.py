@@ -19,7 +19,6 @@ from .description import (
 from .params import (
     CONST_TEMP_COOLING,
     CONST_TEMP_HEATING,
-    EMPTY,
     HEATING_CURVE,
     HUMIDITY,
     ROOM_TEMP_COMFORT,
@@ -152,16 +151,6 @@ def _heating_circuit_entities(
             params=TEMPERATURE,
             report_name=report_name,
             value_fn=lambda device: _flow_temperature_value(device, circuit),
-        ),
-        SensorDescription(
-            key="adr31106",
-            params=EMPTY,
-            report_name=report_name,
-            entity_category=EntityCategory.DIAGNOSTIC,
-            entity_registry_enabled_default=False,
-            value_fn=lambda device: (
-                device.heating_circuit_inputs[circuit].register_31106
-            ),
         ),
         SelectDescription(
             key="water_configuration",

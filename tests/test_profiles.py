@@ -4,6 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
+from modbus_connection.mock import MockModbusConnection, MockModbusUnit
 import pytest
 from weishaupt_modbus_client import Weishaupt
 
@@ -245,12 +246,13 @@ async def test_manual_file_failure(
     assert power.map(0, 350) is None
 
 
-class Controller:
+class Controller(MockModbusUnit):
     """Record every request during setup and subsequent polls."""
 
     def __init__(self) -> None:
         """Create a controller with an empty request log."""
-        self.holding: list[tuple[int, int]] = []
+        super().__init__(MockModbusConnection(), 1)
+        self.holding_reads: list[tuple[int, int]] = []
 
     async def read_input_registers(self, address: int, count: int) -> list[int]:
         """Return raw temperatures and demand for the reference sample."""
@@ -259,7 +261,7 @@ class Controller:
 
     async def read_holding_registers(self, address: int, count: int) -> list[int]:
         """Use distinct values to catch a swapped pump setting."""
-        self.holding.append((address, count))
+        self.holding_reads.append((address, count))
         values = {43103: 54, 43104: 70, 43105: 56}
         return [values.get(i, 0) for i in range(address, address + count)]
 
@@ -283,20 +285,21 @@ async def test_pump_profile(model: str, firmware: str, verified: bool) -> None:
     report = await device.async_update()
     assert not report.failed
     assert device.heat_pump_input.flow_temperature == 37
-    assert not hasattr(device, "heat_pump_config")
+    assert device.heat_pump_config is None
     descriptions = [d for d in get_entities(entry) if d.report_name == "heat_pump"]
     assert all(isinstance(d, SensorDescription) for d in descriptions)
     sensor_descriptions = [d for d in descriptions if isinstance(d, SensorDescription)]
     pumps = [d for d in sensor_descriptions if d.update_report == "wsb_pump_settings"]
     if not verified:
-        assert unit.holding == []
+        assert unit.holding_reads == []
         assert not pumps
         return
-    assert {r for start, n in unit.holding for r in range(start, start + n)} == {
+    assert {r for start, n in unit.holding_reads for r in range(start, start + n)} == {
         43103,
         43104,
         43105,
     }
+    assert device.wsb_pump_settings is not None
     with pytest.raises(AttributeError):
         await device.wsb_pump_settings.write("heating_pump_power_setpoint", 50)
     coordinator = MagicMock(last_update_success=True, data=report, device=device)
@@ -317,9 +320,10 @@ async def test_standard_registers_unchanged() -> None:
         unit = Controller()
         device = Weishaupt(unit, ["heat_pump"], pump_layout=pump_layout(data))
         await device.async_update()
+        assert device.heat_pump_config is not None
         assert device.heat_pump_config.heating_pump_power_setpoint == 70
         assert device.heat_pump_config.cooling_pump_power_setpoint == 56
-        assert not hasattr(device, "wsb_pump_settings")
+        assert device.wsb_pump_settings is None
 
 
 @pytest.mark.usefixtures("isolated_config_dir")

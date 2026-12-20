@@ -1,9 +1,7 @@
 """Weishaupt statistics entity descriptions."""
 
-from homeassistant.const import EntityCategory
-
 from .description import EntityDescription, SensorDescription
-from .params import EMPTY, ENERGY, ENERGY_YESTERDAY
+from .params import ENERGY, ENERGY_YESTERDAY
 
 STATISTICS_ENTITIES: tuple[EntityDescription, ...] = (
     SensorDescription(
@@ -173,13 +171,5 @@ STATISTICS_ENTITIES: tuple[EntityDescription, ...] = (
         params=ENERGY,
         report_name="statistics",
         value_fn=lambda device: device.statistics_input.electric_energy_year,
-    ),
-    SensorDescription(
-        key="adr36801",
-        params=EMPTY,
-        report_name="statistics",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
-        value_fn=lambda device: device.statistics_input.register_36801,
     ),
 )

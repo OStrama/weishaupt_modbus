@@ -3,10 +3,12 @@
 from operator import attrgetter
 
 from weishaupt_modbus_client import (
+    HeatPumpConfig,
     HeatPumpConfiguration,
     HeatPumpFault,
     HeatPumpOperation,
     HeatPumpRestMode,
+    Weishaupt,
 )
 
 from custom_components.weishaupt_modbus.profiles import PumpLayout
@@ -26,6 +28,14 @@ from .params import (
     SENSOR_PERCENTAGE,
     TEMPERATURE,
 )
+
+
+def _heat_pump_config(device: Weishaupt) -> HeatPumpConfig:
+    """Return the standard heat pump config component."""
+    if device.heat_pump_config is None:
+        raise RuntimeError("Heat pump configuration is unavailable for this layout")
+    return device.heat_pump_config
+
 
 _DE_ONES = (
     "null",
@@ -194,8 +204,8 @@ HEAT_PUMP_ENTITIES: tuple[EntityDescription, ...] = (
         options=HEAT_PUMP_CONFIGURATION_OPTIONS,
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=False,
-        value_fn=lambda device: device.heat_pump_config.configuration,
-        set_value_fn=lambda device, value: device.heat_pump_config.write(
+        value_fn=lambda device: _heat_pump_config(device).configuration,
+        set_value_fn=lambda device, value: _heat_pump_config(device).write(
             "configuration",
             value,
         ),
@@ -205,8 +215,8 @@ HEAT_PUMP_ENTITIES: tuple[EntityDescription, ...] = (
         report_name="heat_pump",
         options=HEAT_PUMP_REST_MODE_OPTIONS,
         entity_category=EntityCategory.CONFIG,
-        value_fn=lambda device: device.heat_pump_config.rest_mode,
-        set_value_fn=lambda device, value: device.heat_pump_config.write(
+        value_fn=lambda device: _heat_pump_config(device).rest_mode,
+        set_value_fn=lambda device, value: _heat_pump_config(device).write(
             "rest_mode",
             value,
         ),
@@ -217,8 +227,8 @@ HEAT_PUMP_ENTITIES: tuple[EntityDescription, ...] = (
         options=PUMP_START_TYPE_OPTIONS,
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=False,
-        value_fn=lambda device: device.heat_pump_config.pump_start_type,
-        set_value_fn=lambda device, value: device.heat_pump_config.write(
+        value_fn=lambda device: _heat_pump_config(device).pump_start_type,
+        set_value_fn=lambda device, value: _heat_pump_config(device).write(
             "pump_start_type",
             value,
         ),
@@ -229,8 +239,8 @@ HEAT_PUMP_ENTITIES: tuple[EntityDescription, ...] = (
         params=NUMBER_PERCENTAGE,
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=False,
-        value_fn=lambda device: device.heat_pump_config.heating_pump_power_setpoint,
-        set_value_fn=lambda device, value: device.heat_pump_config.write(
+        value_fn=lambda device: _heat_pump_config(device).heating_pump_power_setpoint,
+        set_value_fn=lambda device, value: _heat_pump_config(device).write(
             "heating_pump_power_setpoint",
             value,
         ),
@@ -241,8 +251,8 @@ HEAT_PUMP_ENTITIES: tuple[EntityDescription, ...] = (
         params=NUMBER_PERCENTAGE,
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=False,
-        value_fn=lambda device: device.heat_pump_config.cooling_pump_power_setpoint,
-        set_value_fn=lambda device, value: device.heat_pump_config.write(
+        value_fn=lambda device: _heat_pump_config(device).cooling_pump_power_setpoint,
+        set_value_fn=lambda device, value: _heat_pump_config(device).write(
             "cooling_pump_power_setpoint",
             value,
         ),
@@ -253,8 +263,8 @@ HEAT_PUMP_ENTITIES: tuple[EntityDescription, ...] = (
         params=NUMBER_PERCENTAGE,
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=False,
-        value_fn=lambda device: device.heat_pump_config.hot_water_pump_power_setpoint,
-        set_value_fn=lambda device, value: device.heat_pump_config.write(
+        value_fn=lambda device: _heat_pump_config(device).hot_water_pump_power_setpoint,
+        set_value_fn=lambda device, value: _heat_pump_config(device).write(
             "hot_water_pump_power_setpoint",
             value,
         ),
@@ -265,8 +275,8 @@ HEAT_PUMP_ENTITIES: tuple[EntityDescription, ...] = (
         params=NUMBER_PERCENTAGE,
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=False,
-        value_fn=lambda device: device.heat_pump_config.defrost_pump_power_setpoint,
-        set_value_fn=lambda device, value: device.heat_pump_config.write(
+        value_fn=lambda device: _heat_pump_config(device).defrost_pump_power_setpoint,
+        set_value_fn=lambda device, value: _heat_pump_config(device).write(
             "defrost_pump_power_setpoint",
             value,
         ),
@@ -277,8 +287,8 @@ HEAT_PUMP_ENTITIES: tuple[EntityDescription, ...] = (
         params=NUMBER_FLOWRATE,
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=False,
-        value_fn=lambda device: device.heat_pump_config.heating_flow_rate_setpoint,
-        set_value_fn=lambda device, value: device.heat_pump_config.write(
+        value_fn=lambda device: _heat_pump_config(device).heating_flow_rate_setpoint,
+        set_value_fn=lambda device, value: _heat_pump_config(device).write(
             "heating_flow_rate_setpoint",
             value,
         ),
@@ -289,8 +299,8 @@ HEAT_PUMP_ENTITIES: tuple[EntityDescription, ...] = (
         params=NUMBER_FLOWRATE,
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=False,
-        value_fn=lambda device: device.heat_pump_config.cooling_flow_rate_setpoint,
-        set_value_fn=lambda device, value: device.heat_pump_config.write(
+        value_fn=lambda device: _heat_pump_config(device).cooling_flow_rate_setpoint,
+        set_value_fn=lambda device, value: _heat_pump_config(device).write(
             "cooling_flow_rate_setpoint",
             value,
         ),
@@ -301,8 +311,8 @@ HEAT_PUMP_ENTITIES: tuple[EntityDescription, ...] = (
         params=NUMBER_FLOWRATE,
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=False,
-        value_fn=lambda device: device.heat_pump_config.hot_water_flow_rate_setpoint,
-        set_value_fn=lambda device, value: device.heat_pump_config.write(
+        value_fn=lambda device: _heat_pump_config(device).hot_water_flow_rate_setpoint,
+        set_value_fn=lambda device, value: _heat_pump_config(device).write(
             "hot_water_flow_rate_setpoint",
             value,
         ),
