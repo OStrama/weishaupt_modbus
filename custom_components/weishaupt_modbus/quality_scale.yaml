@@ -48,8 +48,7 @@ rules:
   test-coverage:
     status: done
     comment: >-
-      Integration code maintains >95% coverage. Experimental webif is excluded
-      in pyproject.toml.
+      Integration code maintains >95% coverage without module exclusions.
 
   # Gold
   devices: done
