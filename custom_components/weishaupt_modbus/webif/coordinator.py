@@ -63,8 +63,13 @@ class WeishauptWebifCoordinator(
 
         category_to_poll = self._category_queue.pop(0)
 
-        delay = getattr(self.api, "request_delay", 5.0)
-        timeout_budget = delay + 15.0
+        raw_delay = getattr(self.api, "request_delay", 5.0)
+        delay = float(raw_delay) if isinstance(raw_delay, (int, float)) else 5.0
+        raw_cooldown = getattr(self.api, "cooldown_remaining", 0.0)
+        cooldown = (
+            float(raw_cooldown) if isinstance(raw_cooldown, (int, float)) else 0.0
+        )
+        timeout_budget = delay + cooldown + 15.0
 
         try:
             async with self._mcu_lock:
