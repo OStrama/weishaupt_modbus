@@ -586,7 +586,5 @@ module = [
   "probatio.*",
   "pygal",
   "pygal.*",
-  "weishaupt_webif_api",
-  "weishaupt_webif_api.*",
 ]
 ignore_missing_imports = true

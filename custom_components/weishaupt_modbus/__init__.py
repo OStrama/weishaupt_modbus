@@ -92,6 +92,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: MyConfigEntry) -> bool:
                 ip=entry.data[CONF.HOST],
                 user=entry.data[CONF.USERNAME],
                 password=entry.data[CONF.PASSWORD],
+                normalized=True,
             )
 
             webif_coordinator = WeishauptWebifCoordinator(

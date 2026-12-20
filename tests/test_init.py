@@ -384,6 +384,7 @@ async def test_async_setup_entry_with_webif() -> None:
         ip="192.168.1.100",
         user="admin",
         password="secret",
+        normalized=True,
     )
 
     mock_webif_coordinator.assert_called_once()

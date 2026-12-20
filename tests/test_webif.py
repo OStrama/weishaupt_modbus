@@ -264,6 +264,7 @@ async def test_webif_coordinator_with_real_client_partial_and_incomplete_pages(
         request_delay=0.0,
         cooldown_delay=0.0,
         storage_path=tmp_path,
+        normalized=True,
     )
     api._initialized = True
     api._token = "F9AF"
