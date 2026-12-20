@@ -2,11 +2,11 @@
 
 import asyncio
 from pathlib import Path
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
-from httpx import Request, Response
+import httpx
 import pytest
-import respx
 from weishaupt_webif_api import WebifConnection, WeishauptWebifError
 
 from custom_components.weishaupt_modbus.const import CONF, CONST
@@ -229,6 +229,7 @@ async def test_webif_coordinator_isolates_categories_and_notifies_consecutive_fa
 async def test_webif_coordinator_with_real_client_partial_and_incomplete_pages(
     hass: HomeAssistant,
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Exercise real WebifConnection against normal, incomplete, and partial pages."""
 
@@ -252,10 +253,18 @@ async def test_webif_coordinator_with_real_client_partial_and_incomplete_pages(
     sent: list[str] = []
     lock = asyncio.Lock()
 
-    def serve(request: Request) -> Response:
+    def serve(request: httpx.Request) -> httpx.Response:
         assert lock.locked()
         sent.append(request.method)
-        return Response(200, text=next(pages))
+        return httpx.Response(200, text=next(pages))
+
+    real_async_client = httpx.AsyncClient
+
+    def make_client(**kwargs: Any) -> httpx.AsyncClient:
+        kwargs["transport"] = httpx.MockTransport(serve)
+        return real_async_client(**kwargs)
+
+    monkeypatch.setattr(httpx, "AsyncClient", make_client)
 
     api = WebifConnection(
         "example.invalid",
@@ -274,31 +283,29 @@ async def test_webif_coordinator_with_real_client_partial_and_incomplete_pages(
     flow = _sensor(coord, "heat_pump")
     water = _sensor(coord, "heat_pump", "return_temperature")
 
-    with respx.mock(base_url="http://example.invalid") as mock_router:
-        mock_router.get("/settings_export.html").mock(side_effect=serve)
-        await coord.async_refresh()
-        assert flow.native_value == 37.0
-        assert water.native_value == 30.0
+    await coord.async_refresh()
+    assert flow.native_value == 37.0
+    assert water.native_value == 30.0
 
-        # Incomplete HTTP 200 clears the failed category cleanly.
-        await coord.async_refresh()
-        assert not flow.available
-        assert not water.available
+    # Incomplete HTTP 200 clears the failed category cleanly.
+    await coord.async_refresh()
+    assert not flow.available
+    assert not water.available
 
-        # Partial page restores only present field.
-        await coord.async_refresh()
-        assert flow.native_value == 38.0
-        assert not water.available
+    # Partial page restores only present field.
+    await coord.async_refresh()
+    assert flow.native_value == 38.0
+    assert not water.available
 
-        # "--" normalizes to None -> unavailable.
-        await coord.async_refresh()
-        assert not flow.available
+    # "--" normalizes to None -> unavailable.
+    await coord.async_refresh()
+    assert not flow.available
 
-        # Full page restores both fields.
-        await coord.async_refresh()
-        assert flow.native_value == 38.0
-        assert water.native_value == 30.0
-        assert sent == ["GET"] * 5
+    # Full page restores both fields.
+    await coord.async_refresh()
+    assert flow.native_value == 38.0
+    assert water.native_value == 30.0
+    assert sent == ["GET"] * 5
 
     await api.close()
 
