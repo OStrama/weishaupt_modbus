@@ -17,6 +17,9 @@ from custom_components.weishaupt_modbus.modbus.descriptions.all import get_entit
 from custom_components.weishaupt_modbus.modbus.descriptions.description import (
     SensorDescription,
 )
+from custom_components.weishaupt_modbus.modbus.descriptions.heat_pump import (
+    _heat_pump_config,
+)
 from custom_components.weishaupt_modbus.modbus.entities import WeishauptSensor
 from custom_components.weishaupt_modbus.profiles import (
     AUTO,
@@ -324,6 +327,20 @@ async def test_standard_registers_unchanged() -> None:
         assert device.heat_pump_config.heating_pump_power_setpoint == 70
         assert device.heat_pump_config.cooling_pump_power_setpoint == 56
         assert device.wsb_pump_settings is None
+
+
+def test_heat_pump_config_helper() -> None:
+    """Return heat_pump_config on STANDARD layout and raise when unavailable."""
+    standard_device = Weishaupt(
+        Controller(), ["heat_pump"], pump_layout=PumpLayout.STANDARD
+    )
+    assert _heat_pump_config(standard_device) is standard_device.heat_pump_config
+
+    wsb_device = Weishaupt(
+        Controller(), ["heat_pump"], pump_layout=PumpLayout.WSB_UNVERIFIED
+    )
+    with pytest.raises(RuntimeError, match="unavailable"):
+        _heat_pump_config(wsb_device)
 
 
 @pytest.mark.usefixtures("isolated_config_dir")
