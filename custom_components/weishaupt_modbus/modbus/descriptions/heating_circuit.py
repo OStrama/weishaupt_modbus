@@ -1,14 +1,13 @@
 """Weishaupt heating circuit entity descriptions."""
 
-from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.device import (
-    Weishaupt,
-)
-from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.enums import (
+from weishaupt_modbus_client import (
     HeatingCircuitConfiguration,
     HeatingCircuitDemand,
     HeatingCircuitOperation,
     HeatPumpOperation,
+    Weishaupt,
 )
+
 from homeassistant.const import EntityCategory
 
 from .description import (

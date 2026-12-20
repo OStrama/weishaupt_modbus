@@ -4,11 +4,10 @@ from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from enum import IntEnum
 
+from weishaupt_modbus_client import Weishaupt
+
 from custom_components.weishaupt_modbus.kennfeld.kennfeld import PowerMap
 from custom_components.weishaupt_modbus.modbus.coordinator import WeishauptCoordinator
-from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.device import (
-    Weishaupt,
-)
 from homeassistant.const import EntityCategory
 
 from .params import NumberParams, SensorParams

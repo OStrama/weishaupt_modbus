@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from weishaupt_modbus_client import Weishaupt
 
 from custom_components.weishaupt_modbus.const import CONF, CONST
 from custom_components.weishaupt_modbus.kennfeld.kennfeld import PowerMap
@@ -16,9 +17,6 @@ from custom_components.weishaupt_modbus.modbus.descriptions.description import (
     SensorDescription,
 )
 from custom_components.weishaupt_modbus.modbus.entities import WeishauptSensor
-from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.device import (
-    Weishaupt,
-)
 from custom_components.weishaupt_modbus.profiles import (
     AUTO,
     CPU_52_R14,

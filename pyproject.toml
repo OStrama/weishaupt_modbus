@@ -328,7 +328,6 @@ asyncio_default_fixture_loop_scope = "function"
 
 [tool.coverage.run]
 omit = [
-  "custom_components/weishaupt_modbus/modbus/weishaupt_modbus_client/*",
   "custom_components/weishaupt_modbus/webif/*",
 ]
 

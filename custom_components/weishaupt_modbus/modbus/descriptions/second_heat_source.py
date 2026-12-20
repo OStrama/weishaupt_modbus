@@ -1,11 +1,12 @@
 """Weishaupt second heat source entity descriptions."""
 
-from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.enums import (
+from weishaupt_modbus_client import (
     ElectricHeater1Configuration,
     ElectricHeater2Configuration,
     SecondHeatSourceConfiguration,
     SecondHeatSourceStatus,
 )
+
 from homeassistant.const import EntityCategory
 
 from .description import (

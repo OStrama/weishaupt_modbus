@@ -4,6 +4,11 @@ from types import SimpleNamespace
 from typing import cast
 
 import pytest
+from weishaupt_modbus_client import (
+    HeatingCircuitConfiguration,
+    HeatPumpOperation,
+    Weishaupt,
+)
 
 from custom_components.weishaupt_modbus.modbus.descriptions.description import (
     SensorDescription,
@@ -11,13 +16,6 @@ from custom_components.weishaupt_modbus.modbus.descriptions.description import (
 from custom_components.weishaupt_modbus.modbus.descriptions.heating_circuit import (
     HEATING_CIRCUIT_ENTITIES,
     HEATING_CIRCUIT_ENTITIES2,
-)
-from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.device import (
-    Weishaupt,
-)
-from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.enums import (
-    HeatingCircuitConfiguration,
-    HeatPumpOperation,
 )
 
 

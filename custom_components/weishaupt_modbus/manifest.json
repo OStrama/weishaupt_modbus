@@ -13,12 +13,14 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/OStrama/weishaupt_modbus/issues",
   "loggers": [
-    "weishaupt_modbus"
+    "weishaupt_modbus",
+    "weishaupt_modbus_client"
   ],
   "requirements": [
     "aiofiles>=25.1.0",
     "beautifulsoup4>=4.13.3",
     "weishaupt-webif-api==0.1.5",
+    "weishaupt-modbus-client==0.1.0",
     "pygal==3.1.3",
     "modbus-connection>=4.12.0,<5"
   ],

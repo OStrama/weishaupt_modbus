@@ -3,6 +3,8 @@
 import asyncio
 import logging
 
+from weishaupt_modbus_client import Weishaupt
+
 from homeassistant.components.modbus.connection import ModbusTcpParams, async_get_unit
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -19,7 +21,6 @@ from .migrate_helpers import (
     migrate_entities,
 )
 from .modbus.coordinator import WeishauptCoordinator, scan_interval
-from .modbus.weishaupt_modbus_client.model.device import Weishaupt
 from .profiles import pump_layout
 from .webif.coordinator import WeishauptWebifCoordinator
 from .webif.description.description import WebifConnection

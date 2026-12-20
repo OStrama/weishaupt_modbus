@@ -2,12 +2,13 @@
 
 from operator import attrgetter
 
-from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.enums import (
+from weishaupt_modbus_client import (
     HeatPumpConfiguration,
     HeatPumpFault,
     HeatPumpOperation,
     HeatPumpRestMode,
 )
+
 from custom_components.weishaupt_modbus.profiles import PumpLayout
 from homeassistant.const import EntityCategory
 

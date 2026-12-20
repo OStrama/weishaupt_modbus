@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 import logging
 
+from weishaupt_modbus_client import PumpLayout
+
 from custom_components.weishaupt_modbus.configentry import MyConfigEntry
 from custom_components.weishaupt_modbus.const import (
     CONF,
@@ -17,9 +19,6 @@ from custom_components.weishaupt_modbus.modbus.descriptions.description import (
 )
 from custom_components.weishaupt_modbus.modbus.descriptions.heat_pump import (
     heat_pump_entities,
-)
-from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.heat_pump import (
-    PumpLayout,
 )
 
 # from homeassistant.components.device_tracker import config_entry

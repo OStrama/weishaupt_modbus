@@ -1,10 +1,7 @@
 """Weishaupt system entity descriptions."""
 
-from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.enums import (
-    SysError,
-    SysOperatingDisplay,
-    SysOperatingMode,
-)
+from weishaupt_modbus_client import SysError, SysOperatingDisplay, SysOperatingMode
+
 from homeassistant.const import EntityCategory
 
 from .description import (

@@ -3,9 +3,10 @@
 from collections.abc import Mapping
 from typing import Any
 
+from weishaupt_modbus_client import PumpLayout
+
 from .const import CONF
 from .firmware import FirmwareRule
-from .modbus.weishaupt_modbus_client.model.heat_pump import PumpLayout
 
 UNKNOWN = "unknown"
 AUTO = "auto"

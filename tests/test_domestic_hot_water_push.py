@@ -6,11 +6,9 @@ from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, call
 
 import pytest
+from weishaupt_modbus_client import Weishaupt
 
 from custom_components.weishaupt_modbus.const import CONF
-from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.device import (
-    Weishaupt,
-)
 from custom_components.weishaupt_modbus.select import async_setup_entry
 from homeassistant.components.select import SelectEntity
 from homeassistant.helpers.entity import Entity

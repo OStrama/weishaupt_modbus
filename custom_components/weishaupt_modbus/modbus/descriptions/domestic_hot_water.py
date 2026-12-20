@@ -1,8 +1,7 @@
 """Weishaupt domestic hot water entity descriptions."""
 
-from custom_components.weishaupt_modbus.modbus.weishaupt_modbus_client.model.enums import (
-    DomesticHotWaterConfiguration,
-)
+from weishaupt_modbus_client import DomesticHotWaterConfiguration
+
 from homeassistant.const import EntityCategory
 
 from .description import (
