@@ -337,7 +337,7 @@ async def test_async_setup_entry_with_webif() -> None:
     webif_api = MagicMock()
 
     webif_coordinator = MagicMock()
-    webif_coordinator.async_config_entry_first_refresh = AsyncMock()
+    webif_coordinator.async_refresh = AsyncMock()
 
     modbus_coordinator = MagicMock()
     modbus_coordinator.async_config_entry_first_refresh = AsyncMock()
@@ -388,7 +388,7 @@ async def test_async_setup_entry_with_webif() -> None:
 
     mock_webif_coordinator.assert_called_once()
 
-    webif_coordinator.async_config_entry_first_refresh.assert_awaited_once()
+    webif_coordinator.async_refresh.assert_awaited_once()
     modbus_coordinator.async_config_entry_first_refresh.assert_awaited_once()
 
     assert entry.runtime_data.webif_api is webif_api
@@ -448,7 +448,7 @@ async def test_async_setup_entry_closes_webif_on_modbus_failure() -> None:
     webif_api.close = AsyncMock()
 
     webif_coordinator = MagicMock()
-    webif_coordinator.async_config_entry_first_refresh = AsyncMock()
+    webif_coordinator.async_refresh = AsyncMock()
 
     modbus_coordinator = MagicMock()
     modbus_coordinator.async_config_entry_first_refresh = AsyncMock(

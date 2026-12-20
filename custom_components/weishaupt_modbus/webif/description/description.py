@@ -1,8 +1,8 @@
 """Description of a Weishaupt WebIf sensor."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
-
-from weishaupt_webif_api import WebifConnection
+from math import isfinite
 
 from homeassistant.const import EntityCategory
 
@@ -19,6 +19,21 @@ class WebifSensorDescription:
     entity_category: EntityCategory | None = None
     entity_registry_enabled_default: bool = True
 
-    def value(self, api: WebifConnection) -> str | None:
-        """Get the value of the sensor from the API."""
-        return api.get_value(self.report_name, self.key)
+    def value(self, page: Mapping[str, str | None]) -> float | str | None:
+        """Validate and parse a field value from the current WebIF page."""
+        raw = page.get(self.key)
+        if raw is None:
+            return None
+        cleaned = str(raw).strip()
+        if cleaned in ("", "--"):
+            return None
+        if self.params.is_enum or (
+            self.params.state_class is None
+            and self.params.native_unit_of_measurement is None
+        ):
+            return cleaned
+        try:
+            number = float(cleaned.replace(",", "."))
+        except ValueError:
+            return None
+        return number if isfinite(number) else None

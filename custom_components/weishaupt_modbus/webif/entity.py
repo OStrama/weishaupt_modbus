@@ -1,4 +1,4 @@
-"""Entrities for Weishaupt WebIF sensors."""
+"""Entities for Weishaupt WebIF sensors."""
 
 from typing import override
 
@@ -64,17 +64,19 @@ class WebifSensor(CoordinatorEntity[WeishauptWebifCoordinator], SensorEntity):
     @property
     @override
     def available(self) -> bool:
-        """Return whether the entity is available."""
+        """Keep unrelated categories available when another category fails."""
         return (
-            super().available
-            and self.description.report_name in self.coordinator.updated_categories
-        )
+            self.description.report_name,
+            self.description.key,
+        ) in self.coordinator.data
 
     @property
     @override
     def native_value(self) -> float | str | None:
-        """Return the sensor value."""
-        value = self.description.value(self.coordinator.api)
+        """Return the validated sensor value from the latest poll."""
+        value = self.coordinator.data.get(
+            (self.description.report_name, self.description.key)
+        )
 
         if value is None:
             return None

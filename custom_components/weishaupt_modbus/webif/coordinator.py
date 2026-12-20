@@ -1,9 +1,10 @@
 """WebIF update coordinator."""
 
 import asyncio
+from collections.abc import Mapping
 from datetime import timedelta
 import logging
-from typing import Any, override
+from typing import override
 
 from weishaupt_webif_api import WebifConnection, WeishauptWebifError
 
@@ -12,11 +13,15 @@ from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
+from .description.all import get_webif_entities
+
 _LOGGER = logging.getLogger(__name__)
+
+type WebifReadings = dict[tuple[str, str], float | str]
 
 
 class WeishauptWebifCoordinator(
-    DataUpdateCoordinator[dict[str, Any]],
+    DataUpdateCoordinator[WebifReadings],
 ):
     """Coordinator for Weishaupt WebIF."""
 
@@ -34,18 +39,45 @@ class WeishauptWebifCoordinator(
             name="Weishaupt WebIF",
             update_interval=timedelta(seconds=10),
             always_update=True,
+            config_entry=entry,
         )
 
         self.api = api
         self.entry = entry
         self._mcu_lock = mcu_lock
 
-        self.data: dict[str, Any] = {}
+        self.data: WebifReadings = {}
+        self._fields = get_webif_entities(entry)
         self.updated_categories: set[str] = set()
         self._category_queue: list[str] = []
 
+    def _clear_category(self, category: str) -> bool:
+        """Mark one category unavailable without disturbing other categories."""
+        had_category = category in self.updated_categories
+        self.updated_categories.discard(category)
+        keys = [k for k in self.data if k[0] == category]
+        for key in keys:
+            del self.data[key]
+        return had_category or bool(keys)
+
+    def _record_page(
+        self,
+        category: str,
+        page: Mapping[str, str | None] | None,
+    ) -> None:
+        """Store validated values from the current page for one category."""
+        self._clear_category(category)
+        if not page:
+            return
+        for field in self._fields:
+            if field.report_name != category:
+                continue
+            if (value := field.value(page)) is not None:
+                self.data[category, field.key] = value
+                self.updated_categories.add(category)
+
     @override
-    async def _async_update_data(self) -> dict[str, Any]:
+    async def _async_update_data(self) -> WebifReadings:
         """Fetch data from the WebIF endpoint."""
         active_categories = self._get_categories()
 
@@ -87,27 +119,25 @@ class WeishauptWebifCoordinator(
                     else:
                         result = await self.api.update_all([category_to_poll])
 
-                    category_data = result.get(category_to_poll)
-
-                    if isinstance(category_data, dict):
-                        self.data.update(category_data)
-                        self.updated_categories.add(category_to_poll)
-                    else:
-                        self.updated_categories.discard(category_to_poll)
-
+                    self._record_page(category_to_poll, result.get(category_to_poll))
                     return self.data
 
-        except TimeoutError as err:
+        except (TimeoutError, WeishauptWebifError) as err:
+            cleared = self._clear_category(category_to_poll)
+            # HA skips listeners on consecutive failures; notify when a second
+            # failure affects a different round-robin category.
+            if not self.last_update_success and cleared:
+                self.async_update_listeners()
+            if isinstance(err, WeishauptWebifError):
+                raise UpdateFailed(
+                    translation_domain=CONST.DOMAIN,
+                    translation_key="webif_update_failed",
+                    translation_placeholders={"error": str(err)},
+                ) from err
             raise UpdateFailed(
                 translation_domain=CONST.DOMAIN,
                 translation_key="webif_timeout",
                 translation_placeholders={"category": category_to_poll},
-            ) from err
-        except WeishauptWebifError as err:
-            raise UpdateFailed(
-                translation_domain=CONST.DOMAIN,
-                translation_key="webif_update_failed",
-                translation_placeholders={"error": str(err)},
             ) from err
 
     def _get_categories(self) -> list[str]:
