@@ -20,7 +20,7 @@
     "aiofiles>=25.1.0",
     "beautifulsoup4>=4.13.3",
     "weishaupt-webif-api==0.2.0",
-    "weishaupt-modbus-client==0.1.2",
+    "weishaupt-modbus-client==0.1.3",
     "pygal==3.1.3",
     "modbus-connection>=4.12.0,<5"
   ],
