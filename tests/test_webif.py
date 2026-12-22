@@ -226,6 +226,62 @@ async def test_webif_coordinator_isolates_categories_and_notifies_consecutive_fa
 
 
 @pytest.mark.asyncio
+async def test_cooldown_leaves_controller_free_for_modbus(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A known cooldown must not reserve the controller or skip a category."""
+    lock = asyncio.Lock()
+    api = MagicMock(request_delay=0.0, cooldown_remaining=8.0)
+    entry = MagicMock(data={CONF.CB_WEBIF_HK1: True, CONF.CB_WEBIF_WP: True})
+    coord = WeishauptWebifCoordinator(hass, api, entry, lock)
+    order: list[str] = []
+
+    async def pause(seconds: float) -> None:
+        assert seconds == 8.0
+        assert not lock.locked()
+        async with lock:
+            order.append("modbus")
+        api.cooldown_remaining = 0.0
+
+    async def fetch(categories: list[str]) -> dict[str, dict[str, str]]:
+        assert lock.locked()
+        order.extend(categories)
+        return {categories[0]: {"flow_temperature": "37"}}
+
+    api.update_all = fetch
+    with monkeypatch.context() as patch:
+        patch.setattr(asyncio, "sleep", pause)
+        await coord._async_update_data()
+        await coord._async_update_data()
+
+    assert order == ["modbus", "heating_circuit", "heat_pump"]
+    assert not lock.locked()
+
+
+@pytest.mark.asyncio
+async def test_cancelled_cooldown_preserves_next_category(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A cancelled wait sends nothing and keeps the pending category."""
+    api = MagicMock(request_delay=0.0, cooldown_remaining=5.0)
+    api.update_all = AsyncMock(return_value={})
+    entry = MagicMock(data={CONF.CB_WEBIF_HK1: True, CONF.CB_WEBIF_WP: True})
+    lock = asyncio.Lock()
+    coord = WeishauptWebifCoordinator(hass, api, entry, lock)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(asyncio, "sleep", AsyncMock(side_effect=asyncio.CancelledError))
+        with pytest.raises(asyncio.CancelledError):
+            await coord._async_update_data()
+
+    assert not lock.locked()
+    api.update_all.assert_not_awaited()
+    api.cooldown_remaining = 0.0
+    await coord._async_update_data()
+    api.update_all.assert_awaited_once_with(["heating_circuit"])
+
+
+@pytest.mark.asyncio
 async def test_webif_coordinator_with_real_client_partial_and_incomplete_pages(
     hass: HomeAssistant,
     tmp_path: Path,
@@ -336,7 +392,7 @@ async def test_webif_coordinator_raises_update_failed_on_error(
 
 @pytest.mark.asyncio
 async def test_webif_coordinator_no_categories_mock_and_timeout(
-    hass: HomeAssistant,
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Handle empty category selection, mock mode, and timeouts."""
     api = MagicMock()
@@ -369,7 +425,13 @@ async def test_webif_coordinator_no_categories_mock_and_timeout(
         entry=mock_entry,
         mcu_lock=asyncio.Lock(),
     )
-    result = await mock_coordinator._async_update_data()
+    api.cooldown_remaining = 5.0
+    with monkeypatch.context() as patch:
+        sleep = AsyncMock()
+        patch.setattr(asyncio, "sleep", sleep)
+        result = await mock_coordinator._async_update_data()
+        sleep.assert_not_awaited()
+    api.cooldown_remaining = 0.0
     assert result["heat_pump", "flow_temperature"] == 31.0
     api.update_all_mock.assert_awaited_once_with(["heat_pump"])
 

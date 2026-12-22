@@ -93,28 +93,29 @@ class WeishauptWebifCoordinator(
         if not self._category_queue:
             self._category_queue = list(active_categories)
 
-        category_to_poll = self._category_queue.pop(0)
-
+        mock = self.entry.data.get(CONF.CB_WEBIF_MOCKUP_DATA, False)
         raw_delay = getattr(self.api, "request_delay", 5.0)
         delay = float(raw_delay) if isinstance(raw_delay, (int, float)) else 5.0
         raw_cooldown = getattr(self.api, "cooldown_remaining", 0.0)
         cooldown = (
             float(raw_cooldown) if isinstance(raw_cooldown, (int, float)) else 0.0
         )
-        timeout_budget = delay + cooldown + 15.0
+        # Let Modbus use the controller while WebIF is already cooling down.
+        # Keep the category queued if this refresh is cancelled while waiting.
+        if not mock and cooldown > 0:
+            await asyncio.sleep(cooldown)
 
+        category_to_poll = self._category_queue[0]
         try:
             async with self._mcu_lock:
-                async with asyncio.timeout(timeout_budget):
+                self._category_queue.pop(0)
+                async with asyncio.timeout(delay + 15.0):
                     _LOGGER.debug(
                         "Round-robin: polling WebIF category '%s'",
                         category_to_poll,
                     )
 
-                    if self.entry.data.get(
-                        CONF.CB_WEBIF_MOCKUP_DATA,
-                        False,
-                    ):
+                    if mock:
                         result = await self.api.update_all_mock([category_to_poll])
                     else:
                         result = await self.api.update_all([category_to_poll])
